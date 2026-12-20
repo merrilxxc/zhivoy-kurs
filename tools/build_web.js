@@ -8,7 +8,8 @@ fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(path.join(OUT, "f
 const COURSES = [
   { id: "ru", file: "Живой курс Таблиц.html", t: "Google Таблицы и Excel", lg: "RU", d: "20 уроков на русском языке, с озвучкой", go: "Открыть →", ic: "📊" },
   { id: "ua", file: "Живий курс Таблиць.html", t: "Google Таблиці та Excel", lg: "UA", d: "Той самий курс українською: 20 уроків, з озвученням", go: "Відкрити →", ic: "📊" },
-  { id: "word", file: "Живой курс Word.html", t: "Word для новичка", lg: "RU", d: "5 уроков: текст, шрифт, списки, таблица", go: "Открыть →", ic: "📝" },
+  { id: "word", file: "Живой курс Word.html", t: "Word для новичка", lg: "RU", d: "12 уроков: текст, оформление, списки, таблицы, экзамены", go: "Открыть →", ic: "📝" },
+  { id: "wordua", file: "Живий курс Word.html", t: "Word для початківців", lg: "UA", d: "Той самий курс Word українською: 12 уроків", go: "Відкрити →", ic: "📝" },
 ];
 const enc = (f) => encodeURIComponent(f);
 const files = ["index.html", "manifest.webmanifest", "fonts.css", "icon-192.png", "icon-512.png", "icon-maskable.png"];
@@ -47,7 +48,7 @@ fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
   body { margin:0; font: 16px/1.45 system-ui, "Segoe UI", Inter, Arial, sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding: 24px 16px; }
   h1 { font-size: 30px; margin: 0 0 6px; text-align:center; }
   p.sub { color: var(--mut); margin: 0 0 24px; font-size: 17px; text-align:center; }
-  .grid { display:grid; grid-template-columns: repeat(3, minmax(220px, 300px)); gap: 16px; width:100%; justify-content:center; }
+  .grid { display:grid; grid-template-columns: repeat(2, minmax(260px, 340px)); gap: 16px; width:100%; justify-content:center; }
   a.card { text-decoration:none; color:inherit; background:#fff; border:2px solid #d0d7de; border-radius: 18px; padding: 22px 20px; display:flex; flex-direction:column; gap:8px; }
   a.card:hover, a.card:focus-visible { border-color: var(--g); }
   .ic { font-size: 40px; } .t { font-size: 20px; font-weight: 700; } .d { color: var(--mut); font-size: 15px; } .go { color: var(--g); font-weight: 700; }
@@ -58,6 +59,8 @@ fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
   button.intro span { font-weight: 500; }
   #vmodal { position: fixed; inset: 0; background: rgba(0,0,0,.8); display: none; align-items: center; justify-content: center; z-index: 50; padding: 12px; }
   #vmodal.on { display: flex; } #vmodal .box { position: relative; width: min(1100px, 100%); }
+  #vmodal .vbar { text-align: center; margin-top: 14px; }
+  #vmodal .vbar button { cursor: pointer; background: #fff; color: #1f2328; border: 0; border-radius: 999px; padding: 10px 22px; font: 700 16px system-ui, "Segoe UI", sans-serif; }
   #vmodal video { width: 100%; border-radius: 10px; background: #000; display: block; }
   #vmodal .x { position: absolute; top: -42px; right: 0; background: none; border: 0; color: #fff; font-size: 28px; cursor: pointer; }
   footer { margin-top: 18px; color: var(--mut); font-size: 13px; text-align:center; }
@@ -67,7 +70,7 @@ fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
 <body>
   <h1>Живой курс</h1>
   <p class="sub">Выберите курс. Прогресс сохраняется на этом устройстве сам.</p>
-  <button class="intro" id="intro-b">▶ Как пользоваться <span>· 1 минута</span></button>
+  <button class="intro" id="intro-b">▶ Как пользоваться <span>· 2 минуты</span></button>
   <div class="grid">
     ${cards}
   </div>
@@ -77,12 +80,12 @@ fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
     Компьютер с Windows: удобнее <a href="https://github.com/merrilxxc/zhivoy-kurs/releases/latest/download/Zhivoy-kurs-Setup.exe">программа для Windows</a>.
     <br><button id="btn-inst">Установить приложение</button></div>
   <footer>Версия ${VER} · Бесплатно. Автор: Михайло Лижин, CC BY 4.0</footer>
-<div id="vmodal"><div class="box"><button class="x" id="vx" aria-label="Закрыть">✕</button><video id="vid" src="intro-ru.mp4" controls playsinline preload="none"></video></div></div>
+<div id="vmodal"><div class="box"><button class="x" id="vx" aria-label="Закрыть">✕</button><video id="vid" src="intro-ru.mp4" controls playsinline preload="none"></video><div class="vbar"><button id="vclose">✕ Закрыть видео</button></div></div></div>
 <script>
   const vm = document.getElementById("vmodal"), vid = document.getElementById("vid");
   const closeV = () => { vid.pause(); vm.classList.remove("on"); };
   document.getElementById("intro-b").onclick = () => { vm.classList.add("on"); vid.currentTime = 0; vid.play().catch(() => {}); };
-  document.getElementById("vx").onclick = closeV; vm.onclick = (e) => { if (e.target === vm) closeV(); }; vid.onended = closeV;
+  document.getElementById("vx").onclick = closeV; document.getElementById("vclose").onclick = closeV; vm.onclick = (e) => { if (e.target === vm) closeV(); }; 
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   let ev = null; const b = document.getElementById("btn-inst");

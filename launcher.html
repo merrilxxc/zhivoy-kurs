@@ -6,7 +6,7 @@
   body { margin:0; font: 16px/1.45 "Segoe UI", Inter, Arial, sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding: 32px; }
   h1 { font-size: 34px; margin: 0 0 6px; }
   p.sub { color: var(--mut); margin: 0 0 32px; font-size: 18px; }
-  .grid { display:grid; grid-template-columns: repeat(3, minmax(220px, 300px)); gap: 20px; }
+  .grid { display:grid; grid-template-columns: repeat(2, minmax(260px, 340px)); gap: 20px; }
   button.card { all: unset; cursor: pointer; background:#fff; border:2px solid #d0d7de; border-radius: 18px; padding: 26px 22px; display:flex; flex-direction:column; gap:10px; transition: .15s; }
   button.card:hover, button.card:focus-visible { border-color: var(--g); box-shadow: 0 6px 22px rgba(24,128,56,.18); transform: translateY(-2px); }
   .ic { font-size: 44px; }
@@ -21,6 +21,8 @@
   #vmodal { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; align-items: center; justify-content: center; z-index: 50; padding: 24px; }
   #vmodal.on { display: flex; }
   #vmodal .box { position: relative; width: min(1100px, 100%); }
+  #vmodal .vbar { text-align: center; margin-top: 14px; }
+  #vmodal .vbar button { cursor: pointer; background: #fff; color: #1f2328; border: 0; border-radius: 999px; padding: 10px 22px; font: 700 16px system-ui, "Segoe UI", sans-serif; }
   #vmodal video { width: 100%; border-radius: 12px; background: #000; display: block; }
   #vmodal .x { position: absolute; top: -44px; right: 0; all: unset; position: absolute; top: -44px; right: 0; color: #fff; font-size: 30px; cursor: pointer; padding: 0 8px; }
   footer { margin-top: 36px; color: var(--mut); font-size: 14px; text-align:center; }
@@ -29,22 +31,23 @@
 <body>
   <h1>Живой курс</h1>
   <p class="sub">Выберите курс. Прогресс сохраняется сам, ничего нажимать не нужно.</p>
-  <button class="intro" id="intro-b">▶ Как пользоваться программой <span>· 1 минута</span></button>
+  <button class="intro" id="intro-b">▶ Как пользоваться программой <span>· 2 минуты</span></button>
   <div class="grid">
     <button class="card" data-id="ru"><span class="ic">📊</span><span class="t">Google Таблицы и Excel <span class="lg">RU</span></span><span class="d">20 уроков на русском языке, с озвучкой</span><span class="go">Открыть →</span></button>
     <button class="card" data-id="ua"><span class="ic">📊</span><span class="t">Google Таблиці та Excel <span class="lg">UA</span></span><span class="d">Той самий курс українською: 20 уроків, з озвученням</span><span class="go">Відкрити →</span></button>
-    <button class="card" data-id="word"><span class="ic">📝</span><span class="t">Word для новичка <span class="lg">RU</span></span><span class="d">5 уроков: текст, шрифт, списки, таблица</span><span class="go">Открыть →</span></button>
+    <button class="card" data-id="word"><span class="ic">📝</span><span class="t">Word для новичка <span class="lg">RU</span></span><span class="d">12 уроков: текст, оформление, списки, таблицы, экзамены</span><span class="go">Открыть →</span></button>
+    <button class="card" data-id="wordua"><span class="ic">📝</span><span class="t">Word для початківців <span class="lg">UA</span></span><span class="d">Той самий курс Word українською: 12 уроків</span><span class="go">Відкрити →</span></button>
   </div>
   <footer id="ft">Вернуться сюда: меню «Курсы» → «Все курсы». Увеличить: Ctrl и «+».</footer>
-<div id="vmodal" role="dialog" aria-label="Как пользоваться"><div class="box"><button class="x" id="vx" aria-label="Закрыть">✕</button><video id="vid" src="course/intro-ru.mp4" controls preload="none"></video></div></div>
+<div id="vmodal" role="dialog" aria-label="Как пользоваться"><div class="box"><button class="x" id="vx" aria-label="Закрыть">✕</button><video id="vid" src="course/intro-ru.mp4" controls preload="none"></video><div class="vbar"><button id="vclose">✕ Закрыть видео</button></div></div></div>
 <script>
   const vm = document.getElementById("vmodal"), vid = document.getElementById("vid");
   const openV = () => { vm.classList.add("on"); vid.currentTime = 0; vid.play().catch(() => {}); };
   const closeV = () => { vid.pause(); vm.classList.remove("on"); };
-  document.getElementById("intro-b").onclick = openV; document.getElementById("vx").onclick = closeV;
+  document.getElementById("intro-b").onclick = openV; document.getElementById("vx").onclick = closeV; document.getElementById("vclose").onclick = closeV;
   vm.onclick = (e) => { if (e.target === vm) closeV(); };
   addEventListener("keydown", (e) => { if (e.key === "Escape") closeV(); });
-  vid.onended = closeV;
+  
   if (location.search.includes("intro")) openV();
   document.querySelectorAll(".card").forEach(b => b.onclick = () => window.kursApp && window.kursApp.open(b.dataset.id));
   if (window.kursApp) document.getElementById("ft").innerHTML += "<br>Версия " + window.kursApp.version + " · прогресс: " + window.kursApp.folder.replace(/&/g,"&amp;").replace(/</g,"&lt;");

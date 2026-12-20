@@ -4,7 +4,7 @@
 const fs = require("fs"), path = require("path"), https = require("https");
 const SRC = process.argv[2]; const OUT = path.join(__dirname, "..", "course");
 if (!SRC) { console.error("укажите папку со сборкой"); process.exit(1); }
-const FILES = ["Живой курс Таблиц.html", "Живий курс Таблиць.html", "Живой курс Word.html", "voice-ru.js", "voice-ua.js", "voice-word.js"];
+const FILES = ["Живой курс Таблиц.html", "Живий курс Таблиць.html", "Живой курс Word.html", "Живий курс Word.html", "voice-ru.js", "voice-ua.js", "voice-word.js"];
 const get = (u, bin) => new Promise((ok, no) => https.get(u, { headers: { "User-Agent": "Mozilla/5.0 Chrome/120" } }, (r) => {
   if (r.statusCode >= 300 && r.headers.location) return get(r.headers.location, bin).then(ok, no);
   const ch = []; r.on("data", (c) => ch.push(c)); r.on("end", () => ok(bin ? Buffer.concat(ch) : Buffer.concat(ch).toString()));

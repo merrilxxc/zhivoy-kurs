@@ -8,7 +8,8 @@ const fs = require("fs");
 const COURSES = [
   { id: "ru", file: "Живой курс Таблиц.html", title: "Google Таблицы и Excel (рус.)" },
   { id: "ua", file: "Живий курс Таблиць.html", title: "Google Таблиці та Excel (укр.)" },
-  { id: "word", file: "Живой курс Word.html", title: "Word для новичка" },
+  { id: "word", file: "Живой курс Word.html", title: "Word для новичка (рус.)" },
+  { id: "wordua", file: "Живий курс Word.html", title: "Word для початківців (укр.)" },
 ];
 
 // ---------- прогресс в «Документах» ----------
@@ -107,7 +108,7 @@ function buildMenu() {
       { label: "Во весь экран", accelerator: "F11", role: "togglefullscreen" },
     ] },
     { label: "Справка", submenu: [
-      { label: "Как пользоваться (видео, 1 минута)", click: () => { if (win) win.loadFile(path.join(__dirname, "launcher.html"), { search: "intro=1" }); } },
+      { label: "Как пользоваться (видео, 2 минуты)", click: () => { if (win) win.loadFile(path.join(__dirname, "launcher.html"), { search: "intro=1" }); } },
       { type: "separator" },
       { label: "Проверить обновления", click: () => checkUpdates(true) },
       { label: "Открыть папку с прогрессом", click: () => { fs.mkdirSync(DIR, { recursive: true }); shell.openPath(DIR); } },
