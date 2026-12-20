@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Живий курс Таблиць</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="fonts.css">
 </head><body>
 <style>
@@ -460,6 +460,39 @@ body.exam #play,body.exam #selfb,body.exam #try-ans,body.exam #q-row,body.exam #
 .exres{font-size:18px}.certrow{display:flex;gap:10px;flex-wrap:wrap}.certrow input{flex:1 1 220px;font:16px var(--f-text);padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 .certimg{width:100%;max-width:560px;border-radius:8px;margin-top:10px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
 body.virt #play,body.virt #selfb{display:none!important}
+/* v10 */
+.smini{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;color:var(--ink);text-decoration:none;font-size:14.5px}
+.smini span:first-child{font-weight:700}.smini b{margin-left:auto;color:var(--accent)}.smini:hover{border-color:var(--accent)}
+.stgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}.stc b{font:700 28px var(--f-head)}.stc span{color:var(--muted);font-size:14px}
+.dchart{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;height:160px;align-items:end;margin-top:10px}
+.dchart div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.dchart i{display:block;width:100%;min-height:2px;background:var(--accent);border-radius:4px 4px 0 0}.dchart small{color:var(--muted);font-size:11px}
+.muted{color:var(--muted)}
+/* телефон */
+@media (max-width:760px){
+  .wrap{padding:0 8px}
+  .lhead.v6{flex-wrap:wrap;gap:8px}.lhead.v6 .lt{order:3;flex-basis:100%;text-align:left}.lhead.v6 h1{font-size:22px}
+  .lstrip .legend{display:none}
+  nav.steps.strip ol{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  nav.steps.strip li{flex:none}nav.steps.strip button{font-size:13px}
+  .sbar{gap:6px}.sbar .btn{min-height:40px}.sbar .stepn{display:none}
+  .sbar .vol input{width:70px}
+  .home-head h1{font-size:26px}.homebar{gap:10px}.tops{flex-wrap:wrap}
+  .try input{font-size:17px;padding:10px}.try .btn{min-height:42px}
+  .cards{grid-template-columns:1fr!important}
+  .ftip{max-width:calc(100vw - 16px)}
+  .stgrid{grid-template-columns:1fr 1fr}
+  .wtitle .wb{width:30px}
+}
+body.has-try #stage{touch-action:none}
+@media (max-width:1200px){main.player{grid-template-columns:minmax(0,1fr)!important}main.player>.split{display:none}}
+@media (max-width:760px){
+  main.player>.screen{grid-row:1!important}main.player>.side{grid-row:2!important}
+  .lhead.v6 .tops{flex-wrap:wrap;max-width:100%}.lhead.v6 h1{font-size:21px;overflow-wrap:anywhere}
+  .fnsw .ml,.modesw .ml{display:none}.lstrip .srow{flex-direction:column;align-items:stretch}
+  .lstrip .goal{font-size:15px;flex:none!important}
+  html,body{overflow-x:hidden}
+}
 
 </style>
 <div class="wrap" id="app"></div>
@@ -1697,7 +1730,7 @@ function renderChart(s) {
 /* ---------- масштаб и координаты ---------- */
 let S = 1;
 function fitScreen() { const fit = $("fit"), st = $("stage"); if (!fit || !st) return; st.style.transform = "none"; st.style.minWidth = "660px"; const w = st.scrollWidth;
-  S = Math.min(1.15, fit.clientWidth / w); let small = S < 0.62; if (small) S = 0.62;
+  S = Math.min(1.15, fit.clientWidth / w); const minS = innerWidth < 760 ? 0.5 : 0.62; let small = S < minS; if (small) S = minS;
   st.style.minWidth = Math.max(660, fit.clientWidth / S - 1) + "px"; let hh = st.scrollHeight;
   if (innerWidth > 900 && !small) { const Sh = availH() / hh;
     if (Sh < S) { S = Math.max(VIEW === "full" ? 0.5 : 0.58, Sh); st.style.minWidth = Math.max(660, fit.clientWidth / S - 1) + "px"; hh = st.scrollHeight; } }
@@ -1997,7 +2030,7 @@ async function setupStep(i) {
   $("s-title").textContent = (i + 1) + ". " + st.t; $("s-text").innerHTML = st.recap ? (L.exam ? examHtml() : recapHtml()) : rich(st.text); if (L.exam && st.recap) wireExam(); wrapGloss($("s-text"));
   $("stepn").textContent = (i + 1) + " / " + L.steps.length;
   sayQuiet(L.virt ? I("Задание — справа. Решайте прямо на таблице.", "Завдання — праворуч. Розв’язуйте просто в таблиці.") : I("Нажмите «▶ Показать» — курсор покажет шаг.", "Натисніть «▶ Показати» — курсор покаже крок.")); $("sub").classList.remove("live"); { const b = $("bubble"); if (b) b.remove(); sayAt = 0; } $("play").classList.add("pulse");
-  $("try").hidden = !t; $("try").className = "try" + (t ? " t-" + t.type : "");
+  $("try").hidden = !t; $("try").className = "try" + (t ? " t-" + t.type : ""); document.body.classList.toggle("has-try", !!t);
   if (t) { $("try-h").textContent = t.type === "q" ? I("📝 Задание: проверьте себя", "📝 Завдання: перевірте себе") : I("📝 Задание: теперь сами", "📝 Завдання: тепер самі"); $("try-text").innerHTML = rich(t.task);
     $("try-row").hidden = t.type !== "f"; $("q-row").hidden = t.type !== "q"; $("try-ans").textContent = I("💡 Подсказка", "💡 Підказка"); $("q-hint").textContent = I("💡 Подсказка", "💡 Підказка"); $("selfb").hidden = !t; $("try-in").value = drafts[L.id + "-" + i] || ""; $("try-in").className = ""; $("try-msg").textContent = passed.has(L.id + "-" + i) ? I("✓ Уже выполнено", "✓ Уже виконано") : ""; $("try-msg").className = "msg" + (passed.has(L.id + "-" + i) ? " ok" : ""); $("try-hint").textContent = ""; }
   if (!t) $("selfb").hidden = true; hints[L.id + "-" + i] = 0;
@@ -2093,13 +2126,16 @@ function onStageClick(e) { const st = L && L.steps[stepIx]; const t = st && tryO
     return; }
   if (refAt(e.target) && refAt(e.target).ref && !String(t.target).startsWith("cell:")) return;
   if (t.target === "status" && qHit(t.target, e.target) && !$("status").textContent.trim()) { msg.className = "msg bad"; msg.textContent = I("Место верное! Но сначала выделите мышкой числа (например, все оплаты B2:B8) — тогда здесь появится их сумма.", "Місце правильне! Але спершу виділіть мишкою числа (наприклад, усі оплати B2:B8) — тоді тут з’явиться їхня сума."); return; }
-  if (qHit(t.target, e.target)) { msg.className = "msg ok"; msg.innerHTML = esc(I("Верно! Запомнили, где это.", "Правильно! Запам’ятали, де це.")) + nextBtn(); markPassed(stepIx); wireNext(); }
-  else { const qk = L.id + "-" + stepIx; if (!passed.has(qk)) { errs.add(qk); saveErr(); drawSteps(); } msg.className = "msg bad"; msg.textContent = I(`Это ${nameOf(e.target)}. Попробуйте ещё раз — или нажмите «Показать».`, `Це ${nameOf(e.target)}. Спробуйте ще раз — або натисніть «Показати».`); } }
+  if (qHit(t.target, e.target)) { statTry(L.id + "-" + stepIx, true); msg.className = "msg ok"; msg.innerHTML = esc(I("Верно! Запомнили, где это.", "Правильно! Запам’ятали, де це.")) + nextBtn(); markPassed(stepIx); wireNext(); }
+  else { const qk = L.id + "-" + stepIx; statTry(qk, false); if (!passed.has(qk)) { errs.add(qk); saveErr(); drawSteps(); } msg.className = "msg bad"; msg.textContent = I(`Это ${nameOf(e.target)}. Попробуйте ещё раз — или нажмите «Показать».`, `Це ${nameOf(e.target)}. Спробуйте ще раз — або натисніть «Показати».`); } }
 
 /* выбор ячеек мышкой прямо на таблице, пока пишем формулу */
 function fTry() { const st = L && L.steps[stepIx]; const t = st && tryOf(st); return t && t.type === "f" && !playing ? t : null; }
 function refAt(el) { const td = el.closest("td[data-ref]"); if (td) return { ref: td.dataset.ref }; const th = el.closest("th[data-col]"); if (th) return { col: th.dataset.col }; return null; }
 function insertRef(txt) { const inp = $("try-in"); let v = inp.value, a = inp.selectionStart ?? v.length, z = inp.selectionEnd ?? v.length; if (!v) { v = "="; a = z = 1; }
+  if (a === z) { const before = v.slice(0, a); const mref = before.match(/(\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?|[A-Za-z]{1,3}:[A-Za-z]{1,3})$/);
+    if (mref && /[=(;,+\-*/&<>^:\s]$/.test(before.slice(0, before.length - mref[0].length))) a = before.length - mref[0].length;
+    else if (!/[=(;,+\-*/&<>^\s]$/.test(before)) { const m = $("try-msg"); m.className = "msg"; m.textContent = I("Формула уже закрыта. Чтобы добавить ячейку, поставьте курсор в нужное место или допишите «;» или «+».", "Формулу вже закрито. Щоб додати клітинку, поставте курсор у потрібне місце або допишіть «;» чи «+»."); inp.focus(); return; } }
   inp.value = v.slice(0, a) + txt + v.slice(z); const p = a + txt.length; inp.focus(); inp.setSelectionRange(p, p); livePreview(); saveDraft(); }
 function livePreview() { const t = fTry(); if (!t) return; const inp = $("try-in"); if (t.sheet && cur !== t.sheet) { cur = t.sheet; render(); }
   edit = inp.value ? { ref: t.ref, text: inp.value, caret: inp.selectionStart ?? inp.value.length } : null; if (!edit) { sel = null; paintSel(); } else { sel = [t.ref, t.ref]; paintSel(); } paintEdit(); }
@@ -2144,8 +2180,8 @@ function tryCheck() {
   let got = DISP[t.ref]; if (got === undefined) got = book.value(s, t.ref); if (FX.isArr(got)) got = got[0][0]; sel = [t.ref, t.ref]; paintSel(); const e = tdEl(t.ref); if (e) e.classList.add("newv");
   const eq = (a, b) => (typeof a === "number" && typeof b === "number") ? Math.abs(a - b) < 1e-9 : JSON.stringify(a) === JSON.stringify(b);
   const tk = L.id + "-" + stepIx; const inpEl = $("try-in");
-  if (eq(got, expect)) { inpEl.className = "ok"; if (L.exam && (tries[tk] || 0) <= 1) { clean.add(tk); saveClean(); } tries[tk] = 0; errSet = new Set(); okSet = new Set(); render(); sel = [t.ref, t.ref]; paintSel(); msg.className = "msg ok"; msg.innerHTML = esc(I(`Верно! В ${t.ref} получилось ${show(got, s.fmt[t.ref], s.cells[t.ref])}.`, `Правильно! У ${t.ref} вийшло ${show(got, s.fmt[t.ref], s.cells[t.ref])}.`)) + nextBtn(); hint.textContent = ""; markPassed(stepIx); wireNext(); }
-  else { msg.className = "msg bad"; msg.textContent = I(`Получилось ${show(got, s.fmt[t.ref], s.cells[t.ref])}, а нужно ${show(expect, s.fmt[t.ref], t.ans)}.`, `Вийшло ${show(got, s.fmt[t.ref], s.cells[t.ref])}, а треба ${show(expect, s.fmt[t.ref], t.ans)}.`) + " " + errHint(raw, got, t); inpEl.className = "bad"; tries[tk] = (tries[tk] || 0) + 1; if (!passed.has(tk)) { errs.add(tk); saveErr(); drawSteps(); }
+  if (eq(got, expect)) { statTry(tk, true); inpEl.className = "ok"; if (L.exam && (tries[tk] || 0) <= 1) { clean.add(tk); saveClean(); } tries[tk] = 0; errSet = new Set(); okSet = new Set(); render(); sel = [t.ref, t.ref]; paintSel(); msg.className = "msg ok"; msg.innerHTML = esc(I(`Верно! В ${t.ref} получилось ${show(got, s.fmt[t.ref], s.cells[t.ref])}.`, `Правильно! У ${t.ref} вийшло ${show(got, s.fmt[t.ref], s.cells[t.ref])}.`)) + nextBtn(); hint.textContent = ""; markPassed(stepIx); wireNext(); }
+  else { msg.className = "msg bad"; msg.textContent = I(`Получилось ${show(got, s.fmt[t.ref], s.cells[t.ref])}, а нужно ${show(expect, s.fmt[t.ref], t.ans)}.`, `Вийшло ${show(got, s.fmt[t.ref], s.cells[t.ref])}, а треба ${show(expect, s.fmt[t.ref], t.ans)}.`) + " " + errHint(raw, got, t); inpEl.className = "bad"; statTry(tk, false); tries[tk] = (tries[tk] || 0) + 1; if (!passed.has(tk)) { errs.add(tk); saveErr(); drawSteps(); }
     const ansTxt = FX.show(t.ans, FL()); const d = fdiff(raw, ansTxt);
     const showOk = tries[tk] >= 3; const rgs = x => (x.toUpperCase().replace(/"[^"]*"/g, "").match(/\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?/g) || []); const uc = refCells(rgs(raw)), ac = refCells(rgs(t.ans));
     errSet = new Set([...uc].filter(c => !ac.has(c))); okSet = showOk ? new Set([...ac].filter(c => !uc.has(c))) : new Set(); render(); sel = [t.ref, t.ref]; paintSel(); pinErrors(t, [...ac].filter(c => !uc.has(c)).length > 0);
@@ -2236,7 +2272,7 @@ function lessonPage(id, step) {
   if ($("xl-btn")) $("xl-btn").onclick = downloadXlsx; wireErrTips(); $("try-go").onclick = tryCheck; $("try-ans").onclick = hintStep; $("selfb").onclick = trySelf; $("q-hint").onclick = () => { const k = L.id + "-" + stepIx; hintStep(); $("q-hint").textContent = $("try-ans").textContent; }; wireSplit(); const inp = $("try-in");
   inp.addEventListener("focus", () => { if (playing) stopDemo().then(() => inp.focus()); }); inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); tryCheck(); } else if (e.key === "F4") { e.preventDefault(); f4(inp); } });
   inp.addEventListener("input", () => { clearPins(); clearHov(); if (errSet.size || okSet.size) { errSet = new Set(); okSet = new Set(); render(); } livePreview(); saveDraft(); inp.className = ""; }); inp.addEventListener("click", livePreview); inp.addEventListener("keyup", e => { if (e.key.startsWith("Arrow")) livePreview(); });
-  const stg = $("stage"); stg.addEventListener("mousedown", onStageDown); stg.addEventListener("mouseover", onStageMove); addEventListener("mouseup", onStageUp); stg.addEventListener("click", onStageClick);
+  const stg = $("stage"); stg.addEventListener("mousedown", onStageDown); stg.addEventListener("mouseover", onStageMove); addEventListener("mouseup", onStageUp); stg.addEventListener("click", onStageClick); wireTouch(stg);
   stepIx = Math.min(Math.max(0, (step || 1) - 1), L.steps.length - 1); setupStep(stepIx); window.scrollTo(0, 0);
 }
 /* ---------- v8: подсказки лесенкой, разбор формулы, подсветка по наведению ---------- */
@@ -2327,7 +2363,7 @@ const ERRS = () => ({ "#NAME?": I("Таблица не знает это сло�
   "#NUM!": I("Невозможное число: например, корень из отрицательного.", "Неможливе число: наприклад, корінь із від’ємного."), "#ERROR!": I("Формула записана с ошибкой: проверьте скобки и разделители.", "Формулу записано з помилкою: перевірте дужки й роздільники.") });
 function wrapGloss(root) { if (!root) return; const used = new Set(); const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest("code,kbd,.gl,button,a") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }); const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
   for (const n of nodes) { for (let gi = 0; gi < GLOSS.length; gi++) { if (used.has(gi)) continue; const g = GLOSS[gi]; const re = new RegExp("(?<![" + CYR + "])(" + g[0] + ")[" + CYR + "]*", "i"); const m = re.exec(n.nodeValue); if (!m) continue;
-      used.add(gi); const after = n.splitText(m.index); after.splitText(m[0].length); const sp = h("span", "gl", esc(after.nodeValue)); sp.dataset.g = gi; after.replaceWith(sp); sp.onmouseenter = () => showTip(sp, `<b class="fx-t">📖 ${esc(I(g[1], g[2]))}</b>${esc(I(g[3], g[4]))}`); sp.onmouseleave = hideTip; break; } } }
+      used.add(gi); const after = n.splitText(m.index); after.splitText(m[0].length); const sp = h("span", "gl", esc(after.nodeValue)); sp.dataset.g = gi; after.replaceWith(sp); sp.onmouseenter = () => showTip(sp, `<b class="fx-t">📖 ${esc(I(g[1], g[2]))}</b>${esc(I(g[3], g[4]))}`); sp.onmouseleave = hideTip; sp.onclick = () => { if (tipEl) hideTip(); else sp.onmouseenter(); }; break; } } }
 function glossPage() { L = null; runId++; const app = $("app"); const E = ERRS();
   app.innerHTML = `<div class="lhead v6"><a class="back" href="#home">${I("← Все уроки", "← Усі уроки")}</a><div class="lt"><h1>📖 ${I("Словарик", "Словник")}</h1></div><div class="tops">${themeBtn()}</div></div>
   <section class="card gpage"><h2>${I("Слова из уроков", "Слова з уроків")}</h2><dl>${GLOSS.map(g => `<dt>${esc(I(g[1], g[2]))}</dt><dd>${esc(I(g[3], g[4]))}</dd>`).join("")}</dl>
@@ -2405,6 +2441,40 @@ function wireExam() { const r = $("exam-reset"); if (r) r.onclick = () => { for 
     const url = c.toDataURL("image/png"); $("cert-out").innerHTML = `<img class="certimg" src="${url}" alt=""><p><a class="btn primary" download="${I("Сертификат", "Сертифікат")}.png" href="${url}">⬇ ${I("Скачать картинку", "Завантажити картинку")}</a></p>`; }; }
 let huntFound = new Set();
 
+/* ---------- v10: статистика ученика, телефон ---------- */
+let STATS = (() => { try { return JSON.parse(localStorage.getItem(KEY + "-stats") || "{}") || {}; } catch (e) { return {}; } })();
+if (!STATS.k) STATS.k = {}; if (!STATS.d) STATS.d = {};
+let statT = null; function saveStats() { clearTimeout(statT); statT = setTimeout(() => { try { localStorage.setItem(KEY + "-stats", JSON.stringify(STATS)); } catch (e) {} }, 400); }
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+function statTry(k, ok) { const o = STATS.k[k] = STATS.k[k] || { f: 0, s: 0 }; if (ok) { o.s++; if (o.first === undefined) o.first = o.f === 0; } else o.f++; saveStats(); }
+let lastAct = Date.now(); ["mousedown", "keydown", "pointerdown", "wheel"].forEach(ev => addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
+setInterval(() => { if (document.hidden || Date.now() - lastAct > 120000) return; const d = today(); STATS.d[d] = (STATS.d[d] || 0) + 15; saveStats(); }, 15000);
+const fmtMin = sec => { const m = Math.round(sec / 60); return m < 60 ? m + " " + I("мин", "хв") : Math.floor(m / 60) + " " + I("ч", "год") + " " + (m % 60) + " " + I("мин", "хв"); };
+function streak() { let n = 0; const d = new Date(); for (;;) { const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); if ((STATS.d[k] || 0) >= 60) { n++; d.setDate(d.getDate() - 1); } else if (n === 0 && k === today()) { d.setDate(d.getDate() - 1); } else break; } return n; }
+function statSum() { const ks = Object.entries(STATS.k).filter(([k]) => !/^[hx]\d/.test(k)); const solved = ks.filter(([, o]) => o.s > 0); const first = solved.filter(([, o]) => o.first).length;
+  const total = LESSONS.reduce((a, l) => a + l.steps.length, 0), tp = LESSONS.reduce((a, l) => a + l.steps.filter((s, i) => passed.has(l.id + "-" + i)).length, 0);
+  const all = Object.values(STATS.d).reduce((a, b) => a + b, 0); return { solved: solved.length, first, acc: solved.length ? Math.round(100 * first / solved.length) : 0, tp, total, td: STATS.d[today()] || 0, all, streak: streak() }; }
+function statsMini() { if (WORDM && !Object.keys(STATS.k).length && !Object.keys(STATS.d).length) return ""; const s = statSum();
+  return `<a class="smini" href="#stats"><span>📊 ${I("Моя статистика", "Моя статистика")}</span><span>⏱ ${I("сегодня", "сьогодні")} ${fmtMin(s.td)}</span><span>🔥 ${s.streak} ${plw(s.streak, I(["день", "дня", "дней"], ["день", "дні", "днів"]))} ${I("подряд", "поспіль")}</span><span>🎯 ${I("с первой попытки", "з першої спроби")}: ${s.acc}%</span><b>→</b></a>`; }
+function statsPage() { L = null; runId++; document.body.classList.remove("exam", "virt"); const app = $("app"); const s = statSum();
+  const days = []; const d = new Date(); d.setDate(d.getDate() - 13); for (let i = 0; i < 14; i++) { const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); days.push([k, STATS.d[k] || 0, d.getDate()]); d.setDate(d.getDate() + 1); }
+  const mx = Math.max(600, ...days.map(x => x[1]));
+  const hard = Object.entries(STATS.k).filter(([k, o]) => o.f > 0 && !/^[hx]\d/.test(k)).sort((a, b) => b[1].f - a[1].f).slice(0, 6).map(([k, o]) => { const [id, i] = [k.slice(0, k.lastIndexOf("-")), +k.slice(k.lastIndexOf("-") + 1)]; const l = LESSONS.find(x => x.id === id); return l && l.steps[i] ? `<li><a href="#${id}-${i + 1}" data-rv="${k}">${esc(l.title)} · ${esc(l.steps[i].t)}</a> <span class="muted">— ${I("ошибок", "помилок")}: ${o.f}${o.s ? " · ✓" : ""}</span></li>` : ""; }).join("");
+  const exams = (buildVirt(), VIRT.filter(v => v.exam)).map(v => { const n = v.steps.length - 1; let ok = 0; for (let i = 0; i < n; i++) if (clean.has(v.id + "-" + i)) ok++; return `<li>${esc(v.title)}: <b>${ok} / ${n}</b>${ok >= Math.ceil(n * .75) ? " 🎓" : ""}</li>`; }).join("");
+  app.innerHTML = `<div class="lhead v6"><a class="back" href="#home">${I("← Все уроки", "← Усі уроки")}</a><div class="lt"><h1>📊 ${I("Моя статистика", "Моя статистика")}</h1></div><div class="tops">${themeBtn()}</div></div>
+  <div class="stgrid"><div class="stc"><b>${s.tp} / ${s.total}</b><span>${I("шагов пройдено", "кроків пройдено")}</span><div class="bar"><i style="width:${Math.round(100 * s.tp / s.total)}%"></i></div></div>
+  <div class="stc"><b>${s.solved}</b><span>${I("заданий решено", "завдань розв’язано")}</span></div><div class="stc"><b>${s.acc}%</b><span>${I("с первой попытки", "з першої спроби")}</span></div>
+  <div class="stc"><b>${fmtMin(s.td)}</b><span>${I("сегодня", "сьогодні")} · ${I("всего", "усього")} ${fmtMin(s.all)}</span></div><div class="stc"><b>🔥 ${s.streak}</b><span>${I("дней подряд (от 1 минуты в день)", "днів поспіль (від 1 хвилини на день)")}</span></div></div>
+  <section class="card"><h2>${I("Время за 2 недели", "Час за 2 тижні")}</h2><div class="dchart">${days.map(x => `<div title="${x[0]}: ${fmtMin(x[1])}"><i style="height:${Math.round(100 * x[1] / mx)}%"></i><small>${x[2]}</small></div>`).join("")}</div></section>
+  <section class="card"><h2>${I("Где было трудно", "Де було важко")}</h2>${hard ? `<p>${I("Шаги, где было больше всего ошибок. Решите их ещё раз — это лучший способ запомнить.", "Кроки, де було найбільше помилок. Розв’яжіть їх ще раз — це найкращий спосіб запам’ятати.")}</p><ol>${hard}</ol>` : `<p>${I("Пока ошибок не было — или вы ещё не решали задания.", "Поки помилок не було — або ви ще не розв’язували завдання.")}</p>`}</section>
+  ${exams ? `<section class="card"><h2>${I("Экзамены", "Іспити")}</h2><ul>${exams}</ul></section>` : ""}`;
+  wireTop(app); app.querySelectorAll("[data-rv]").forEach(a => a.onclick = () => { REVIEW = a.dataset.rv; }); window.scrollTo(0, 0); }
+/* телефон: касания вместо мыши */
+function wireTouch(stg) { const at = e => document.elementFromPoint(e.clientX, e.clientY) || e.target;
+  stg.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") return; const el = at(e); onStageDown({ target: el, preventDefault: () => e.preventDefault(), clientX: e.clientX, clientY: e.clientY }); }, { passive: false });
+  stg.addEventListener("pointermove", e => { if (e.pointerType === "mouse") return; if (!pick && !qPick) return; e.preventDefault(); onStageMove({ target: at(e) }); }, { passive: false });
+  stg.addEventListener("pointerup", e => { if (e.pointerType === "mouse") return; onStageUp(); }); }
+
 function plw(n, f) { const m10 = n % 10, m100 = n % 100; return f[m10 === 1 && m100 !== 11 ? 0 : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 1 : 2]; }
 const stepsW = n => plw(n, I(["шаг", "шага", "шагов"], ["крок", "кроки", "кроків"]));
 function checkHtml() { if (WORDM) return ""; buildVirt(); if (!VIRT.length) return ""; const pct = l => { const n = l.steps.length - 1; let p = 0; for (let i = 0; i < n; i++) if (passed.has(l.id + "-" + i)) p++; return [p, n]; };
@@ -2422,7 +2492,7 @@ function homePage() {
     <p>${CFG.intro || I("Нажмите «Показать» — курсор сам покажет, куда кликнуть и что напечатать. Потом повторите сами, страница проверит.", "Натисніть «Показати» — курсор сам покаже, куди клацнути й що надрукувати. Потім повторіть самі, сторінка перевірить.")} ${I("Всего", "Усього")} ${LESSONS.length} ${plw(LESSONS.length, I(["урок", "урока", "уроков"], ["урок", "уроки", "уроків"]))} ${I("и", "і")} ${total} ${stepsW(total)}.</p></div>
     </div>
     <div class="homebar">${(() => { for (const l of LESSONS) for (let i = 0; i < l.steps.length; i++) if (stOf(l, i) !== "ok") return tp ? `<a class="btn primary contbtn" href="#${l.id}-${i + 1}">▶ ${I("Продолжить", "Продовжити")}: ${esc(l.title)} · ${I("шаг", "крок")} ${i + 1}</a>` : `<a class="btn primary contbtn" href="#${l.id}-1">▶ ${I("Начать с первого урока", "Почати з першого уроку")}</a>`; return ""; })()}<div class="tops">${modeSw()}${themeBtn()}</div></div>
-    <div class="hsearch"><input id="hs" type="search" placeholder="${I("🔍 Поиск по урокам и шагам: SUM, ВПР, фильтр, процент…", "🔍 Пошук по уроках і кроках: SUM, VLOOKUP, фільтр, відсоток…")}" aria-label="${I("Поиск", "Пошук")}"><span id="hs-n"></span><a class="btn sm2" href="#gloss">📖 ${I("Словарик", "Словник")}</a></div><div class="myprog"><b>${I("Мой прогресс", "Мій прогрес")}: ${tp} ${I("из", "з")} ${total}</b><div class="bar big"><i style="width:${Math.round(100 * tp / total)}%"></i></div><span>${IN_APP() ? I("Шаг засчитан, когда вы сами выполнили задание или посмотрели шаг без задания. Прогресс сохраняется сам — в папке " + (window.kursApp.folder || "Документы\\Живой курс") + ".", "Крок зараховано, коли ви самі виконали завдання або переглянули крок без завдання. Прогрес зберігається сам — у папці " + (window.kursApp.folder || "Документи\\Живой курс") + ".") : I("Шаг засчитан, когда вы сами выполнили задание или посмотрели шаг без задания. Прогресс хранится в этом браузере.", "Крок зараховано, коли ви самі виконали завдання або переглянули крок без завдання. Прогрес зберігається в цьому браузері.")}</span></div>${reviewHtml()}${fsBar()}${IN_APP() ? "" : `<details class="bk" id="bk"><summary>💾 ${I("Сохранить или перенести прогресс", "Зберегти або перенести прогрес")}</summary><p>${I("Прогресс хранится в этом браузере. Если почистить историю, он пропадёт. Сохраните его в файл или код — потом восстановите здесь или на другом компьютере.", "Прогрес зберігається в цьому браузері. Якщо почистити історію, він зникне. Збережіть його у файл або код — потім відновіть тут або на іншому комп’ютері.")}</p>
+    <div class="hsearch"><input id="hs" type="search" placeholder="${I("🔍 Поиск по урокам и шагам: SUM, ВПР, фильтр, процент…", "🔍 Пошук по уроках і кроках: SUM, VLOOKUP, фільтр, відсоток…")}" aria-label="${I("Поиск", "Пошук")}"><span id="hs-n"></span><a class="btn sm2" href="#gloss">📖 ${I("Словарик", "Словник")}</a></div><div class="myprog"><b>${I("Мой прогресс", "Мій прогрес")}: ${tp} ${I("из", "з")} ${total}</b><div class="bar big"><i style="width:${Math.round(100 * tp / total)}%"></i></div><span>${IN_APP() ? I("Шаг засчитан, когда вы сами выполнили задание или посмотрели шаг без задания. Прогресс сохраняется сам — в папке " + (window.kursApp.folder || "Документы\\Живой курс") + ".", "Крок зараховано, коли ви самі виконали завдання або переглянули крок без завдання. Прогрес зберігається сам — у папці " + (window.kursApp.folder || "Документи\\Живой курс") + ".") : I("Шаг засчитан, когда вы сами выполнили задание или посмотрели шаг без задания. Прогресс хранится в этом браузере.", "Крок зараховано, коли ви самі виконали завдання або переглянули крок без завдання. Прогрес зберігається в цьому браузері.")}</span></div>${statsMini()}${reviewHtml()}${fsBar()}${IN_APP() ? "" : `<details class="bk" id="bk"><summary>💾 ${I("Сохранить или перенести прогресс", "Зберегти або перенести прогрес")}</summary><p>${I("Прогресс хранится в этом браузере. Если почистить историю, он пропадёт. Сохраните его в файл или код — потом восстановите здесь или на другом компьютере.", "Прогрес зберігається в цьому браузері. Якщо почистити історію, він зникне. Збережіть його у файл або код — потім відновіть тут або на іншому комп’ютері.")}</p>
     <div class="bk-row"><button class="btn primary" id="bk-save">${I("Сохранить в файл", "Зберегти у файл")}</button><button class="btn" id="bk-copy">${I("Скопировать код", "Скопіювати код")}</button><label class="btn">${I("Загрузить файл", "Завантажити файл")}<input type="file" id="bk-file" accept=".json,application/json" hidden></label><button class="btn" id="bk-apply">${I("Восстановить из кода", "Відновити з коду")}</button></div>
     <textarea id="bk-code" hidden rows="3" spellcheck="false"></textarea><div class="msg" id="bk-msg" role="status"></div></details>`}
     ${st1.length ? `<div class="stage-h"><h2>${(CFG.st1 || [])[0] || I("Этап 1. Для новичка", "Етап 1. Для новачка")}</h2><span>${(CFG.st1 || [])[1] || I("с нуля до ВПР и сводной", "з нуля до VLOOKUP і зведеної")}</span>${sp(st1)}</div><div class="cards">${st1.map(card).join("")}</div>` : ""}
@@ -2460,7 +2530,7 @@ LESSONS.forEach(l => { const m = (typeof META !== "undefined" && META[l.id]) || 
   if (!l.steps.some(s => s.recap)) { const last = [...l.steps].reverse().find(s => s.sheet); l.steps.push({ recap: true, t: I("Итог урока", "Підсумок уроку"), sheet: last && last.sheet, text: "", run: [["say", I("Вот что получилось за урок: на экране — результат всех шагов.", "Ось що вийшло за урок: на екрані — результат усіх кроків.")], ["wait", 1500]] }); } });
 try { const th = localStorage.getItem(KEY + "-theme"); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
 
-function route() { if (location.hash === "#gloss") return glossPage(); const m = (location.hash || "").match(/^#([a-z]\d+)(?:-(\d+))?$/); if (m) lessonPage(m[1], +m[2] || 1); else homePage(); }
+function route() { if (location.hash === "#gloss") return glossPage(); if (location.hash === "#stats") return statsPage(); const m = (location.hash || "").match(/^#([a-z]\d+)(?:-(\d+))?$/); if (m) lessonPage(m[1], +m[2] || 1); else homePage(); }
 try { const m = localStorage.getItem(KEY + "-mode"); if (m === "x" || m === "g") mode = m; } catch (e) {}
 addEventListener("hashchange", () => { const m = (location.hash || "").match(/^#([a-z]\d+)(?:-(\d+))?$/); if (m && L && m[1] === L.id) { const s = (+m[2] || 1) - 1; if (s !== stepIx) { stepIx = s; setupStep(s); } } else route(); });
 addEventListener("resize", () => { if (L) { fitScreen(); paintSel(); if (edit) paintEdit(); } }); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => applyTheme(document.documentElement.dataset.theme));
