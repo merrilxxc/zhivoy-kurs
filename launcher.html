@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Живой курс</title>
+<style>
+  :root { --g:#188038; --bg:#f6f8fa; --ink:#1f2328; --mut:#59636e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 16px/1.45 "Segoe UI", Inter, Arial, sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding: 32px; }
+  h1 { font-size: 34px; margin: 0 0 6px; }
+  p.sub { color: var(--mut); margin: 0 0 32px; font-size: 18px; }
+  .grid { display:grid; grid-template-columns: repeat(3, minmax(220px, 300px)); gap: 20px; }
+  button.card { all: unset; cursor: pointer; background:#fff; border:2px solid #d0d7de; border-radius: 18px; padding: 26px 22px; display:flex; flex-direction:column; gap:10px; transition: .15s; }
+  button.card:hover, button.card:focus-visible { border-color: var(--g); box-shadow: 0 6px 22px rgba(24,128,56,.18); transform: translateY(-2px); }
+  .ic { font-size: 44px; }
+  .t { font-size: 21px; font-weight: 700; }
+  .d { color: var(--mut); font-size: 15px; }
+  .go { margin-top: 6px; color: var(--g); font-weight: 700; }
+  .last { border-color: var(--g); }
+  footer { margin-top: 36px; color: var(--mut); font-size: 14px; text-align:center; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+</style></head>
+<body>
+  <h1>Живой курс</h1>
+  <p class="sub">Выберите курс. Прогресс сохраняется сам, ничего нажимать не нужно.</p>
+  <div class="grid">
+    <button class="card" data-id="ru"><span class="ic">📊</span><span class="t">Google Таблицы и Excel</span><span class="d">20 уроков на русском, с озвучкой</span><span class="go">Открыть →</span></button>
+    <button class="card" data-id="ua"><span class="ic">🇺🇦</span><span class="t">Google Таблиці та Excel</span><span class="d">20 уроків українською, з озвученням</span><span class="go">Відкрити →</span></button>
+    <button class="card" data-id="word"><span class="ic">📝</span><span class="t">Word для новичка</span><span class="d">5 уроков: текст, шрифт, списки, таблица</span><span class="go">Открыть →</span></button>
+  </div>
+  <footer id="ft">Вернуться сюда: меню «Курсы» → «Все курсы». Увеличить: Ctrl и «+».</footer>
+<script>
+  document.querySelectorAll(".card").forEach(b => b.onclick = () => window.kursApp && window.kursApp.open(b.dataset.id));
+  if (window.kursApp) document.getElementById("ft").innerHTML += "<br>Версия " + window.kursApp.version + " · прогресс: " + window.kursApp.folder.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+</script>
+</body></html>

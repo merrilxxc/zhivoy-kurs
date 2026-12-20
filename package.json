@@ -1,0 +1,38 @@
+{
+  "name": "zhivoy-kurs",
+  "productName": "Живой курс",
+  "version": "1.0.0",
+  "description": "Живые уроки: Google Таблицы и Excel (RU/UA), Word",
+  "author": "Михайло Лижин",
+  "license": "CC-BY-4.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never",
+    "release": "electron-builder --win nsis --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "ua.merriall.zhivoykurs",
+    "productName": "Живой курс",
+    "artifactName": "Zhivoy-kurs-Setup-${version}.${ext}",
+    "files": ["main.js", "preload.js", "launcher.html", "course/**/*", "build/icon.png"],
+    "win": { "target": "nsis", "icon": "build/icon.ico" },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Живой курс",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [{ "provider": "github", "owner": "merrilxxc", "repo": "zhivoy-kurs", "releaseType": "release" }]
+  }
+}

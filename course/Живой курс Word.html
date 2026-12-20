@@ -1,0 +1,1566 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Живой курс Word</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="fonts.css">
+</head><body>
+<style>
+/* Макет: оглавление-карточки → плеер урока (шаги слева, «экран» программы справа). Экран программы всегда светлый, как настоящая таблица. */
+:root{
+  --bg:#eef2ef; --surface:#ffffff; --ink:#18211c; --muted:#5b6861; --line:#d5ddd8;
+  --accent:#0e7a5c; --accent-ink:#ffffff; --accent-soft:#dcefe7; --ok:#137a3f; --bad:#c2321f; --stage2:#6a4bc4;
+  --g-bg:#ffffff; --g-head:#f3f5f4; --g-line:#e0e4e2; --g-ink:#1f2421; --g-muted:#6f7873; --g-chrome:#f8faf9;
+  --g-sel:#1a73e8; --g-fill:rgba(26,115,232,.08); --g-flash:#ffd6d1; --g-flash-ink:#b3261e; --g-new:#e6f4ea; --g-hl:#fff3c4;
+  --f-text:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-head:"Space Grotesk","Inter",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111613; --surface:#1a211d; --ink:#e4ebe7; --muted:#9aa8a1; --line:#2d3732;
+  --accent:#3dbb8e; --accent-ink:#0b1a14; --accent-soft:#1d3a2f; --ok:#5fd08f; --bad:#ff8a78; --stage2:#a58cff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111613; --surface:#1a211d; --ink:#e4ebe7; --muted:#9aa8a1; --line:#2d3732;
+  --accent:#3dbb8e; --accent-ink:#0b1a14; --accent-soft:#1d3a2f; --ok:#5fd08f; --bad:#ff8a78; --stage2:#a58cff; color-scheme:dark}
+*{box-sizing:border-box}
+code,.ftext,.editbox,.panel .pv,.try input,.fbar .addr,.lcard .n,nav.steps .num{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-text);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+a{color:var(--accent)}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-family:var(--f-head);font-size:clamp(24px,3.4vw,36px);line-height:1.15;margin:4px 0 0;text-wrap:balance}
+code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);color:var(--ink);padding:1px 6px;border-radius:6px;white-space:nowrap}
+body.mode-g x-only, body.mode-x g-only{display:none}
+kbd{font:600 .85em var(--f-text);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 6px;background:var(--surface)}
+
+/* ===== оглавление ===== */
+.home-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.home-head p{margin:8px 0 0;max-width:62ch;color:var(--muted)}
+.stage-h{display:flex;align-items:baseline;gap:12px;margin:10px 0 0}
+.stage-h h2{font-family:var(--f-head);font-size:22px;margin:0}
+.stage-h span{color:var(--muted);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.lcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.lcard .top{display:flex;gap:12px;align-items:flex-start}
+.lcard .n{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font:700 15px var(--f-mono);background:var(--accent-soft);color:var(--accent)}
+.lcard.s2 .n{background:color-mix(in srgb,var(--stage2) 16%,transparent);color:var(--stage2)}
+.lcard h3{margin:0;font:600 17px/1.3 var(--f-head);text-wrap:balance}
+.lcard h3 a{color:var(--ink);text-decoration:none}
+.lcard h3 a:hover{text-decoration:underline}
+.lcard .prog{font-size:12px;color:var(--muted)}
+.lcard ol{margin:0;padding-left:20px;font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.lcard ol a{color:var(--muted);text-decoration:none} .lcard ol a:hover{color:var(--accent);text-decoration:underline}
+.lcard ol li.ok a{color:var(--ok)}
+
+/* ===== урок ===== */
+.lhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.back{font-size:14px;font-weight:600;text-decoration:none}
+.mode{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
+.mode button{border:0;background:transparent;color:var(--muted);font:600 13px var(--f-text);padding:6px 12px;border-radius:999px;cursor:pointer}
+.mode button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+nav.steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+nav.steps button{width:100%;text-align:left;display:flex;gap:10px;align-items:flex-start;border:1px solid transparent;background:transparent;
+  color:var(--ink);font:500 15px/1.35 var(--f-text);padding:9px 10px;border-radius:10px;cursor:pointer}
+nav.steps button:hover{background:var(--surface)}
+nav.steps button[aria-current="step"]{background:var(--surface);border-color:var(--line);font-weight:600}
+nav.steps .num{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:600 12px var(--f-mono);background:var(--line);color:var(--ink)}
+nav.steps button[aria-current="step"] .num{background:var(--accent);color:var(--accent-ink)}
+nav.steps button.done .num{background:var(--accent-soft);color:var(--accent)}
+nav.steps .hint{margin-top:10px;font-size:13px;color:var(--muted)}
+@media (max-width:900px){nav.steps ol{flex-direction:row;overflow-x:auto;padding-bottom:4px} nav.steps li{flex:none} nav.steps .t{display:none} nav.steps .hint{display:none}}
+main.player{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card h2{font-family:var(--f-head);font-size:21px;margin:0 0 6px;text-wrap:balance}
+.card p{margin:0;max-width:68ch} .card p+p{margin-top:8px}
+.card ul{margin:6px 0 0;padding-left:20px} .card li{margin:2px 0}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px var(--f-text);padding:10px 16px;border-radius:10px;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,nav button:focus-visible,.mode button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.spacer{flex:1}
+.speed{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}
+.speed select{font:500 14px var(--f-text);padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.try{display:flex;flex-direction:column;gap:10px}
+.try h3{margin:0;font:600 17px var(--f-head)}
+.try .row{display:flex;flex-wrap:wrap;gap:8px}
+.try input{flex:1 1 220px;min-width:0;font:16px var(--f-mono);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.msg{font-weight:600;min-height:1.5em} .msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.hintline{color:var(--muted);font-size:14px}
+.endnav{display:flex;flex-wrap:wrap;gap:8px}
+footer{color:var(--muted);font-size:13px}
+
+/* ===== «экран» программы ===== */
+.screen{background:var(--g-bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.fit{position:relative;overflow:hidden}
+.fit.scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.stage{position:absolute;left:0;top:0;transform-origin:0 0;width:max-content;min-width:660px;background:var(--g-bg);color:var(--g-ink)}
+.menubar{display:flex;gap:2px;padding:6px 8px 2px;font:14px var(--f-text);color:var(--g-ink);background:var(--g-chrome)}
+.menubar span{padding:3px 9px;border-radius:6px}
+.menubar span.on{background:#e3e8e6}
+.toolbar{display:flex;gap:2px;align-items:center;padding:4px 8px 6px;background:var(--g-chrome);border-bottom:1px solid var(--g-line)}
+.toolbar span{min-width:30px;height:28px;padding:0 7px;display:grid;place-items:center;border-radius:6px;font:600 13px var(--f-text);color:#3c4642}
+.toolbar span.on{background:#d6e6fb}
+.toolbar i{width:1px;height:18px;background:var(--g-line);margin:0 4px}
+.fbar{display:flex;align-items:center;gap:10px;height:38px;border-bottom:1px solid var(--g-line);padding:0 10px}
+.fbar .addr{font:600 13px var(--f-mono);width:70px;color:var(--g-muted);border-right:1px solid var(--g-line);height:100%;display:flex;align-items:center}
+.fbar .fx{font:italic 600 14px var(--f-text);color:var(--g-muted)}
+.fbar .ftext{font:14px var(--f-mono);white-space:pre;min-height:1em;padding:2px 4px;border-radius:4px}
+.gridwrap{display:flex;gap:18px;align-items:flex-start;padding:0 0 0 0;min-height:120px}
+table.sh{border-collapse:collapse;table-layout:fixed;font:14px var(--f-text);color:var(--g-ink);background:var(--g-bg);font-variant-numeric:tabular-nums}
+table.sh th,table.sh td{border:1px solid var(--g-line);height:30px;padding:0 7px;white-space:pre;overflow:hidden;text-overflow:clip}
+table.sh th{background:var(--g-head);color:var(--g-muted);font:500 12px var(--f-text);text-align:center;position:relative}
+table.sh th.on{background:#d3e3fd;color:#0b57d0}
+table.sh td{text-align:left}
+table.sh td.n{text-align:right}
+table.sh td.b{font-weight:700}
+table.sh td.al-c{text-align:center} table.sh td.al-r{text-align:right} table.sh td.al-l{text-align:left}
+table.sh td.err{color:#c5221f}
+table.sh td.neg{color:#c5221f}
+table.sh tr.frz td, table.sh tr.frz th{border-bottom:3px solid #9aa3a0}
+table.sh th.filt{color:#1a73e8}
+table.sh td.hl{background:var(--g-hl)!important}
+td.flash{background:var(--g-flash)!important;color:var(--g-flash-ink)}
+td.newv{animation:newv 1.2s ease-out}
+@keyframes newv{from{background:var(--g-new)}}
+td .fi{float:right;margin-left:4px;font-size:10px;color:#1a73e8;border:1px solid #c6d4ea;border-radius:3px;padding:0 2px;line-height:14px}
+td .dd{float:right;margin-left:4px;font-size:10px;color:#5f6368}
+td .lk{float:right;margin-left:4px;width:10px;height:12px;display:inline-block;margin-top:9px;
+  background:linear-gradient(#e37400,#e37400) 0 5px/10px 7px no-repeat;border-radius:1px;position:relative}
+td .lk::before{content:"";position:absolute;left:2px;top:0;width:6px;height:7px;border:2px solid #e37400;border-bottom:0;border-radius:4px 4px 0 0;box-sizing:border-box}
+.tabs{display:flex;gap:2px;border-top:1px solid var(--g-line);background:var(--g-head);padding:0 8px;height:36px;align-items:stretch}
+.tabs span{font:500 13px var(--f-text);color:var(--g-muted);padding:0 14px;display:flex;align-items:center;white-space:nowrap}
+.tabs span.on{background:var(--g-bg);color:var(--g-sel);border-bottom:2px solid var(--g-sel)}
+.tabs .status{margin-left:auto;font-size:12px;color:#3c4642;padding-right:4px}
+.ov{position:absolute;inset:0;pointer-events:none}
+.selbox{position:absolute;border:2px solid var(--g-sel);background:var(--g-fill);transition:all .12s}
+.selbox i{position:absolute;right:-5px;bottom:-5px;width:8px;height:8px;background:var(--g-sel);border:1px solid #fff}
+.rbox{position:absolute;border:2px solid;border-radius:1px}
+.dragbox{position:absolute;border:2px dashed #5f6368}
+.ants{position:absolute;border:2px dashed var(--g-sel);animation:ants .6s linear infinite}
+@keyframes ants{50%{border-color:#8ab4f8}}
+.ring{position:absolute;border:3px solid #e8710a;border-radius:8px;box-shadow:0 0 0 4px rgba(232,113,10,.18)}
+.editbox{position:absolute;background:#fff;border:2px solid var(--g-sel);font:13px var(--f-mono);white-space:pre;padding:0 6px;display:flex;align-items:center;z-index:3;color:var(--g-ink);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.editbox.flash,.ftext.flash{background:var(--g-flash);color:var(--g-flash-ink)}
+.caret{display:inline-block;width:1.5px;height:1.05em;background:currentColor;vertical-align:-2px;margin:0 .5px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.cursor{position:absolute;left:0;top:0;width:24px;height:24px;z-index:20;transition:transform .7s cubic-bezier(.45,.05,.25,1);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.cursor svg{width:100%;height:100%;transition:transform .12s;display:block}
+.cursor .plus{display:none}
+.cursor.cross .arrow{display:none} .cursor.cross .plus{display:block;transform:translate(-9px,-9px)}
+.cursor.down svg{transform:scale(.82)} .cursor.cross.down svg{transform:translate(-9px,-9px) scale(.82)}
+.ripple{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid var(--g-sel);animation:rip .5s ease-out forwards;z-index:19}
+@keyframes rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+.keys{position:absolute;z-index:21;display:flex;gap:4px;align-items:center;animation:keyin 1.3s ease-out forwards;font:700 13px var(--f-text);color:#1f2421}
+.keys b{background:linear-gradient(#fff,#eceeed);border:1px solid #b9c0bc;border-bottom-width:4px;border-radius:8px;padding:4px 10px;white-space:nowrap}
+@keyframes keyin{0%{transform:translateY(6px) scale(.9);opacity:0}12%{transform:none;opacity:1}28%{transform:translateY(2px)}40%{transform:none}85%{opacity:1}100%{opacity:0}}
+.dropdown{position:absolute;z-index:15;background:#fff;border:1px solid #d2d7d5;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:6px 0;min-width:220px;font:14px var(--f-text);color:var(--g-ink)}
+.dropdown div{padding:6px 16px;white-space:nowrap;display:flex;justify-content:space-between;gap:16px}
+.dropdown div.on{background:#e8f0fe}
+.dropdown div small{color:var(--g-muted)}
+.panel{position:absolute;z-index:14;right:10px;top:10px;width:300px;background:#fff;border:1px solid #d2d7d5;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.2);padding:14px 16px;font:14px var(--f-text);color:var(--g-ink);display:flex;flex-direction:column;gap:9px}
+.panel h4{margin:0 0 2px;font:600 15px var(--f-text)}
+.panel .pr label{display:block;font-size:12px;color:var(--g-muted);margin-bottom:3px}
+.panel .pv{border:1px solid #c7cdcb;border-radius:6px;padding:6px 8px;min-height:32px;font:13px var(--f-mono);white-space:pre-wrap}
+.panel .pv.on{border-color:var(--g-sel);box-shadow:0 0 0 1px var(--g-sel)}
+.panel .opt{display:flex;gap:8px;align-items:center;font-size:14px}
+.panel .opt i{width:14px;height:14px;border:2px solid #5f6368;border-radius:50%;flex:none}
+.panel .opt.box i{border-radius:3px}
+.panel .opt.on i{border-color:var(--g-sel);background:radial-gradient(var(--g-sel) 40%,transparent 45%)}
+.panel .opt.box.on i{background:var(--g-sel)}
+.panel .pbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.panel .pbtns span{padding:6px 14px;border-radius:6px;background:#1a73e8;color:#fff;font-weight:600}
+.panel .pbtns span.sec{background:#fff;color:#1a73e8;border:1px solid #c7cdcb}
+.panel .pbtns span.on{filter:brightness(.85)}
+.listpop{position:absolute;z-index:15;background:#fff;border:1px solid #d2d7d5;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:4px 0;font:14px var(--f-text);color:var(--g-ink);min-width:140px}
+.listpop div{padding:5px 12px} .listpop div.on{background:#e8f0fe}
+.toast{position:absolute;z-index:16;left:50%;top:14px;transform:translateX(-50%);background:#202124;color:#fff;font:600 14px var(--f-text);padding:8px 16px;border-radius:8px;white-space:nowrap;animation:toast 2.2s ease forwards}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-6px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.sub{min-height:64px;display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:17px;font-weight:500}
+.sub .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--line)}
+.sub.live .dot{background:var(--accent);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+/* документ (урок 7) */
+.doc{background:#eef0f2;padding:16px 24px;width:640px}
+.doc .paper{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);padding:28px 36px;min-height:300px;font:14px/1.5 "Inter",Arial,sans-serif;color:#202124}
+.doc .paper h5{font:700 20px var(--f-text);margin:0 0 6px}
+.doc .paper p{margin:0 0 10px}
+.doc table{border-collapse:collapse;margin:6px 0 10px;font-size:13px}
+.doc td{border:1px solid #9aa0a6;padding:4px 10px}
+.doc .linkchip{display:inline-block;font:600 12px var(--f-text);color:#1a73e8;border:1px solid #c6d4ea;border-radius:12px;padding:1px 10px;margin-bottom:4px}
+.doc .ph{color:#9aa0a6}
+/* диаграмма */
+.chart{margin:10px 12px 10px 0;background:#fff;border:1px solid var(--g-line);border-radius:6px}
+@media (prefers-reduced-motion: reduce){.cursor{transition-duration:.2s}.caret,.sub.live .dot,.ants{animation:none}}
+/* Word-сцена */
+.wordm .fbar{display:none}
+.wordm .doc{width:auto;min-width:600px;padding:18px 40px}
+.wordm .doc .paper{max-width:560px;margin:0 auto;min-height:330px;padding:36px 48px}
+.doc .wp{margin:0 0 8px;min-height:1.3em;white-space:pre-wrap;font:inherit}
+.doc h3.wp{font-weight:400}
+.doc ul,.doc ol{margin:0 0 8px;padding-left:28px}.doc li .wp{margin:0 0 4px}
+.doc .wsel{background:#c6dafc}
+.doc .caret{display:inline-block;width:0;height:1.15em;border-left:2px solid #1a73e8;margin:0 -1px;vertical-align:text-bottom;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{border-color:transparent}}
+.doc table.wt{width:100%;font-size:14px}.doc table.wt td{height:26px;min-width:60px}
+.doc td.tcur{outline:2px solid #1a73e8;outline-offset:-2px}
+.toolbar span.dd{min-width:64px;justify-content:start;border:1px solid var(--g-line);background:#fff;font-weight:500}
+.toolbar span.size{min-width:44px}
+.toolbar span.w-italic{font-style:italic;font-family:Georgia,serif}.toolbar span.w-under{text-decoration:underline}.toolbar span.w-color{text-decoration:underline 3px #d93025}
+.dropdown.tgrid{display:grid;grid-template-columns:repeat(6,18px);gap:3px;padding:8px}
+.dropdown.tgrid b{width:18px;height:18px;border:1px solid #c4c9c7;background:#fff;padding:0}
+.dropdown.tgrid b.on{background:#d6e6fb;border-color:#1a73e8}
+.dropdown.tgrid .tcap{grid-column:1/-1;padding:4px 0 0;justify-content:center;font-size:13px}
+.wordm .gridwrap{background:#eef0f2}
+/* ===== v2: компактно, мягкий экран, задания ===== */
+body{font-size:15px;padding-block:10px 24px}
+.wrap{gap:10px}
+.lhead{align-items:flex-start}
+.lhead h1{font-size:clamp(20px,2.2vw,26px);margin:2px 0 0}
+.crumbs{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.goal{margin:6px 0 0;max-width:80ch;font-size:14px;color:var(--ink);background:color-mix(in srgb,var(--accent) 12%,var(--surface));border-left:4px solid var(--accent);padding:6px 10px;border-radius:0 8px 8px 0}
+.tops{display:flex;gap:8px;align-items:center}
+.theme{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:17px;cursor:pointer}
+.grid{grid-template-columns:260px minmax(0,1fr);gap:14px}
+.side{display:flex;flex-direction:column;gap:10px;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;scrollbar-width:thin}
+@media (max-width:900px){.side{position:static;max-height:none}}
+nav.steps{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px}
+nav.steps ol{gap:1px}
+nav.steps button{font:500 14px/1.3 var(--f-text);padding:5px 8px;gap:8px}
+nav.steps .num{width:22px;height:22px;font-size:11px}
+nav.steps button.seen .num,.lg.seen{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+nav.steps button.ok .num,.lg.ok{background:var(--ok);color:#fff}
+nav.steps button[aria-current="step"]{background:color-mix(in srgb,var(--accent) 14%,var(--surface));border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--muted);padding:6px 8px 2px}
+.legend span{display:flex;gap:5px;align-items:center}
+.lg{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;font:600 10px var(--f-mono);font-style:normal}
+.stepcard{padding:12px 14px;border-left:4px solid var(--accent)}
+.stepcard h2{font-size:17px;margin:0 0 6px}
+.stepcard p{font-size:14.5px;line-height:1.45}
+.card ul.recap{list-style:none;padding:0}
+.recap li::before{content:"○ ";color:var(--muted)} .recap li.seen::before{content:"◐ ";color:var(--accent)} .recap li.ok::before{content:"✓ ";color:var(--ok);font-weight:700}
+.recap-n{margin-top:8px!important;font-weight:600}
+main.player{gap:10px}
+.screen{display:flex;flex-direction:column;background:var(--surface)}
+.sbar{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--surface)}
+.sbar .btn{min-height:34px;padding:4px 12px;font-size:14px}
+.btn.sm{min-width:38px;justify-content:center;padding:4px 8px}
+.stepn{font:600 13px var(--f-mono);color:var(--muted);padding:0 4px}
+.sbar .speed{font-size:13px} .sbar .speed select{padding:4px 6px;font-size:13px}
+.sub{min-height:42px;padding:7px 12px;font-size:15px;gap:10px}
+.try{padding:8px 12px 10px;gap:6px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--stage2) 10%,var(--surface))}
+.try.t-q{background:color-mix(in srgb,#e8a33d 13%,var(--surface))}
+.try .tq{font-size:14.5px} .try .tq b{color:var(--stage2);margin-right:4px} .try.t-q .tq b{color:#b86e00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .try.t-q .tq b{color:#f0b55a}}
+:root[data-theme="dark"] .try.t-q .tq b{color:#f0b55a}
+.try input{font-size:15px;padding:7px 10px;border-radius:8px}
+.btn.sm2{min-height:36px;padding:4px 12px;font-size:14px}
+.msg{min-height:0;font-size:14px} .msg:empty{display:none}
+.try .hintline:empty{display:none}
+.stage.pick td,.stage.pick th[data-col]{cursor:cell}
+.stage.quiz{cursor:pointer}
+table.sh td.tgt{outline:2px dashed #e8710a;outline-offset:-3px}
+.panel.dock{top:0;right:0;bottom:0;width:250px;border-radius:0;border-width:0 0 0 1px;box-shadow:-3px 0 10px rgba(0,0,0,.08);padding:10px 12px;gap:7px;overflow:hidden;z-index:12}
+.panel.dock .pv.add{color:#1a73e8;font-family:var(--f-text);font-weight:600;border-style:dashed}
+.panel.dock .pbtns.dockbtn{margin-top:auto}
+/* мягкий экран в тёмной теме: не слепит */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fit{filter:brightness(.84) contrast(.96)}}
+:root[data-theme="dark"] .fit{filter:brightness(.84) contrast(.96)}
+/* главная */
+.myprog{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+.myprog span{grid-column:1/-1;font-size:12.5px;color:var(--muted)}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden} .bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.bar.big{height:9px}
+.lgoal{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.35}
+.lcard{padding:12px 14px;gap:6px}
+.lcard.full{border-color:color-mix(in srgb,var(--ok) 50%,var(--line))}
+.lcard.full .n{background:var(--ok);color:#fff}
+.lcard ol{font-size:13px}
+.lcard ol li.seen a{color:var(--accent)}
+.lcard ol li.ok::marker{color:var(--ok)}
+.lgoal::first-letter{text-transform:uppercase}
+.gridwrap.hasdock{min-height:360px;padding-right:250px}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)} .sbar{flex-wrap:wrap} .sbar .speed{font-size:12px} .try .row input{flex-basis:100%}}
+/* v3: подпись возле курсора, просторный текст */
+.bubble{position:absolute;z-index:22;max-width:340px;background:#14201a;border:2px solid #3dbb8e;color:#fff;font:600 16px/1.35 var(--f-text);padding:9px 13px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.28);pointer-events:none;transition:left .7s cubic-bezier(.45,.05,.25,1),top .7s cubic-bezier(.45,.05,.25,1)}
+.bubble.pop{animation:bpop .35s ease-out}
+@keyframes bpop{from{transform:translateY(6px) scale(.94)}}
+.bubble code{background:rgba(255,255,255,.16);color:#fff}
+.sub{font-size:14px!important;min-height:34px!important;color:var(--muted)!important}
+.grid{grid-template-columns:320px minmax(0,1fr)}
+.stepcard{padding:16px 18px}
+.stepcard h2{font-size:19px;margin-bottom:10px}
+.stepcard p,.stepcard li{font-size:16px;line-height:1.6}
+.stepcard p+p{margin-top:10px}
+.stepcard b{color:var(--accent)}
+nav.steps button{font-size:14.5px}
+/* v4 */
+#play.pulse{animation:ppulse 1.6s ease-in-out infinite;box-shadow:0 0 0 0 rgba(61,187,142,.55)}
+@keyframes ppulse{0%{box-shadow:0 0 0 0 rgba(61,187,142,.6)}70%{box-shadow:0 0 0 12px rgba(61,187,142,0)}100%{box-shadow:0 0 0 0 rgba(61,187,142,0)}}
+@media (prefers-reduced-motion:reduce){#play.pulse{animation:none;outline:3px solid #3dbb8e}}
+#play{min-width:150px;font-size:15.5px}
+.bubble{font-size:17.5px;max-width:380px;padding:11px 15px;border-width:2.5px}
+.bubble::before{content:"";position:absolute;left:-9px;top:-9px;width:16px;height:16px;background:#3dbb8e;border-radius:50%;box-shadow:0 0 0 4px rgba(61,187,142,.25)}
+body.paused .bubble{border-color:#e0a84a}body.paused .bubble::after{content:" ⏸";color:#e0a84a}
+body.paused .sub .dot{background:#e0a84a;animation:none}
+#try-in.bad{border-color:#d9534f!important;box-shadow:0 0 0 3px rgba(217,83,79,.18)}
+#try-in.ok{border-color:#3dbb8e!important;box-shadow:0 0 0 3px rgba(61,187,142,.2)}
+.hintline .dline{margin-top:6px;font-size:14.5px}.hintline .dl{color:var(--muted);display:inline-block;min-width:118px}
+.hintline code{font:600 15px var(--f-mono);background:var(--surface);border:1px solid var(--line);padding:3px 8px;border-radius:6px}
+.d-bad{background:rgba(217,83,79,.22);color:#c9302c;border-radius:3px;padding:0 2px;text-decoration:underline wavy #d9534f}
+.d-ok{background:rgba(61,187,142,.22);color:#1d8a63;border-radius:3px;padding:0 2px}
+.d-bad.gap,.d-ok.gap{text-decoration:none;font-size:.85em}
+.hintline .dnote{font-size:13px;color:var(--muted);margin-top:4px}
+.bk{margin:10px 0 4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.bk summary{cursor:pointer;font-weight:600;padding:4px 0}.bk p{font-size:14px;color:var(--muted);margin:6px 0 10px}
+.bk-row{display:flex;flex-wrap:wrap;gap:8px}.bk textarea{width:100%;margin-top:10px;font:12px var(--f-mono);border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink)}
+.bk .msg{margin-top:8px;font-size:13.5px}
+/* v5 */
+table.sh td.errc{background:rgba(217,83,79,.22)!important;box-shadow:inset 0 0 0 2px #d9534f}
+table.sh td.okc{background:rgba(61,187,142,.22)!important;box-shadow:inset 0 0 0 2px #3dbb8e}
+.vol{display:inline-flex;align-items:center;gap:6px}.vol input[type=range]{width:84px;accent-color:#3dbb8e}
+.fsbar{margin:10px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:rgba(61,187,142,.1);border:1px solid rgba(61,187,142,.45);border-radius:12px;padding:10px 14px;font-size:14.5px}
+.fsbar span{flex:1 1 280px}.fsbar.on{color:#1d8a63;font-weight:600}
+
+</style>
+<div class="wrap" id="app"></div>
+<script>
+/* ===== Формулы: разбор и вычисление (подмножество Google Таблиц / Excel) ===== */
+const FX = (() => {
+const RU = { SUM:"СУММ", AVERAGE:"СРЗНАЧ", MAX:"МАКС", MIN:"МИН", COUNT:"СЧЁТ", COUNTA:"СЧЁТЗ", COUNTIF:"СЧЁТЕСЛИ", COUNTIFS:"СЧЁТЕСЛИМН",
+  SUMIF:"СУММЕСЛИ", SUMIFS:"СУММЕСЛИМН", AVERAGEIFS:"СРЗНАЧЕСЛИМН", VLOOKUP:"ВПР", IFERROR:"ЕСЛИОШИБКА", IF:"ЕСЛИ", AND:"И", OR:"ИЛИ",
+  IFS:"ЕСЛИМН", LARGE:"НАИБОЛЬШИЙ", INDEX:"ИНДЕКС", MATCH:"ПОИСКПОЗ", XLOOKUP:"ПРОСМОТРX", NETWORKDAYS:"ЧИСТРАБДНИ", WEEKDAY:"ДЕНЬНЕД",
+  EOMONTH:"КОНМЕСЯЦА", MONTH:"МЕСЯЦ", YEAR:"ГОД", DAY:"ДЕНЬ", DATE:"ДАТА", TODAY:"СЕГОДНЯ", DATEDIF:"РАЗНДАТ", TRIM:"СЖПРОБЕЛЫ",
+  PROPER:"ПРОПНАЧ", UPPER:"ПРОПИСН", LOWER:"СТРОЧН", LEFT:"ЛЕВСИМВ", MID:"ПСТР", RIGHT:"ПРАВСИМВ", LEN:"ДЛСТР", TEXTJOIN:"ОБЪЕДИНИТЬ",
+  CONCATENATE:"СЦЕПИТЬ", MOD:"ОСТАТ", ROUND:"ОКРУГЛ", UNIQUE:"УНИК", FILTER:"ФИЛЬТР", SORT:"СОРТ", TRUE:"ИСТИНА", FALSE:"ЛОЖЬ" };
+const EN = {}; for (const k in RU) { EN[RU[k]] = k; EN[RU[k].replace(/Ё/g,"Е")] = k; }
+const ERR_RU = { "#N/A":"#Н/Д", "#VALUE!":"#ЗНАЧ!", "#NAME?":"#ИМЯ?", "#REF!":"#ССЫЛКА!", "#DIV/0!":"#ДЕЛ/0!", "#NUM!":"#ЧИСЛО!" };
+const err = e => ({ err: e });
+const isErr = v => v && typeof v === "object" && "err" in v;
+
+/* ---- адреса ---- */
+const colN = s => { let n = 0; for (const ch of s.replace(/\$/g,"")) n = n * 26 + ch.charCodeAt(0) - 64; return n; };
+const colL = n => { let s = ""; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = (n - m - 1) / 26; } return s; };
+const parseRef = r => { const m = r.replace(/\$/g,"").match(/^([A-Z]+)(\d+)$/); return m ? { c: colN(m[1]), r: +m[2] } : null; };
+const refStr = (c, r) => colL(c) + r;
+
+/* ---- лексер ---- */
+const RE_SHEET = "(?:'[^']+'|[A-Za-zА-Яа-яЁё0-9_]+)!";
+const RE_CELL = "\\$?[A-Z]{1,2}\\$?\\d+";
+const RE_RANGE = new RegExp(`^(${RE_SHEET})?(${RE_CELL}(?::${RE_CELL})?|\\$?[A-Z]{1,2}:\\$?[A-Z]{1,2})(?![A-Za-zА-Яа-я0-9_(])`);
+function lex(src) {
+  const out = []; let i = 0;
+  while (i < src.length) {
+    const ch = src[i], rest = src.slice(i);
+    if (/\s/.test(ch)) { i++; continue; }
+    if (ch === '"') { let j = i + 1, s = ""; while (j < src.length) { if (src[j] === '"') { if (src[j+1] === '"') { s += '"'; j += 2; continue; } break; } s += src[j++]; } out.push({ t: "str", v: s, raw: src.slice(i, j + 1) }); i = j + 1; continue; }
+    let m = rest.match(RE_RANGE);
+    if (m) { out.push({ t: "ref", v: m[0], sheet: m[1] ? m[1].slice(0, -1).replace(/^'|'$/g, "") : null, a: m[2] }); i += m[0].length; continue; }
+    m = rest.match(/^\d+(?:[.,]\d+)?/);
+    if (m) { out.push({ t: "num", v: parseFloat(m[0].replace(",", ".")), raw: m[0] }); i += m[0].length; continue; }
+    m = rest.match(/^[A-Za-zА-Яа-яЁё_][A-Za-zА-Яа-яЁё0-9_.]*/);
+    if (m) { const name = m[0].toUpperCase(); const after = src.slice(i + m[0].length).match(/^\s*\(/);
+      out.push({ t: after ? "fn" : "id", v: EN[name] || name, raw: m[0] }); i += m[0].length; continue; }
+    m = rest.match(/^(<=|>=|<>|[-+*/^&=<>%(),;:{}])/);
+    if (m) { out.push({ t: "op", v: m[0] === "," ? ";" : m[0] }); i += m[0].length; continue; }
+    out.push({ t: "bad", v: ch }); i++;
+  }
+  return out;
+}
+
+/* ---- парсер (рекурсивный спуск) ---- */
+function parse(src) {
+  const tk = lex(src.replace(/^=/, "")); let p = 0;
+  const peek = () => tk[p], next = () => tk[p++];
+  const isOp = (v) => tk[p] && tk[p].t === "op" && tk[p].v === v;
+  function cmp() { let l = cat(); while (tk[p] && tk[p].t === "op" && ["=","<>","<",">","<=",">="].includes(tk[p].v)) { const o = next().v; l = { k: "bin", o, l, r: cat() }; } return l; }
+  function cat() { let l = add(); while (isOp("&")) { next(); l = { k: "bin", o: "&", l, r: add() }; } return l; }
+  function add() { let l = mul(); while (isOp("+") || isOp("-")) { const o = next().v; l = { k: "bin", o, l, r: mul() }; } return l; }
+  function mul() { let l = pow(); while (isOp("*") || isOp("/")) { const o = next().v; l = { k: "bin", o, l, r: pow() }; } return l; }
+  function pow() { let l = un(); while (isOp("^")) { next(); l = { k: "bin", o: "^", l, r: un() }; } return l; }
+  function un() { if (isOp("-")) { next(); return { k: "neg", x: un() }; } if (isOp("+")) { next(); return un(); } return pct(); }
+  function pct() { let x = prim(); while (isOp("%")) { next(); x = { k: "bin", o: "/", l: x, r: { k: "num", v: 100 } }; } return x; }
+  function prim() {
+    const t = next(); if (!t) throw "end";
+    if (t.t === "num") return { k: "num", v: t.v };
+    if (t.t === "str") return { k: "str", v: t.v };
+    if (t.t === "ref") return { k: "ref", sheet: t.sheet, a: t.a };
+    if (t.t === "id") { if (t.v === "TRUE") return { k: "bool", v: true }; if (t.v === "FALSE") return { k: "bool", v: false }; return { k: "name", v: t.raw }; }
+    if (t.t === "fn") { next(); const args = []; if (!isOp(")")) { do { if (isOp(";") || isOp(")")) args.push({ k: "empty" }); else args.push(cmp()); } while (isOp(";") && next()); }
+      if (!isOp(")")) throw "paren"; next(); return { k: "fn", n: t.v, args }; }
+    if (t.t === "op" && t.v === "(") { const x = cmp(); if (!isOp(")")) throw "paren"; next(); return x; }
+    throw "tok";
+  }
+  const ast = cmp(); if (p < tk.length) throw "trail"; return ast;
+}
+
+/* ---- даты ---- */
+const EPOCH = Date.UTC(1899, 11, 30);
+const serial = (y, m, d) => Math.round((Date.UTC(y, m - 1, d) - EPOCH) / 864e5);
+const fromSerial = s => { const d = new Date(EPOCH + Math.floor(s) * 864e5); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), wd: d.getUTCDay() }; };
+function todaySerial() { const t = new Date(); return serial(t.getFullYear(), t.getMonth() + 1, t.getDate()); }
+
+/* ---- значения ---- */
+function literal(v) {
+  if (v === null || v === undefined || v === "") return "";
+  if (typeof v === "number" || typeof v === "boolean") return v;
+  const s = String(v);
+  if (/^-?\d{1,3}( \d{3})+([.,]\d+)?$/.test(s)) return parseFloat(s.replace(/ /g, "").replace(",", "."));
+  if (/^-?\d+([.,]\d+)?$/.test(s)) return parseFloat(s.replace(",", "."));
+  if (/^-?\d+([.,]\d+)?%$/.test(s)) return parseFloat(s.replace(",", ".")) / 100;
+  let m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/); if (m) return serial(+m[3], +m[2], +m[1]);
+  m = s.match(/^(\d{1,2}):(\d{2})$/); if (m) return (+m[1] * 60 + +m[2]) / 1440;
+  return s;
+}
+const num = v => { if (isErr(v)) return v; if (typeof v === "number") return v; if (typeof v === "boolean") return v ? 1 : 0; if (v === "") return 0;
+  const l = literal(v); return typeof l === "number" ? l : err("#VALUE!"); };
+const str = v => typeof v === "boolean" ? (v ? "TRUE" : "FALSE") : typeof v === "number" ? String(Math.round(v * 1e10) / 1e10).replace(".", ",") : String(v ?? "");
+
+/* ---- вычисление ---- */
+function Ctx(book, sheet, depth) { this.book = book; this.sheet = sheet; this.depth = depth || 0; }
+function rangeOf(ctx, node) {
+  const sh = node.sheet ? ctx.book.byName(node.sheet) : ctx.sheet; if (!sh) return null;
+  const a = node.a.replace(/\$/g, "");
+  let m = a.match(/^([A-Z]+):([A-Z]+)$/);
+  if (m) return { sh, c1: colN(m[1]), c2: colN(m[2]), r1: 1, r2: ctx.book.rows(sh) };
+  const [x, y] = a.split(":"); const A = parseRef(x), B = parseRef(y || x);
+  return { sh, c1: Math.min(A.c, B.c), c2: Math.max(A.c, B.c), r1: Math.min(A.r, B.r), r2: Math.max(A.r, B.r), single: !y };
+}
+function grid(ctx, rg) { const out = []; for (let r = rg.r1; r <= rg.r2; r++) { const row = []; for (let c = rg.c1; c <= rg.c2; c++) row.push(ctx.book.value(rg.sh, refStr(c, r), ctx.depth + 1)); out.push(row); } return out; }
+const isArr = v => Array.isArray(v);
+const flat = v => isArr(v) ? v.flat() : [v];
+function ev(n, ctx) {
+  switch (n.k) {
+    case "num": return n.v; case "str": return n.v; case "bool": return n.v; case "empty": return "";
+    case "name": return err("#NAME?");
+    case "ref": { const rg = rangeOf(ctx, n); if (!rg) return err("#REF!"); if (rg.single) return ctx.book.value(rg.sh, refStr(rg.c1, rg.r1), ctx.depth + 1); return grid(ctx, rg); }
+    case "neg": return map1(ev(n.x, ctx), x => { const v = num(x); return isErr(v) ? v : -v; });
+    case "bin": return bin(n.o, ev(n.l, ctx), ev(n.r, ctx));
+    case "fn": { const f = FN[n.n]; if (!f) return err("#NAME?"); return f(n.args, ctx); }
+  }
+}
+function map1(v, f) { return isArr(v) ? v.map(r => r.map(f)) : f(v); }
+function bin(o, a, b) {
+  if (isArr(a) || isArr(b)) { const A = isArr(a) ? a : null, B = isArr(b) ? b : null; const R = (A || B).length, C = (A || B)[0].length; const out = [];
+    for (let i = 0; i < R; i++) { const row = []; for (let j = 0; j < C; j++) row.push(bin(o, A ? (A[i] ? A[i][j] ?? A[i][0] : A[0][j]) : a, B ? (B[i] ? B[i][j] ?? B[i][0] : B[0][j]) : b)); out.push(row); } return out; }
+  if (isErr(a)) return a; if (isErr(b)) return b;
+  if (o === "&") return str(a) + str(b);
+  if (["=","<>","<",">","<=",">="].includes(o)) {
+    let x = a, y = b; if (typeof x === "string" && typeof y === "string") { x = x.toLowerCase(); y = y.toLowerCase(); }
+    else if (x === "" && typeof y === "number") x = 0; else if (y === "" && typeof x === "number") y = 0;
+    else if (typeof x !== typeof y) { const r = o === "<>"; return o === "=" ? false : r ? true : (typeof x === "number" ? o.startsWith("<") : o.startsWith(">")); }
+    return { "=": x === y, "<>": x !== y, "<": x < y, ">": x > y, "<=": x <= y, ">=": x >= y }[o];
+  }
+  const x = num(a), y = num(b); if (isErr(x)) return x; if (isErr(y)) return y;
+  switch (o) { case "+": return x + y; case "-": return x - y; case "*": return x * y; case "/": return y === 0 ? err("#DIV/0!") : x / y; case "^": return Math.pow(x, y); }
+}
+/* критерий для ЕСЛИ-функций */
+function crit(c) {
+  if (typeof c === "number") return v => (typeof v === "number" ? v : literal(v)) === c;
+  if (typeof c === "boolean") return v => v === c;
+  const s = String(c); const m = s.match(/^(<=|>=|<>|=|<|>)(.*)$/);
+  const op = m ? m[1] : "=", rhsRaw = m ? m[2] : s; const rhs = literal(rhsRaw);
+  if (typeof rhs === "number") return v => { const x = typeof v === "number" ? v : (v === "" ? null : literal(v)); if (typeof x !== "number") return op === "<>"; return { "=": x === rhs, "<>": x !== rhs, "<": x < rhs, ">": x > rhs, "<=": x <= rhs, ">=": x >= rhs }[op]; };
+  const pat = String(rhs).toLowerCase(); const wild = /[*?]/.test(pat) ? new RegExp("^" + pat.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$") : null;
+  return v => { const x = str(v).toLowerCase(); const eq = wild ? wild.test(x) : x === pat; if (op === "<>") return !eq; if (op === "=") return eq; return { "<": x < pat, ">": x > pat, "<=": x <= pat, ">=": x >= pat }[op]; };
+}
+const A = (args, ctx, i) => args[i] ? ev(args[i], ctx) : "";
+const nums = (args, ctx) => args.flatMap(a => { const v = ev(a, ctx); return isArr(v) ? v.flat().filter(x => typeof x === "number" || isErr(x)) : [num(v)]; });
+const firstErr = arr => arr.find(isErr);
+function agg(args, ctx, f) { const xs = nums(args, ctx); const e = firstErr(xs); return e || f(xs); }
+function ifsCore(args, ctx, start) { // пары диапазон;критерий начиная с start → маска
+  let mask = null;
+  for (let i = start; i + 1 < args.length; i += 2) { const rg = flat(A(args, ctx, i)), t = crit(A(args, ctx, i + 1)); const m = rg.map(t); mask = mask ? mask.map((x, k) => x && m[k]) : m; }
+  return mask || [];
+}
+const FN = {
+  SUM: (a, c) => agg(a, c, xs => xs.reduce((s, x) => s + x, 0)),
+  AVERAGE: (a, c) => agg(a, c, xs => xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : err("#DIV/0!")),
+  MAX: (a, c) => agg(a, c, xs => xs.length ? Math.max(...xs) : 0),
+  MIN: (a, c) => agg(a, c, xs => xs.length ? Math.min(...xs) : 0),
+  COUNT: (a, c) => a.reduce((n, x) => { const v = ev(x, c); return n + flat(v).filter(y => typeof y === "number").length; }, 0),
+  COUNTA: (a, c) => a.reduce((n, x) => { const v = ev(x, c); return n + flat(v).filter(y => y !== "").length; }, 0),
+  COUNTIF: (a, c) => flat(A(a, c, 0)).filter(crit(A(a, c, 1))).length,
+  COUNTIFS: (a, c) => ifsCore(a, c, 0).filter(Boolean).length,
+  SUMIF: (a, c) => { const rg = flat(A(a, c, 0)), t = crit(A(a, c, 1)), sm = a[2] ? flat(A(a, c, 2)) : rg; return rg.reduce((s, v, i) => s + (t(v) && typeof sm[i] === "number" ? sm[i] : 0), 0); },
+  SUMIFS: (a, c) => { const sm = flat(A(a, c, 0)), m = ifsCore(a, c, 1); return sm.reduce((s, v, i) => s + (m[i] && typeof v === "number" ? v : 0), 0); },
+  AVERAGEIFS: (a, c) => { const sm = flat(A(a, c, 0)), m = ifsCore(a, c, 1); const xs = sm.filter((v, i) => m[i] && typeof v === "number"); return xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : err("#DIV/0!"); },
+  VLOOKUP: (a, c) => { const key = A(a, c, 0), tb = A(a, c, 1), col = num(A(a, c, 2)); if (!isArr(tb)) return err("#N/A"); if (col < 1 || col > tb[0].length) return err("#REF!");
+    const t = crit(key); const row = tb.find(r => r[0] !== "" && (typeof key === "number" ? (typeof r[0] === "number" ? r[0] : literal(r[0])) === key : t(r[0]))); return row ? row[col - 1] : err("#N/A"); },
+  IFERROR: (a, c) => { const v = A(a, c, 0); return isErr(v) ? A(a, c, 1) : v; },
+  IF: (a, c) => { const t = A(a, c, 0); if (isArr(t)) return t.map(r => r.map(x => x ? (a[1] ? ev(a[1], c) : true) : (a[2] ? ev(a[2], c) : false))).map((r, i) => r.map((x, j) => isArr(x) ? (x[i] ? x[i][j] ?? x[i][0] : x[0][j]) : x));
+    if (isErr(t)) return t; return truthy(t) ? (a[1] ? ev(a[1], c) : true) : (a[2] ? ev(a[2], c) : false); },
+  AND: (a, c) => a.every(x => flat(ev(x, c)).every(truthy)),
+  OR: (a, c) => a.some(x => flat(ev(x, c)).some(truthy)),
+  IFS: (a, c) => { for (let i = 0; i + 1 < a.length; i += 2) { const t = ev(a[i], c); if (isErr(t)) return t; if (truthy(t)) return ev(a[i + 1], c); } return err("#N/A"); },
+  LARGE: (a, c) => { const xs = flat(A(a, c, 0)).filter(x => typeof x === "number").sort((x, y) => y - x); const k = num(A(a, c, 1)); return xs[k - 1] ?? err("#NUM!"); },
+  INDEX: (a, c) => { const tb = A(a, c, 0); const r = num(A(a, c, 1)), co = a[2] ? num(A(a, c, 2)) : 1; if (!isArr(tb)) return tb;
+    if (tb.length === 1 && !a[2]) return tb[0][r - 1] ?? err("#REF!"); return (tb[r - 1] || [])[co - 1] ?? err("#REF!"); },
+  MATCH: (a, c) => { const key = A(a, c, 0), rg = flat(A(a, c, 1)); const t = crit(key); const i = rg.findIndex(t); return i < 0 ? err("#N/A") : i + 1; },
+  XLOOKUP: (a, c) => { const key = A(a, c, 0), rg = flat(A(a, c, 1)), out = flat(A(a, c, 2)); const i = rg.findIndex(crit(key)); return i < 0 ? (a[3] ? A(a, c, 3) : err("#N/A")) : out[i]; },
+  DATE: (a, c) => serial(num(A(a, c, 0)), num(A(a, c, 1)), num(A(a, c, 2))),
+  TODAY: () => todaySerial(),
+  MONTH: (a, c) => fromSerial(num(A(a, c, 0))).m, YEAR: (a, c) => fromSerial(num(A(a, c, 0))).y, DAY: (a, c) => fromSerial(num(A(a, c, 0))).d,
+  WEEKDAY: (a, c) => { const wd = fromSerial(num(A(a, c, 0))).wd, t = a[1] ? num(A(a, c, 1)) : 1; return t === 2 ? (wd === 0 ? 7 : wd) : wd + 1; },
+  EOMONTH: (a, c) => { const d = fromSerial(num(A(a, c, 0))), k = num(A(a, c, 1)); return serial(d.y, d.m + k + 1, 1) - 1; },
+  NETWORKDAYS: (a, c) => { let s = num(A(a, c, 0)), e = num(A(a, c, 1)), n = 0; for (let x = Math.min(s, e); x <= Math.max(s, e); x++) { const wd = fromSerial(x).wd; if (wd !== 0 && wd !== 6) n++; } return n; },
+  DATEDIF: (a, c) => { const x = fromSerial(num(A(a, c, 0))), y = fromSerial(num(A(a, c, 1))), u = String(A(a, c, 2)).toUpperCase();
+    let months = (y.y - x.y) * 12 + (y.m - x.m) - (y.d < x.d ? 1 : 0); if (u === "Y") return Math.floor(months / 12); if (u === "M") return months; return num(A(a, c, 1)) - num(A(a, c, 0)); },
+  TRIM: (a, c) => map1(A(a, c, 0), v => str(v).replace(/\s+/g, " ").trim()),
+  PROPER: (a, c) => map1(A(a, c, 0), v => str(v).toLowerCase().replace(/(^|[^a-zа-яёіїєґ'])([a-zа-яёіїєґ])/g, (m, p, l) => p + l.toUpperCase())),
+  UPPER: (a, c) => map1(A(a, c, 0), v => str(v).toUpperCase()), LOWER: (a, c) => map1(A(a, c, 0), v => str(v).toLowerCase()),
+  LEFT: (a, c) => str(A(a, c, 0)).slice(0, a[1] ? num(A(a, c, 1)) : 1),
+  RIGHT: (a, c) => { const s = str(A(a, c, 0)), n = a[1] ? num(A(a, c, 1)) : 1; return n ? s.slice(-n) : ""; },
+  MID: (a, c) => { const s = str(A(a, c, 0)), st = num(A(a, c, 1)), n = num(A(a, c, 2)); return s.substr(st - 1, n); },
+  LEN: (a, c) => str(A(a, c, 0)).length,
+  TEXTJOIN: (a, c) => { const d = str(A(a, c, 0)), skip = truthy(A(a, c, 1)); const parts = a.slice(2).flatMap(x => flat(ev(x, c))).map(str).filter(x => !skip || x !== ""); return parts.join(d); },
+  CONCATENATE: (a, c) => a.map(x => str(ev(x, c))).join(""),
+  MOD: (a, c) => { const x = num(A(a, c, 0)), y = num(A(a, c, 1)); if (isErr(x)) return x; if (isErr(y)) return y; return y === 0 ? err("#DIV/0!") : x - y * Math.floor(x / y); },
+  ROUND: (a, c) => { const x = num(A(a, c, 0)), d = a[1] ? num(A(a, c, 1)) : 0; const k = Math.pow(10, d); return Math.round(x * k) / k; },
+  UNIQUE: (a, c) => { const v = A(a, c, 0); const rows = isArr(v) ? v : [[v]]; const seen = new Set(); const out = []; for (const r of rows) { const k = r.map(x => str(x).toLowerCase()).join("\u0001"); if (!seen.has(k) && r.some(x => x !== "")) { seen.add(k); out.push(r); } } return out; },
+  FILTER: (a, c) => { const v = A(a, c, 0); const m = flat(A(a, c, 1)); const rows = (isArr(v) ? v : [[v]]).filter((r, i) => truthy(m[i])); return rows.length ? rows : err("#N/A"); },
+  SORT: (a, c) => { const v = A(a, c, 0); const k = a[1] ? num(A(a, c, 1)) : 1, asc = a[2] ? truthy(A(a, c, 2)) : true; const rows = (isArr(v) ? v : [[v]]).slice();
+    rows.sort((x, y) => { const p = x[k - 1], q = y[k - 1]; const r = typeof p === "number" && typeof q === "number" ? p - q : str(p).localeCompare(str(q), "ru"); return asc ? r : -r; }); return rows; },
+  ARRAYFORMULA: (a, c) => A(a, c, 0),
+  QUERY: (a, c) => query(A(a, c, 0), str(A(a, c, 1)), a[2] ? num(A(a, c, 2)) : 1, a[0], c),
+};
+function truthy(v) { if (typeof v === "string") return v.toUpperCase() === "TRUE"; return !!v; }
+/* QUERY: select …, where X op v, order by X asc|desc, group by — минимальная поддержка */
+function query(data, q, headers, node, ctx) {
+  if (!isArr(data)) return err("#VALUE!");
+  const rg = rangeOf(ctx, node); const letters = []; for (let cc = rg.c1; cc <= rg.c2; cc++) letters.push(colL(cc));
+  const idx = L => letters.indexOf(L.trim().toUpperCase());
+  const head = data.slice(0, headers), body = data.slice(headers).filter(r => r.some(x => x !== ""));
+  const m = q.match(/select\s+(.+?)(?:\s+where\s+(.+?))?(?:\s+group\s+by\s+(\w))?(?:\s+order\s+by\s+(.+?))?\s*$/i); if (!m) return err("#VALUE!");
+  let rows = body;
+  if (m[2]) { const w = m[2].match(/^(\w)\s*(=|<>|!=|>=|<=|>|<)\s*(.+)$/); if (w) { const i = idx(w[1]); let v = w[3].trim(); v = /^'.*'$/.test(v) ? v.slice(1, -1) : literal(v); const o = w[2] === "!=" ? "<>" : w[2]; rows = rows.filter(r => bin(o, r[i], v) === true); } }
+  const sel = m[1].split(",").map(s => s.trim());
+  if (m[3]) { const gi = idx(m[3]); const groups = new Map(); for (const r of rows) { const k = str(r[gi]); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+    const out = [...groups.entries()].map(([k, rs]) => sel.map(s => { const f = s.match(/^(sum|count|avg|max|min)\((\w)\)$/i); if (!f) return rs[0][idx(s)]; const xs = rs.map(r => r[idx(f[2])]).filter(x => typeof x === "number");
+      return { sum: xs.reduce((a, b) => a + b, 0), count: rs.length, avg: xs.reduce((a, b) => a + b, 0) / xs.length, max: Math.max(...xs), min: Math.min(...xs) }[f[1].toLowerCase()]; }));
+    if (m[4]) { const o = m[4].trim().split(/\s+/); const f = o[0]; const si = sel.findIndex(s => s.toLowerCase() === f.toLowerCase()); const dir = /desc/i.test(o[1] || "") ? -1 : 1; out.sort((x, y) => (x[si] > y[si] ? 1 : x[si] < y[si] ? -1 : 0) * dir); }
+    const hdr = sel.map(s => { const f = s.match(/^(sum|count|avg|max|min)\((\w)\)$/i); return f ? f[1].toLowerCase() + " " + str(head[0] ? head[0][idx(f[2])] : f[2]) : str(head[0] ? head[0][idx(s)] : s); });
+    return [hdr, ...out]; }
+  if (m[4]) { const o = m[4].trim().split(/\s+/); const i = idx(o[0]); const dir = /desc/i.test(o[1] || "") ? -1 : 1; rows = rows.slice().sort((x, y) => (x[i] > y[i] ? 1 : x[i] < y[i] ? -1 : 0) * dir); }
+  const cols = sel[0] === "*" ? letters.map((_, i) => i) : sel.map(idx);
+  return [...head.map(r => cols.map(i => r[i])), ...rows.map(r => cols.map(i => r[i]))];
+}
+
+function evaluate(book, sheet, f, depth) {
+  if (depth > 40) return err("#REF!");
+  let ast; try { ast = parse(f); } catch (e) { return err("#ERROR!"); }
+  try { return ev(ast, new Ctx(book, sheet, depth)); } catch (e) { return err("#ERROR!"); }
+}
+
+/* перевод формулы для показа: EN ↔ RU */
+function show(f, lang) {
+  if (lang !== "x") return f.replace(/(^|[^A-Za-zА-Яа-я])(TRUE|FALSE)(?![A-Za-z(])/g, (m, p, w) => p + w);
+  return f.replace(/"[^"]*"|'[^']*'|([A-Za-z][A-Za-z.]*)(\s*\()|(^|[^A-Za-zА-Яа-я$])(TRUE|FALSE)(?![A-Za-z(])/g, (m, fn, br, p, b) => {
+    if (fn) return (RU[fn.toUpperCase()] || fn) + br; if (b) return p + RU[b]; return m; });
+}
+/* привести введённую формулу к каноническому виду (английские имена, «;») */
+function canon(f) { if (!String(f).startsWith("=")) return f; return String(f).replace(/"[^"]*"|([A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё.]*)(\s*\()|(ИСТИНА|ЛОЖЬ)/gi, (m, fn, br, b) => {
+  if (fn) { const u = fn.toUpperCase(); return (EN[u] || EN[u.replace(/Ё/g, "Е")] || u) + "("; } if (b) return b.toUpperCase() === "ИСТИНА" ? "TRUE" : "FALSE"; return m; }); }
+/* сдвиг адресов при протягивании/копировании */
+function shift(f, dr, dc) {
+  return f.replace(/"[^"]*"|(\$?)([A-Z]{1,2})(\$?)(\d+)(?![A-Za-z(])/g, (m, d1, c, d2, r) => { if (c === undefined) return m;
+    return (d1 || "") + (d1 ? c : colL(colN(c) + dc)) + (d2 || "") + (d2 ? r : (+r + dr)); });
+}
+return { parse, lex, evaluate, literal, show, canon, shift, colN, colL, parseRef, refStr, serial, fromSerial, isErr, isArr, str, ERR_RU, RU };
+})();
+if (typeof module !== "undefined") module.exports = FX;
+
+const KURS={"lang": "ru", "key": "zhivoy-word", "word": true, "h1": "Живой курс: Word для новичка", "st1": ["Word с нуля", "текст, шрифт, сохранение, списки, таблица"], "intro": "Каждый урок разбит на короткие шаги. Нажмите на шаг — курсор сам покажет, куда кликнуть и что напечатать.", "mg": "Google Документы", "mx": "Word", "footer": "Курс бесплатный. Можно делиться с указанием автора."};
+const LESSONS=[];
+const VOICE={"dir": "voice/word", "file": "voice-word.js", "d": {"016135fc": 2.12, "01b021a5": 1.54, "095f138b": 3.74, "0dc28e16": 2.53, "121b38c7": 2.85, "13f374cf": 1.52, "14403cbb": 1.93, "147fc451": 2.38, "18d3543f": 2.43, "264155af": 1.96, "2a19a94c": 3.13, "2bfb09a3": 1.59, "31b565fa": 3.32, "33272e9a": 1.28, "37ead296": 3.27, "45ee8701": 3.4, "47822aae": 1.96, "490a5837": 2.14, "4998dae9": 1.12, "5012c33d": 1.88, "52debf1c": 2.38, "53b60871": 4.21, "5a4b283f": 3.4, "5ab7805a": 2.61, "5b095095": 2.43, "5c36bbf1": 1.59, "5c7783df": 1.65, "5e860e28": 4.28, "6262e7fb": 1.65, "637ee157": 2.56, "64de66a6": 1.96, "6539fd92": 1.65, "655db938": 2.38, "65723468": 2.53, "67c7244c": 1.96, "6ab92be8": 1.93, "6b594f1b": 3.19, "76a5d8c3": 1.78, "779166b5": 1.52, "7cdb5931": 1.83, "7e0d09e8": 1.46, "7f9b8222": 2.8, "886aabe5": 1.52, "8f34db04": 2.06, "8f5532f8": 1.88, "95b31240": 4.05, "986dc717": 3.19, "9a998600": 3.32, "9e00683f": 1.72, "a2abddc2": 1.59, "a2b6fef2": 3.13, "a911e709": 1.52, "aa4ba17b": 2.3, "b258cf77": 2.25, "bc9f0969": 3.27, "bec1eb5f": 2.3, "c1b125d8": 1.52, "c27eef68": 1.52, "c4061098": 2.66, "c61ac2e9": 1.93, "c79d98fb": 2.35, "c8de2a36": 1.88, "caec32a4": 1.65, "cc386c24": 1.72, "d24c8a0b": 3.68, "d3e61c00": 2.53, "d53c6748": 1.72, "d7599d3f": 1.52, "de355a60": 1.78, "e037ff20": 1.72, "e3befdf2": 1.65, "e40cb569": 1.7, "e6424c30": 1.54, "e7977f57": 2.19, "ea429b16": 2.48, "ecbf0c1d": 1.54, "eddac97d": 2.01, "f1154f52": 1.46, "f24d30f5": 2.01, "f59a9cbd": 1.65, "f8b8189f": 3.87, "fab99c42": 2.9, "fbbf23ba": 1.36, "fc1c7569": 3.74, "ff0ecdf4": 2.9, "ffe62acb": 1.41}};
+const META = {
+w1: ["узнаете, как устроено окно документа, и напечатаете первый текст.", "Текст появляется там, где мигает курсор. Enter — новый абзац (только когда мысль закончилась). Backspace стирает букву слева. Ctrl+Z отменяет последнее действие — пробуйте смело."],
+w2: ["научитесь делать текст жирным, крупнее, другим шрифтом и цветом.", "Сначала выделите текст — потом меняйте. Жирный — Ctrl+B. Размер и шрифт выбираются в списках на панели. Цвет — кнопка «A». Заголовок красиво смотрится по центру."],
+w3: ["научитесь сохранять документ так, чтобы потом его найти.", "Google сохраняет сам, Word — нет: жмите Ctrl+S. Дайте файлу понятное имя. Для отправки удобен PDF. Найти документ можно в «Последних» или в папке «Документы»."],
+w4: ["научитесь делать списки с точками и нумерацией.", "•≡ — список с точками, когда порядок не важен. 1≡ — нумерация для плана или инструкции. Enter на пустом пункте выходит из списка. Готовые строки становятся списком, если выделить их и нажать кнопку."],
+w5: ["научитесь вставлять в документ аккуратную таблицу.", "Вставка → Таблица → выберите размер. Tab переводит в следующую ячейку, а в последней — добавляет новую строку. Шапку выделите и сделайте жирной."],
+};
+
+LESSONS.push({ id: "w1", stage: 1, num: 1, title: "Урок 1. Окно документа и первый текст",
+  sheets: { d: { name: "Документ1", kind: "doc", doc: { word: true, blocks: [{ p: "" }] } } },
+  steps: [
+    { t: "Как устроено окно", sheet: "d",
+      text: `<p>Сверху — <b>меню</b><x-only> (в Word это вкладки ленты: Главная, Вставка, Макет)</x-only>. Под ним — кнопки для частых действий: шрифт, размер, жирный, выравнивание, списки.</p><p>Посередине — белый лист бумаги. Имя файла в программе видно вверху окна (на нашем макете оно подписано внизу).</p>`,
+      run: [["ui", "menubar", "Это меню. Нажимаете слово — открывается список команд"], ["ui", "toolbar", "Кнопки: шрифт, размер, жирный, выравнивание, списки"], ["ui", "tool:font", "Здесь видно, каким шрифтом пишем…", 1200], ["ui", "tool:size", "…и какого он размера", 1200], ["ui", "tabs", "А здесь — имя документа", 1300]] },
+    { t: "Курсор: где появится текст", sheet: "d",
+      text: `<p>Кликните по листу. Появится мигающая вертикальная черта — <b>курсор</b>. Текст всегда печатается там, где он стоит.</p>`,
+      run: [["dclick", 0, 0, "Кликаем по листу — появилась мигающая черта"], ["wait", 1500], ["say", "Это курсор. Всё, что напечатаем, появится здесь"], ["wait", 1300]] },
+    { t: "Печатаем текст", sheet: "d",
+      text: `<p>Просто печатайте. Большая буква — зажать <kbd>Shift</kbd> и нажать букву. Пробел — длинная клавиша внизу.</p><p>Когда строка заканчивается, текст сам переносится на следующую. <b>Enter жать не нужно</b>.</p>`,
+      run: [["dclick", 0, null], ["dtype", "Праздник во дворе", "Печатаем заголовок. Большая «П» — с зажатым Shift"], ["say", "Готово: первая строка"], ["wait", 800]] },
+    { t: "Новый абзац: Enter", sheet: "d",
+      text: `<p><kbd>Enter</kbd> начинает <b>новый абзац</b> — с новой строки. Жмите его, только когда мысль закончилась.</p><p>Длинное предложение переносится само — посмотрите на вторую строку.</p>`,
+      run: [["dclick", 0, null], ["denter", "Жмём Enter — курсор перешёл на новую строку"], ["dtype", "31 декабря в 12:00 приглашаем всех соседей на детскую площадку. Будут подарки, игры и горячий чай.", "Печатаем длинное предложение — оно само перенесётся", 35], ["say", "Текст перенёсся сам, без Enter"], ["wait", 900]] },
+    { t: "Стереть ошибку: Backspace", sheet: "d",
+      text: `<p><kbd>Backspace</kbd> (стрелка ← над Enter) стирает букву <b>слева</b> от курсора. <kbd>Delete</kbd> — справа.</p><p>Ошиблись — нажмите Backspace столько раз, сколько неправильных букв, и напечатайте заново.</p>`,
+      run: [["dclick", 1, null], ["denter"], ["dtype", "Приходтие", "Печатаем… и ошиблись: «Приходтие»"], ["say", "Стираем три последние буквы"], ["dtype", "⌫⌫⌫"], ["dtype", "ите всей семьёй!", "Допечатываем правильно"], ["say", "Готово: «Приходите всей семьёй!»"], ["wait", 800]] },
+    { t: "Отменить: Ctrl+Z", sheet: "d",
+      text: `<p>Сделали что-то не то? <kbd>Ctrl</kbd>+<kbd>Z</kbd> отменяет последнее действие. Можно нажимать несколько раз. <kbd>Ctrl</kbd>+<kbd>Y</kbd> — вернуть обратно.</p><p>Это самая полезная комбинация: смело пробуйте, всегда можно отменить.</p>`,
+      run: [["dclick", 2, null], ["dtype", " ой, лишнее", "Случайно напечатали лишнее"], ["keys", "Ctrl+Z", "Жмём Ctrl+Z"], ["dcut", 11, "Лишнее исчезло"], ["wait", 1000]] },
+  ] });
+
+(() => {
+const T0 = "Праздник во дворе", T3 = "Приходите всей семьёй! Будут подарки, игры и горячий чай.";
+LESSONS.push({ id: "w2", stage: 1, num: 2, title: "Урок 2. Шрифт, размер и выравнивание",
+  sheets: { d: { name: "Приглашение", kind: "doc", doc: { word: true, blocks: [{ p: T0 }, { p: "Когда: 31 декабря, 12:00" }, { p: "Где: детская площадка у дома 5" }, { p: T3 }] } } },
+  steps: [
+    { t: "Сначала выделить", sheet: "d",
+      text: `<p>Главное правило: <b>сначала выделите</b> текст, потом нажимайте кнопку. Кнопка меняет только выделенное.</p><p>Одно слово — двойной клик по нему. Строку — зажмите мышку в начале и протяните до конца.</p>`,
+      run: [["dsel", 3, null, null, "Двойной клик по слову «подарки» — оно выделилось", { word: T3.indexOf("подарки") + 2 }], ["wait", 900], ["dsel", 0, null, null, "А строку выделяем мышкой: зажали и тянем"], ["wait", 900], ["dunsel", "Клик в любом месте — выделение снято"]] },
+    { t: "Жирный: Ctrl+B", sheet: "d",
+      text: `<p>Выделите слово и нажмите <b><g-only>B</g-only><x-only>Ж</x-only></b> на панели или <kbd>Ctrl</kbd>+<kbd>B</kbd>. Ещё раз — жирный снимется.</p><p>Курсив — <b><g-only>I</g-only><x-only>К</x-only></b> (<kbd>Ctrl</kbd>+<kbd>I</kbd>), подчёркнутый — <b><g-only>U</g-only><x-only>Ч</x-only></b> (<kbd>Ctrl</kbd>+<kbd>U</kbd>).</p>`,
+      run: [["dsel", 3, null, null, "Выделяем «подарки» двойным кликом", { word: T3.indexOf("подарки") + 2 }], ["keys", "Ctrl+B", "Жмём Ctrl+B"], ["dfmt", { b: true }, "Слово стало жирным"], ["wait", 700],
+        ["dsel", 1, 0, 6, "Выделяем «Когда:»"], ["dfmt", { i: true }, "Кнопка I — курсив", "italic"], ["dsel", 2, 0, 4, "Выделяем «Где:»"], ["dfmt", { i: true }, "Тоже курсив", "italic"], ["dunsel"]] },
+    { t: "Размер шрифта", sheet: "d",
+      text: `<p>Заголовок должен быть крупнее. Выделите строку и выберите размер в окошке с цифрой: обычный текст — 11–12, заголовок — 18–24.</p>`,
+      run: [["dsel", 0, null, null, "Выделяем заголовок"], ["dpick", "size", 22, [10, 11, 12, 14, 18, 22, 26, 36], "Окошко размера → выбираем 22"], ["dfmt", { b: true }, "И сразу жирный", "bold"], ["dunsel", "Заголовок заметен издалека"], ["wait", 600]] },
+    { t: "Шрифт", sheet: "d",
+      text: `<p>Шрифт — это начертание букв. Для документов хватает двух-трёх: <b>Arial</b>, <b>Calibri</b>, <b>Times New Roman</b>. Для открытки можно что-то нарядное.</p><p>Не больше двух шрифтов в одном документе — иначе пестрит.</p>`,
+      run: [["dsel", 0, null, null, "Выделяем заголовок"], ["dpick", "font", "Georgia", ["Arial", "Calibri", "Georgia", "Times New Roman", "Verdana"], "Окошко шрифта → Georgia"], ["dunsel", "Заголовок стал нарядным"], ["wait", 700]] },
+    { t: "Цвет текста", sheet: "d",
+      text: `<p>Кнопка <b>A</b> с цветной полоской — цвет букв. Красный — для важного: дата, время, «не забыть».</p>`,
+      run: [["dsel", 1, 7, 24, "Выделяем дату и время"], ["dfmt", { color: "#c62828", b: true }, "Кнопка A → красный. Плюс жирный — так не пропустят", "color"], ["dunsel"], ["wait", 800]] },
+    { t: "По центру", sheet: "d",
+      text: `<p>Выравнивание меняет весь абзац, поэтому выделять не нужно — достаточно поставить курсор в строку.</p><p>По центру — <g-only><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>, по левому краю — <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>, по правому — <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>. Или кнопка ≡ на панели.</g-only><x-only><kbd>Ctrl</kbd>+<kbd>E</kbd>, по левому краю — <kbd>Ctrl</kbd>+<kbd>L</kbd>, по правому — <kbd>Ctrl</kbd>+<kbd>R</kbd>.</x-only></p>`,
+      run: [["dclick", 0, 4, "Ставим курсор в заголовок"], ["dfmt", { align: "center" }, "Кнопка «по центру»", "center"], ["dsel", [1, 3], null, null, "Выделяем остальные строки"], ["dfmt", { align: "center" }, "Тоже по центру — получилось как открытка", "center"], ["dunsel"], ["wait", 900]] },
+  ] });
+})();
+
+LESSONS.push({ id: "w3", stage: 1, num: 3, title: "Урок 3. Сохранить документ и найти его потом",
+  sheets: { d: { name: { g: "Новый документ", x: "Документ1" }, kind: "doc", doc: { word: true, blocks: [
+    { p: "Праздник во дворе", st: { b: true, size: 22, font: "Georgia", align: "center" } }, { p: "Когда: 31 декабря, 12:00", st: { align: "center" } }, { p: "Где: детская площадка у дома 5", st: { align: "center" } },
+    { p: "Приходите всей семьёй! Будут подарки, игры и горячий чай.", st: { align: "center" } }] } } },
+  steps: [
+    { t: "Google сохраняет сам, Word — нет", sheet: "d",
+      text: `<p><g-only>Google Документы сохраняют каждую букву сами, в облако (Google Диск). Кнопки «Сохранить» нет — и не нужна.</g-only><x-only>Word сохраняет файл, только когда вы попросите. Выключили компьютер без сохранения — текст пропал.</x-only></p><p>Но у нового документа скучное имя. Дадим ему понятное.</p>`,
+      run: [["dclick", 3, null], ["dtype", " Ждём вас!", "Допечатываем строчку"],
+        ["mode", { g: [["toast", "Все изменения сохранены на Диске"], ["say", "Сверху мелькнуло: «Все изменения сохранены»"], ["wait", 1300]], x: [["say", "Пока файл существует только в памяти компьютера. Пора сохранить"], ["wait", 1500]] }]] },
+    { t: "Дать имя файлу", sheet: "d",
+      text: `<p><g-only>Кликните по названию «Новый документ» сверху и напишите своё. Например: «Праздник во дворе».</g-only><x-only>Нажмите <kbd>Ctrl</kbd>+<kbd>S</kbd>. В первый раз Word спросит, <b>куда</b> сохранить и <b>как назвать</b>. Выберите папку «Документы» и напишите имя. Если Word предлагает OneDrive — нажмите «Другие варианты сохранения» или «Обзор».</x-only></p><p>Имя — короткое и понятное: через год вы будете искать файл по нему.</p>`,
+      run: [["mode", { g: [["dtitle", "Праздник во дворе", "Кликаем по названию и пишем своё"]],
+        x: [["keys", "Ctrl+S", "Жмём Ctrl+S"], ["panel", { title: "Сохранение документа", rows: [{ label: "Имя файла", value: "Праздник во дворе", say: "Пишем понятное имя" }, { label: "Папка", value: "Документы", choose: true, say: "Папка — «Документы»" }, { label: "Тип файла", pre: "Документ Word (*.docx)" }], ok: "Сохранить", okSay: "Жмём «Сохранить»" }], ["dtitle", "Праздник во дворе.docx"]] }],
+        ["say", "Готово: у файла понятное имя"], ["wait", 900]] },
+    { t: "Сохранять по ходу работы", sheet: "d",
+      text: `<p><x-only>После первого сохранения <kbd>Ctrl</kbd>+<kbd>S</kbd> больше ничего не спрашивает — просто сохраняет. Жмите его после каждого важного кусочка, это одна секунда.</x-only><g-only>В Google ничего жать не нужно. А вот в Word привычка <kbd>Ctrl</kbd>+<kbd>S</kbd> спасает от потери текста.</g-only></p>`,
+      run: [["dclick", 2, null], ["dtype", " (во дворе)", "Дописываем уточнение"], ["mode", { g: [["toast", "Все изменения сохранены на Диске"]], x: [["keys", "Ctrl+S", "Жмём Ctrl+S — окно больше не появляется"], ["toast", "Сохранено"]] }], ["say", "Файл сохранён"], ["wait", 900]] },
+    { t: "Сохранить как PDF", sheet: "d",
+      text: `<p>PDF — «картинка» документа: откроется на любом телефоне и не «поплывёт». Удобно отправить в мессенджер или распечатать.</p><p><g-only><b>Файл → Скачать → Документ PDF</b>.</g-only><x-only><b>Файл → Сохранить как</b> → Тип файла: <b>PDF</b>.</x-only></p>`,
+      run: [["mode", { g: [["menu", ["Файл", "Скачать", "Документ PDF (.pdf)"]], ["toast", "Файл «Праздник во дворе.pdf» скачан в папку «Загрузки»"]],
+        x: [["menu", ["Файл", "Сохранить как"]], ["panel", { title: "Сохранить как", rows: [{ label: "Имя файла", pre: "Праздник во дворе" }, { label: "Тип файла", value: "PDF (*.pdf)", choose: true, say: "Меняем тип на PDF" }], ok: "Сохранить" }], ["toast", "Сохранено: Праздник во дворе.pdf"]] }], ["wait", 1300]] },
+    { t: "Где потом найти", sheet: "d",
+      text: `<p><g-only>Все документы лежат на <b>Google Диске</b> (drive.google.com) и в списке на docs.google.com. Скачанный PDF — в папке <b>«Загрузки»</b>.</g-only><x-only>Word: <b>Файл → Открыть → Последние</b> — там всё, что вы недавно открывали. Или папка «Документы» в Проводнике.</x-only></p>`,
+      run: [["mode", { g: [["menu", ["Файл", "Открыть"]], ["panel", { title: "Открыть файл", rows: [{ opt: "Праздник во дворе — сегодня", pick: true, say: "Наш файл — первый в списке недавних" }, { opt: "Список покупок — вчера" }], ok: "Открыть" }]],
+        x: [["menu", ["Файл", "Открыть"]], ["panel", { title: "Последние", rows: [{ opt: "Праздник во дворе.docx — Документы", pick: true, say: "Наш файл — первый в списке последних" }, { opt: "Список покупок.docx — Документы" }], ok: "Открыть" }]] }], ["say", "Файл никуда не пропал"], ["wait", 900]] },
+  ] });
+
+LESSONS.push({ id: "w4", stage: 1, num: 4, title: "Урок 4. Списки: маркеры и нумерация",
+  sheets: { d: { name: "Подготовка", kind: "doc", doc: { word: true, blocks: [
+    { p: "Что купить к празднику", st: { b: true, size: 16 } }, { p: "" }, { p: "План на 31 декабря", st: { b: true, size: 16 } }, { p: "" },
+    { p: "Кого позвать", st: { b: true, size: 16 } }, { p: "Соседей с третьего этажа" }, { p: "Детей со двора" }, { p: "Бабушку Валю" }] } } },
+  steps: [
+    { t: "Список с точками", sheet: "d",
+      text: `<p>Кнопка <b>•≡</b> — маркированный список: перед каждой строкой точка. Подходит, когда порядок не важен: покупки, вещи в дорогу.</p><p>Нажмите кнопку и печатайте. <kbd>Enter</kbd> — следующий пункт, точка появится сама.</p>`,
+      run: [["dclick", 1, 0, "Ставим курсор в пустую строку под заголовком"], ["dfmt", { list: "ul" }, "Жмём кнопку списка с точками", "ul"], ["dtype", "Мандарины"], ["denter", "Enter — новый пункт"], ["dtype", "Конфеты"], ["denter"], ["dtype", "Гирлянда"], ["say", "Готово: три пункта с точками"], ["wait", 800]] },
+    { t: "Как выйти из списка", sheet: "d",
+      text: `<p>Список закончился, а точки продолжают появляться? Нажмите <kbd>Enter</kbd> <b>два раза</b>: на пустом пункте Enter выключает список.</p>`,
+      run: [["dclick", 3, null, "Курсор — в конце последнего пункта"], ["denter", "Enter — появился новый пустой пункт"], ["wait", 500], ["denter", "Ещё раз Enter на пустом пункте — точка исчезла, список закончен"], ["wait", 900]] },
+    { t: "Нумерованный список", sheet: "d",
+      text: `<p>Кнопка <b>1≡</b> — нумерация: 1, 2, 3. Подходит, когда важен порядок: план, инструкция, рецепт.</p><p>Номера ставятся сами. Удалите пункт — остальные перенумеруются.</p>`,
+      run: [["dclick", 6, 0, "Курсор под заголовком «План»"], ["dfmt", { list: "ol" }, "Жмём кнопку нумерации", "ol"], ["dtype", "Нарядить ёлку"], ["denter"], ["dtype", "Упаковать подарки"], ["denter"], ["dtype", "Выйти во двор в 12:00"], ["say", "Номера 1, 2, 3 поставились сами"], ["wait", 900]] },
+    { t: "Готовый текст — в список", sheet: "d",
+      text: `<p>Строки уже напечатаны? Выделите их все и нажмите кнопку списка — каждая строка станет пунктом.</p><p>Нажмёте ту же кнопку ещё раз — список снимется.</p>`,
+      run: [["dsel", [10, 12], null, null, "Выделяем три строки под «Кого позвать»"], ["dfmt", { list: "ul" }, "Жмём •≡ — каждая строка стала пунктом", "ul"], ["dunsel"], ["wait", 1000]] },
+  ] });
+
+LESSONS.push({ id: "w5", stage: 1, num: 5, title: "Урок 5. Таблица в документе",
+  sheets: { d: { name: "Кто что приносит", kind: "doc", doc: { word: true, blocks: [{ p: "Кто что приносит на праздник", st: { b: true, size: 16 } }, { p: "" }] } } },
+  steps: [
+    { t: "Вставить таблицу", sheet: "d",
+      text: `<p>Таблица в документе — чтобы аккуратно разложить данные по колонкам: кто, что, сколько.</p><p><g-only><b>Вставка → Таблица</b> → проведите мышкой по клеточкам: 3 столбца × 4 строки → клик.</g-only><x-only>Вкладка <b>Вставка → Таблица</b> → проведите мышкой по клеточкам: 3 × 4 → клик.</x-only></p>`,
+      run: [["dclick", 1, 0, "Ставим курсор под заголовком"], ["menu", ["Вставка", "Таблица"]], ["dtable", 4, 3, "Ведём мышкой: 3 столбца, 4 строки — и клик"], ["say", "Пустая таблица готова"], ["wait", 800]] },
+    { t: "Заполнить шапку: клавиша Tab", sheet: "d",
+      text: `<p>Кликните в первую ячейку и печатайте. Перейти в следующую ячейку — клавиша <kbd>Tab</kbd> (над Caps Lock). Мышкой каждый раз кликать не нужно.</p>`,
+      run: [["dcell", 0, 0, "Кто", "Кликаем в первую ячейку и печатаем"], ["dcell", 0, 1, "Что", "Tab — следующая ячейка", { tab: true }], ["dcell", 0, 2, "Сколько", "Ещё Tab", { tab: true }], ["wait", 600]] },
+    { t: "Заполнить строки", sheet: "d",
+      text: `<p>Tab в последней ячейке строки переводит в начало следующей строки. Так всю таблицу можно заполнить, не трогая мышку.</p>`,
+      run: [["dcell", 1, 0, "Соседи, 3 этаж", "Tab с конца строки — переходим на новую", { tab: true }], ["dcell", 1, 1, "Чай и термосы", "", { tab: true }], ["dcell", 1, 2, "2", "", { tab: true }],
+        ["dcell", 2, 0, "Мы", "", { tab: true }], ["dcell", 2, 1, "Подарки детям", "", { tab: true }], ["dcell", 2, 2, "30", "", { tab: true }],
+        ["dcell", 3, 0, "Бабушка Валя", "", { tab: true }], ["dcell", 3, 1, "Пирожки", "", { tab: true }], ["dcell", 3, 2, "50", "", { tab: true }], ["say", "Таблица заполнена без мышки"], ["wait", 800]] },
+    { t: "Не хватило строк — ещё Tab", sheet: "d",
+      text: `<p>В самой последней ячейке нажмите <kbd>Tab</kbd> — внизу появится новая строка. Удобно, когда список растёт.</p>`,
+      run: [["dcell", 4, 0, "Дед Мороз", "Tab в последней ячейке — появилась новая строка"], ["dcell", 4, 1, "Мешок и хорошее настроение", "", { tab: true }], ["dcell", 4, 2, "1", "", { tab: true }], ["wait", 900]] },
+    { t: "Шапку — жирным", sheet: "d",
+      text: `<p>Выделите первую строку мышкой и нажмите <b><g-only>B</g-only><x-only>Ж</x-only></b> (<kbd>Ctrl</kbd>+<kbd>B</kbd>). Шапка сразу отделится от данных — таблицу легче читать.</p>`,
+      run: [["dthead", "Выделяем шапку и жмём B"], ["say", "Готово: аккуратная таблица в документе"], ["wait", 1000]] },
+  ] });
+
+/* ===== Движок живых уроков: проигрывает шаги из описания LESSONS ===== */
+(() => {
+const $ = id => document.getElementById(id);
+const CFG = (typeof KURS !== "undefined") ? KURS : {}; const UAL = CFG.lang === "ua"; const I = (ru, ua) => UAL ? ua : ru;
+const KEY = CFG.key || "zhivoy-kurs"; const FL = () => UAL ? "g" : mode;
+const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const { colN, colL, parseRef, refStr } = FX;
+
+/* ---------- состояние ---------- */
+let mode = "g", speed = 1, runId = 0, fast = false, playing = false;
+let L = null, stepIx = 0, book = null, cur = null, sel = null, edit = null, clip = null;
+const CANCEL = { cancel: true };
+const MENUS = UAL ? {
+  g: ["Файл", "Змінити", "Перегляд", "Вставлення", "Формат", "Дані", "Інструменти", "Довідка"],
+  x: ["Файл", "Основне", "Вставлення", "Макет", "Формули", "Дані", "Рецензування", "Вигляд"] } : {
+  g: ["Файл", "Правка", "Вид", "Вставка", "Формат", "Данные", "Инструменты", "Справка"],
+  x: ["Файл", "Главная", "Вставка", "Разметка", "Формулы", "Данные", "Рецензирование", "Вид"] };
+const MENU_ITEMS = UAL ? {
+  g: { "Файл": ["Створити", "Відкрити", "Створити копію", "Завантажити", "Налаштування"], "Змінити": ["Скасувати", "Копіювати", "Вставити", "Спеціальне вставлення", "Знайти й замінити"],
+    "Перегляд": ["Закріпити", "Згрупувати", "Масштаб"], "Вставлення": ["Рядки", "Стовпці", "Діаграма", "Зведена таблиця", "Спадне меню", "Функція"],
+    "Формат": ["Число", "Текст", "Чергування кольорів", "Умовне форматування", "Перетворити на таблицю"],
+    "Дані": ["Сортувати діапазон", "Створити фільтр", "Захищені аркуші й діапазони", "Налаштувати перевірку даних", "Очищення даних", "Розділити текст на стовпці"] },
+  x: { "Основне": ["Вставити", "Формат за зразком", "Умовне форматування", "Форматувати як таблицю", "Сортування й фільтр"], "Вставлення": ["Зведена таблиця", "Таблиця", "Рекомендовані діаграми", "Зображення"],
+    "Дані": ["Сортування", "Фільтр", "Текст за стовпцями", "Видалити дублікати", "Перевірка даних"], "Вигляд": ["Закріпити області", "Масштаб"],
+    "Рецензування": ["Захистити аркуш", "Захистити книгу"], "Формули": ["Автосума", "Вставити функцію"], "Файл": ["Створити", "Відкрити", "Зберегти як", "Друк"], "Макет": ["Поля", "Орієнтація"] } } : {
+  g: { "Файл": ["Создать", "Открыть", "Сделать копию", "Скачать", "Настройки"], "Правка": ["Отменить", "Копировать", "Вставить", "Специальная вставка", "Найти и заменить"],
+    "Вид": ["Закрепить", "Сгруппировать", "Масштаб"], "Вставка": ["Строки", "Столбцы", "Диаграмма", "Сводная таблица", "Раскрывающийся список", "Функция"],
+    "Формат": ["Число", "Текст", "Чередование цветов", "Условное форматирование", "Преобразовать в таблицу"],
+    "Данные": ["Сортировать диапазон", "Создать фильтр", "Защищенные листы и диапазоны", "Настроить проверку данных", "Очистка данных", "Разделить текст на колонки"] },
+  x: { "Главная": ["Вставить", "Формат по образцу", "Условное форматирование", "Формат ячеек", "Сортировка и фильтр"], "Вставка": ["Сводная таблица", "Таблица", "Рекомендуемые диаграммы", "Рисунки"],
+    "Данные": ["Сортировка", "Фильтр", "Текст по столбцам", "Удалить дубликаты", "Проверка данных"], "Вид": ["Закрепить области", "Масштаб"],
+    "Рецензирование": ["Защитить лист", "Защитить книгу"], "Формулы": ["Автосумма", "Вставить функцию"], "Файл": ["Создать", "Открыть", "Сохранить как", "Печать"], "Разметка": ["Поля", "Ориентация"] } };
+const WORDM = !!CFG.word;
+const W_MENUS = { g: ["Файл", "Правка", "Вид", "Вставка", "Формат", "Инструменты", "Расширения", "Справка"], x: ["Файл", "Главная", "Вставка", "Рисование", "Макет", "Ссылки", "Рецензирование", "Вид"] };
+const W_ITEMS = { g: { "Файл": ["Создать", "Открыть", "Создать копию", "Скачать", "Переименовать", "Печать"], "Вставка": ["Изображение", "Таблица", "Рисунок", "Ссылка"], "Формат": ["Текст", "Стили абзацев", "Выравнивание и отступы", "Маркеры и нумерация"], "Правка": ["Отменить", "Повторить", "Вырезать", "Копировать", "Вставить"] },
+  x: { "Файл": ["Создать", "Открыть", "Сохранить", "Сохранить как", "Печать"], "Вставка": ["Таблица", "Рисунки", "Фигуры", "Ссылка"], "Главная": ["Вставить", "Шрифт", "Абзац", "Стили"] } };
+const W_TOOLS = [["undo", "↶"], ["redo", "↷"], "|", ["font", ""], ["size", ""], "|", ["bold", "B"], ["italic", "I"], ["under", "U"], ["color", "A"], "|", ["left", "⇤"], ["center", "≡"], ["right", "⇥"], "|", ["ul", "•≡"], ["ol", "1≡"], "|", ["table", "⊞"]];
+const TOOLS = [["undo", "↶"], ["redo", "↷"], "|", ["pct", "%"], ["dec", ".0←"], ["inc", ".00→"], ["thou", "000"], "|", ["bold", "B"], ["center", "≡"], ["fillc", "◧"], ["border", "⊞"], "|", ["sum", "Σ"], ["filter", "⏷"], ["painter", "🖌"]];
+
+/* ---------- книга ---------- */
+function makeBook(def) {
+  const b = { sheets: {}, order: [] };
+  for (const k in def) {
+    const d = def[k], s = { key: k, name: d.name, kind: d.kind || "grid", cells: {}, fmt: {}, widths: Object.assign({}, d.widths || {}),
+      nrows: d.rows ? d.rows.length : 0, ncols: d.rows ? Math.max(...d.rows.map(r => r.length)) : 0, hidden: new Set(), filter: null,
+      cf: [], valid: {}, lock: new Set(), freeze: 0, chart: null, smart: null, doc: d.doc ? JSON.parse(JSON.stringify(d.doc)) : null, hide: !!d.hide };
+    (d.rows || []).forEach((r, i) => r.forEach((v, j) => { if (v !== "" && v !== null && v !== undefined) s.cells[refStr(j + 1, i + 1)] = v; }));
+    if (d.minCols) s.ncols = Math.max(s.ncols, d.minCols); if (d.minRows) s.nrows = Math.max(s.nrows, d.minRows);
+    for (const r in (d.fmt || {})) setFmt(s, r, d.fmt[r]);
+    if (d.headBold !== false && s.kind === "grid") for (let c = 1; c <= s.ncols; c++) { const ref = refStr(c, 1); s.fmt[ref] = Object.assign({ b: true }, s.fmt[ref]); }
+    b.sheets[k] = s; b.order.push(k);
+  }
+  b.byName = n => Object.values(b.sheets).find(s => s.name.toLowerCase() === n.toLowerCase());
+  b.rows = s => s.nrows;
+  b.value = (s, ref, depth) => { const v = s.cells[ref]; if (typeof v === "string" && v.startsWith("=")) return FX.evaluate(b, s, v, depth || 0); return FX.literal(v); };
+  return b;
+}
+const SH = () => book.sheets[cur];
+function cellsOf(rg) { const [a, bb] = rg.split(":"); const A = parseRef(a), B = parseRef(bb || a); const out = [];
+  for (let r = Math.min(A.r, B.r); r <= Math.max(A.r, B.r); r++) for (let c = Math.min(A.c, B.c); c <= Math.max(A.c, B.c); c++) out.push(refStr(c, r)); return out; }
+function bounds(rg) { const [a, bb] = rg.split(":"); const A = parseRef(a), B = parseRef(bb || a); return { c1: Math.min(A.c, B.c), c2: Math.max(A.c, B.c), r1: Math.min(A.r, B.r), r2: Math.max(A.r, B.r) }; }
+function setFmt(s, rg, f) { for (const ref of cellsOf(rg)) s.fmt[ref] = Object.assign({}, s.fmt[ref], f); }
+function setCell(s, ref, v) { if (v === "" || v === null || v === undefined) delete s.cells[ref]; else s.cells[ref] = v; const p = parseRef(ref); s.nrows = Math.max(s.nrows, p.r); s.ncols = Math.max(s.ncols, p.c); }
+
+/* ---------- формат чисел ---------- */
+const group = n => { const neg = n < 0; let [i, d] = Math.abs(n).toString().split("."); i = i.replace(/\B(?=(\d{3})+(?!\d))/g, " "); return (neg ? "-" : "") + i + (d ? "," + d : ""); };
+const round = (v, d) => Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+function show(v, f, rawFormula) {
+  f = f || {};
+  if (FX.isErr(v)) return FL() === "x" ? (FX.ERR_RU[v.err] || v.err) : v.err;
+  if (typeof v === "boolean") return FL() === "x" ? (v ? "ИСТИНА" : "ЛОЖЬ") : (v ? "TRUE" : "FALSE");
+  if (typeof v !== "number") return String(v ?? "");
+  let n = f.n || "auto";
+  if (n === "auto" && typeof rawFormula === "string" && /^=(DATE|EOMONTH|TODAY)\(/.test(rawFormula)) n = "date";
+  switch (n) {
+    case "pct": return String(round(v * 100, 1)).replace(".", ",") + "%";
+    case "pct0": return Math.round(v * 100) + "%";
+    case "date": { const d = FX.fromSerial(v); return String(d.d).padStart(2, "0") + "." + String(d.m).padStart(2, "0") + "." + d.y; }
+    case "time": { const m = Math.round(v * 1440); return String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
+    case "dur": { const m = Math.round(v * 1440); return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0"); }
+    case "raw": return String(round(v, 4)).replace(".", ",");
+    case "int": return String(round(v, 2)).replace(".", ",");
+    case "thou": return group(round(v, 2));
+    case "thou0": return group(Math.round(v));
+    case "dec1": return group(round(v, 1).toFixed(1) * 1).replace(/^(-?[\d ]+)$/, "$1,0");
+    default: return Math.abs(v) >= 1000 ? group(Math.round(v)) : String(round(v, 2)).replace(".", ",");
+  }
+}
+function literalFmt(s, ref) { const v = s.cells[ref]; if (typeof v === "string" && /^\d{1,2}\.\d{1,2}\.\d{4}$/.test(v)) return "date"; if (typeof v === "string" && /^\d{1,2}:\d{2}$/.test(v)) return "time"; return null; }
+
+/* ---------- отрисовка ---------- */
+function computeSheet(s) {
+  const disp = {}; const spill = {};
+  for (let r = 1; r <= s.nrows; r++) for (let c = 1; c <= s.ncols; c++) {
+    const ref = refStr(c, r); if (!(ref in s.cells)) continue; let v = book.value(s, ref);
+    if (FX.isArr(v)) { v.forEach((row, i) => row.forEach((x, j) => { if (i || j) { const rr = refStr(c + j, r + i); if (rr in s.cells) { v = { err: "#REF!" }; } spill[rr] = x; } }));
+      if (!FX.isErr(v)) v = v[0][0]; for (const k in spill) { const p = parseRef(k); s.nrows = Math.max(s.nrows, p.r); s.ncols = Math.max(s.ncols, p.c); } }
+    disp[ref] = v;
+  }
+  for (const k in spill) if (!(k in s.cells)) disp[k] = spill[k];
+  return disp;
+}
+let DISP = {};
+function render() {
+  if (fast || !L || !book) return;
+  const s = SH();
+  if (WORDM) document.body.classList.add("wordm");
+  $("menubar").replaceChildren(...(WORDM ? W_MENUS : MENUS)[mode].map(m => { const e = h("span", "", esc(m)); e.dataset.menu = m; return e; }));
+  $("toolbar").replaceChildren(...(WORDM ? W_TOOLS : TOOLS).map(t => { if (t === "|") return h("i"); const lbl = WORDM && t[0] === "font" ? curStyle().font + " ▾" : WORDM && t[0] === "size" ? curStyle().size + " ▾" : (mode === "x" && t[0] === "thou" ? "000" : t[1]);
+    const e = h("span", WORDM && (t[0] === "font" || t[0] === "size") ? "dd " + t[0] : (WORDM ? "w-" + t[0] : ""), esc(lbl)); e.dataset.tool = t[0]; return e; }));
+  const gw = $("gridwrap"); gw.replaceChildren();
+  if (s.kind === "doc") { gw.appendChild(renderDoc(s)); $("addr").textContent = ""; $("ftext").textContent = ""; } else { gw.appendChild(renderGrid(s)); if (s.chart) gw.appendChild(renderChart(s)); }
+  $("tabs").replaceChildren(...book.order.filter(k => !book.sheets[k].hide).map(k => { const e = h("span", k === cur ? "on" : "", esc(pickMode(book.sheets[k].name))); e.dataset.tab = k; return e; }), h("span", "status", ""));
+  $("tabs").lastChild.id = "status";
+  if (tgt && (!tgt.sheet || tgt.sheet === cur)) { const e = tdEl(tgt.ref); if (e) e.classList.add("tgt"); }
+  $("ov").querySelectorAll(".panel.dock:not(.live)").forEach(x => x.remove()); const dk = dockOf(); $("gridwrap").classList.toggle("hasdock", !!dk); if (dk && !$("ov").querySelector(".panel.dock.live")) $("ov").appendChild(dockEl(dk));
+  fitScreen(); paintSel(); if (edit) paintEdit();
+}
+/* редактор сводной закреплён справа, как в программе */
+const dockOf = () => book && book.dock && book.dock[cur];
+const DOCK0 = () => ({ title: mode === "x" ? I("Поля сводной таблицы", "Поля зведеної таблиці") : I("Редактор сводной таблицы", "Редактор зведеної таблиці"), rows: [I("Строки", "Рядки"), I("Столбцы", "Стовпці"), I("Значения", "Значення"), I("Фильтры", "Фільтри")].map(l => ({ label: l, v: "" })) });
+function dockEl(dk) { const p = h("div", "panel dock"); p.appendChild(h("h4", "", esc(dk.title))); dk.rows.forEach(r => { const pr = h("div", "pr"); pr.appendChild(h("label", "", esc(r.label))); pr.appendChild(h("div", "pv" + (r.v ? "" : " add"), esc(r.v || I("＋ Добавить", "＋ Додати")))); p.appendChild(pr); }); return p; }
+function placeDock() { const p = $("ov") && $("ov").querySelectorAll(".panel.dock"); if (!p || !p.length) return; const gw = $("gridwrap"), tb = $("tabs"); p.forEach(x => { x.style.top = gw.offsetTop + "px"; x.style.bottom = (tb.offsetHeight) + "px"; }); }
+function saveDock(spec, vals) { if (!book.dock) book.dock = {}; const dk = book.dock[cur] || DOCK0(); dk.title = spec.title;
+  (spec.rows || []).forEach((r, i) => { if (r.label === undefined) return; const v = vals[i] ?? r.value ?? r.pre ?? ""; const x = dk.rows.find(q => q.label === r.label); if (x) { x.v = v; return; } const base = dk.rows.find(q => r.label.startsWith(q.label + ":")); if (base) { if (/^[A-Z]+$/.test(v) && base.v.includes("·")) base.v = base.v.replace(/·.*$/, "· " + v); else base.v = (base.v ? base.v + " · " : "") + v; return; } dk.rows.push({ label: r.label, v }); }); book.dock[cur] = dk; }
+function renderGrid(s) {
+  DISP = computeSheet(s);
+  const tb = h("table", "sh"), cg = h("colgroup"); cg.appendChild(h("col")); cg.lastChild.style.width = "36px";
+  for (let c = 1; c <= s.ncols; c++) { const col = h("col"); const L_ = colL(c); col.style.width = (s.widths[L_] || (c === 1 ? 120 : 90)) + "px"; cg.appendChild(col); }
+  tb.appendChild(cg);
+  const hr = tb.insertRow(); hr.appendChild(h("th", "corner", ""));
+  for (let c = 1; c <= s.ncols; c++) { const th = h("th", "", colL(c)); th.dataset.col = colL(c); hr.appendChild(th); }
+  const sb = sel ? bounds(sel.join(":")) : null;
+  const cfv = cfValues(s);
+  for (let r = 1; r <= s.nrows; r++) {
+    if (s.hidden.has(r)) continue;
+    const tr = tb.insertRow(); if (s.freeze === r) tr.className = "frz";
+    const th = h("th", s.filter ? "filt" : "", String(r)); th.dataset.row = r; tr.appendChild(th);
+    for (let c = 1; c <= s.ncols; c++) {
+      const ref = refStr(c, r), td = tr.insertCell(); td.dataset.ref = ref;
+      const f = Object.assign({}, s.fmt[ref]); if (!f.n) { const lf = literalFmt(s, ref); if (lf) f.n = lf; }
+      const v = DISP[ref]; td.textContent = v === undefined ? "" : show(v, f, s.cells[ref]);
+      const cls = []; if (typeof v === "number") cls.push("n"); if (FX.isErr(v)) cls.push("err"); if (f.b) cls.push("b"); if (f.al) cls.push("al-" + f.al);
+      if (typeof v === "number" && v < 0 && f.n !== "date") cls.push("neg");
+      td.className = cls.join(" ");
+      let fill = f.fill; if (s.smart && r > s.smart.r1 && r <= s.smart.r2 && c >= s.smart.c1 && c <= s.smart.c2 && !fill) fill = (r - s.smart.r1) % 2 ? "#eef4fb" : "#fff";
+      if (s.smart && r === s.smart.r1 && c >= s.smart.c1 && c <= s.smart.c2) { fill = "#3e6fb0"; td.style.color = "#fff"; }
+      if (cfv[ref]) fill = cfv[ref];
+      if (fill) td.style.background = fill; if (f.color) td.style.color = f.color;
+      if (f.border) td.style.border = "1px solid #5f6368";
+      if (s.filter && r === s.filter.r && c >= s.filter.c1 && c <= s.filter.c2) td.prepend(h("span", "fi", "▼"));
+      if (s.valid[ref]) td.prepend(h("span", "dd", "▼"));
+      if (s.lock.has(ref)) td.prepend(h("span", "lk", ""));
+      if (hlSet.has(ref)) td.classList.add("hl"); if (errSet.has(ref)) td.classList.add("errc"); else if (okSet.has(ref)) td.classList.add("okc");
+    }
+  }
+  if (sb) tb.querySelectorAll("th[data-col]").forEach(th => { const c = colN(th.dataset.col); if (c >= sb.c1 && c <= sb.c2) th.classList.add("on"); });
+  if (sb) tb.querySelectorAll("th[data-row]").forEach(th => { const r = +th.dataset.row; if (r >= sb.r1 && r <= sb.r2) th.classList.add("on"); });
+  return tb;
+}
+function cfValues(s) {
+  const out = {};
+  for (const rule of s.cf) {
+    const b = bounds(rule.range); const vals = [];
+    for (let r = b.r1; r <= b.r2; r++) for (let c = b.c1; c <= b.c2; c++) {
+      const ref = refStr(c, r);
+      if (rule.scale) { const v = DISP[ref]; if (typeof v === "number") vals.push([ref, v]); continue; }
+      const f = FX.shift(rule.f, r - b.r1, c - b.c1); const v = FX.evaluate(book, s, f, 0); if (v === true || v === 1) out[ref] = rule.fill;
+    }
+    if (rule.scale && vals.length) { const mn = Math.min(...vals.map(x => x[1])), mx = Math.max(...vals.map(x => x[1]));
+      for (const [ref, v] of vals) { const t = mx === mn ? 1 : (v - mn) / (mx - mn); out[ref] = t < .5 ? mix("#f8c9c4", "#fff2b3", t * 2) : mix("#fff2b3", "#bfe5c8", (t - .5) * 2); } }
+  }
+  return out;
+}
+function mix(a, b, t) { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)); const A = p(a), B = p(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); }
+function renderDoc(s) {
+  const d = h("div", "doc"), p = h("div", "paper"); d.appendChild(p);
+  if (!s.doc.word) p.appendChild(h("h5", "", esc(s.doc.title || I("Документ", "Документ"))));
+  let listEl = null, listKind = null;
+  s.doc.blocks.forEach((blk, bi) => {
+    if (s.doc.word && !blk.table) { const el = wordBlock(s, blk, bi);
+      if (blk.list) { if (listKind !== blk.list) { listEl = h(blk.list); p.appendChild(listEl); listKind = blk.list; } const li = h("li"); li.appendChild(el); li.dataset.b = bi; listEl.appendChild(li); }
+      else { listEl = null; listKind = null; p.appendChild(el); } return; }
+    listEl = null; listKind = null;
+    if (blk.p) p.appendChild(h("p", blk.ph ? "ph" : "", esc(blk.p)));
+    if (blk.table) { if (blk.linked) p.appendChild(h("span", "linkchip", I("⟳ Обновить · связано с таблицей", "⟳ Оновити · пов’язано з таблицею")));
+      const t = h("table", blk.grid ? "wt" : ""); t.dataset.b = bi; blk.table.forEach((row, i) => { const tr = t.insertRow(); row.forEach((x, j) => { const td = tr.insertCell(); td.textContent = x; td.dataset.rc = i + "," + j; if (blk.hb && i === 0) td.style.fontWeight = "700"; if (blk.styles && blk.styles[i] && blk.styles[i][j]) Object.assign(td.style, blk.styles[i][j]); }); }); p.appendChild(t); }
+  });
+  return d;
+}
+/* ---------- Word: блоки текста ---------- */
+const OPS_W = {};
+let caret = null, dsel = null;
+const W_DEF = () => mode === "x" ? { font: "Calibri", size: 11 } : { font: "Arial", size: 11 };
+function blkStyle(blk) { return Object.assign({}, W_DEF(), blk.st || {}); }
+function curStyle() { const s = book && SH(); if (!s || !s.doc || !s.doc.word) return W_DEF(); const bi = dsel ? dsel.b1 : caret ? caret.b : 0; const blk = s.doc.blocks[bi]; if (!blk || blk.table) return W_DEF();
+  const st = blkStyle(blk); if (dsel && dsel.a != null) for (const sp of blk.spans || []) if (sp.a <= dsel.a && sp.z >= dsel.z) Object.assign(st, sp.st); return st; }
+function cssOf(st) { const o = {}; if (st.b) o.fontWeight = "700"; if (st.i) o.fontStyle = "italic"; if (st.u) o.textDecoration = "underline"; if (st.color) o.color = st.color; if (st.font) o.fontFamily = `"${st.font}", Arial, sans-serif`; if (st.size) o.fontSize = (st.size * 1.333).toFixed(1) + "px"; return o; }
+function wordBlock(s, blk, bi) {
+  const el = h(blk.h ? "h3" : "p", "wp"); el.dataset.b = bi; const bst = blkStyle(blk); Object.assign(el.style, cssOf(bst)); el.style.textAlign = bst.align || "left";
+  const text = blk.p || ""; const cuts = new Set([0, text.length]); (blk.spans || []).forEach(sp => { cuts.add(sp.a); cuts.add(sp.z); });
+  const selOn = dsel && bi >= dsel.b1 && bi <= dsel.b2; const sa = selOn ? (dsel.a != null && dsel.b1 === bi ? dsel.a : 0) : -1, sz = selOn ? (dsel.z != null && dsel.b2 === bi ? dsel.z : text.length) : -1;
+  if (selOn) { cuts.add(sa); cuts.add(sz); } const cp = caret && caret.b === bi && !fast ? Math.min(caret.pos, text.length) : -1; if (cp >= 0) cuts.add(cp);
+  const pts = [...cuts].filter(x => x >= 0 && x <= text.length).sort((a, b) => a - b);
+  for (let k = 0; k < pts.length; k++) { const a = pts[k], z = pts[k + 1];
+    if (a === cp) el.appendChild(h("i", "caret"));
+    if (z === undefined || z === a) continue; const st = {}; (blk.spans || []).forEach(sp => { if (sp.a <= a && sp.z >= z) Object.assign(st, sp.st); });
+    const sp = h("span", selOn && a >= sa && z <= sz ? "wsel" : "", esc(text.slice(a, z))); Object.assign(sp.style, cssOf(st)); el.appendChild(sp); }
+  if (!text && cp < 0) el.appendChild(h("br"));
+  if (!text && selOn) el.classList.add("wsel");
+  return el; }
+const wEl = bi => $("gridwrap").querySelector(`.wp[data-b="${bi}"]`);
+function wPosRect(bi, off) { const el = wEl(bi); if (!el) return null; let n = off; const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let node;
+  while ((node = walker.nextNode())) { if (n <= node.length) { const r = document.createRange(); const left = n < node.length; r.setStart(node, left ? n : n - 1); r.setEnd(node, left ? n + 1 : n);
+      const rc = r.getBoundingClientRect(), base = $("stage").getBoundingClientRect(); return { x: ((left ? rc.left : rc.right) - base.left) / S, y: (rc.top - base.top) / S, h: rc.height / S }; } n -= node.length; }
+  const r = rectOf(el); return { x: r.x + 4, y: r.y, h: r.h }; }
+async function wMove(bi, off, quick) { if (fast) return; const r = wPosRect(bi, off); if (r) await moveXY(r.x, r.y + r.h * .55, quick); }
+function D() { return SH().doc; }
+function wInsert(text) { const blk = D().blocks[caret.b]; const t = blk.p || ""; blk.p = t.slice(0, caret.pos) + text + t.slice(caret.pos);
+  (blk.spans || []).forEach(sp => { if (sp.a >= caret.pos) sp.a += text.length; if (sp.z >= caret.pos) sp.z += text.length; }); caret.pos += text.length; }
+function wBack() { if (!caret.pos) return; const blk = D().blocks[caret.b]; blk.p = blk.p.slice(0, caret.pos - 1) + blk.p.slice(caret.pos); (blk.spans || []).forEach(sp => { if (sp.a >= caret.pos) sp.a--; if (sp.z >= caret.pos) sp.z--; }); caret.pos--; }
+function wordAt(text, i) { let a = i, z = i; while (a > 0 && /[\p{L}\d-]/u.test(text[a - 1])) a--; while (z < text.length && /[\p{L}\d-]/u.test(text[z])) z++; return [a, z]; }
+Object.assign(OPS_W, {
+  async dclick(bi, off, t) { if (t) await say(t); const blk = D().blocks[bi]; const pos = off == null ? (blk.p || "").length : off; dsel = null; if (!fast) { render(); await wMove(bi, pos); await click(); } caret = { b: bi, pos }; render(); await sleep(250); },
+  async dtype(text, t, ms) { if (t) await say(t); if (!caret) caret = { b: 0, pos: (D().blocks[0].p || "").length }; dsel = null;
+    if (fast) { for (const ch of text) { if (ch === "⌫") wBack(); else wInsert(ch); } return; }
+    for (const ch of text) { if (ch === "⌫") { await keys("Backspace"); wBack(); } else wInsert(ch); render(); await sleep(ch === "⌫" ? 250 : (ms || 75)); } await sleep(300); },
+  async denter(t, n) { if (t) await say(t); for (let k = 0; k < (n || 1); k++) { if (!fast) await keys("Enter ↵"); const bl = D().blocks, cur0 = bl[caret.b], text = cur0.p || "";
+      if (cur0.list && !text) { delete cur0.list; render(); await sleep(400); continue; }
+      const nb = { p: text.slice(caret.pos), st: Object.assign({}, cur0.st || {}) }; if (cur0.list) nb.list = cur0.list; delete nb.st.align; if (cur0.st && cur0.st.align && !cur0.h) nb.st.align = cur0.st.align; if (cur0.h) { nb.st = {}; }
+      cur0.p = text.slice(0, caret.pos); bl.splice(caret.b + 1, 0, nb); caret = { b: caret.b + 1, pos: 0 }; render(); await sleep(350); } },
+  async dsel(b1, a, z, t, o = {}) { if (t) await say(t); const bl = D().blocks; let b2 = b1; if (Array.isArray(b1)) { b2 = b1[1]; b1 = b1[0]; }
+    if (b1 === "all") { b1 = 0; b2 = bl.length - 1; a = null; z = null; }
+    if (!fast) { if (o.word != null) { const [wa, wz] = wordAt(bl[b1].p, o.word); a = wa; z = wz; await wMove(b1, (a + z) >> 1); await click(true); }
+      else if (o.keys) { await keys(o.keys); }
+      else { const s0 = a == null ? 0 : a, s1 = z == null ? (bl[b2].p || "").length : z; await wMove(b1, s0); $("cursor").classList.add("down"); dsel = { b1, b2, a: s0, z: s0 }; caret = null;
+        if (b1 === b2) { for (let k = 1; k <= 6; k++) { dsel.z = Math.round(s0 + (s1 - s0) * k / 6); render(); await wMove(b1, dsel.z, true); } } else { dsel = { b1, b2, a: null, z: null }; render(); await wMove(b2, s1); }
+        $("cursor").classList.remove("down"); } }
+    else if (o.word != null) { const [wa, wz] = wordAt(bl[b1].p, o.word); a = wa; z = wz; }
+    const full = (a == null || a === 0) && (z == null || z === (bl[b2].p || "").length);
+    dsel = { b1, b2, a: full ? null : a, z: full ? null : z }; caret = null; render(); await sleep(400); },
+  async dfmt(props, t, tool) { if (t) await say(t); if (tool && !fast) { const el = $("toolbar").querySelector(`[data-tool="${tool}"]`); if (el) { await moveTo(el); await click(); } }
+    const bl = D().blocks, ss = dsel || (caret ? { b1: caret.b, b2: caret.b } : { b1: 0, b2: 0 });
+    for (let bi = ss.b1; bi <= ss.b2; bi++) { const blk = bl[bi]; if (blk.table) continue;
+      const blockLevel = "align" in props || "list" in props; if (ss.a != null && ss.b1 === ss.b2 && !blockLevel) { (blk.spans = blk.spans || []).push({ a: ss.a, z: ss.z, st: Object.assign({}, props) }); }
+      else { if ("list" in props) { if (props.list) blk.list = props.list; else delete blk.list; } const rest = Object.assign({}, props); delete rest.list; blk.st = Object.assign({}, blk.st || {}, rest);
+        if (!blockLevel) (blk.spans || []).forEach(sp => Object.keys(rest).forEach(k => delete sp.st[k])); } }
+    render(); await sleep(600); },
+  async dpick(tool, value, opts, t) { if (t) await say(t); if (!fast) { const el = $("toolbar").querySelector(`[data-tool="${tool}"]`); await moveTo(el); await click(); const r = rectOf(el);
+      const dd = h("div", "dropdown"); dd.style.minWidth = "120px"; opts.forEach(o => { const d0 = h("div", "", esc(String(o))); d0.dataset.it = o; if (tool === "font") d0.style.fontFamily = `"${o}", Arial`; dd.appendChild(d0); }); dd.style.left = r.x + "px"; dd.style.top = (r.y + r.h + 2) + "px"; $("ov").appendChild(dd);
+      await sleep(350); const it = dd.querySelector(`[data-it="${CSS.escape(String(value))}"]`); await moveTo(it, false, .3, .5); it.classList.add("on"); await sleep(250); await click(); dd.remove(); }
+    await OPS.dfmt({ [tool]: value }); },
+  async dunsel(t) { if (t) await say(t); dsel = null; render(); await sleep(200); },
+  async dtable(rows, cols, t, o = {}) { if (t) await say(t); const bl = D().blocks; const at = (caret ? caret.b : bl.length - 1) + 1;
+    if (!fast) { const r0 = rectOf($("menubar")); const dd = h("div", "dropdown tgrid"); dd.style.minWidth = "0"; dd.style.left = (r0.x + 160) + "px"; dd.style.top = (r0.y + 64) + "px";
+      for (let i = 0; i < 5; i++) for (let j = 0; j < 6; j++) { const c = h("b"); c.dataset.ij = i + "," + j; dd.appendChild(c); } const cap = h("div", "tcap", ""); dd.appendChild(cap); $("ov").appendChild(dd); await sleep(300);
+      for (let k = 1; k <= Math.max(rows, cols); k++) { const ri = Math.min(rows, k), ci = Math.min(cols, k); dd.querySelectorAll("b").forEach(c => { const [i, j] = c.dataset.ij.split(",").map(Number); c.classList.toggle("on", i < ri && j < ci); }); cap.textContent = ci + " × " + ri;
+        const last = dd.querySelector(`b[data-ij="${ri - 1},${ci - 1}"]`); await moveTo(last, true); await sleep(120); }
+      await click(); dd.remove(); }
+    bl.splice(at, 0, { table: Array.from({ length: rows }, () => Array(cols).fill("")), grid: true, hb: !!o.hb }, { p: "" }); caret = null; dsel = null; render(); await sleep(500); return at; },
+  async dcut(n, t) { if (t) await say(t); for (let k = 0; k < n; k++) wBack(); render(); await sleep(500); },
+  async dthead(t) { if (t) await say(t); const bl = D().blocks; const blk = bl.find(x => x.grid); if (!fast) { const bi = bl.indexOf(blk); const row = $("gridwrap").querySelectorAll(`table[data-b="${bi}"] tr`)[0];
+      const c0 = row.cells[0], c1 = row.cells[row.cells.length - 1]; await moveTo(c0, false, .15, .5); $("cursor").classList.add("down"); row.querySelectorAll("td").forEach(x => x.style.background = "#c6dafc"); await moveTo(c1, false, .85, .5); $("cursor").classList.remove("down");
+      const el = $("toolbar").querySelector('[data-tool="bold"]'); await moveTo(el); await click(); } blk.hb = true; render(); await sleep(500); },
+  async dcell(r, c, text, t, o = {}) { if (t) await say(t); const bl = D().blocks; const bi = bl.findIndex(x => x.grid); const blk = bl[bi];
+    if (r >= blk.table.length) { if (!fast) await keys("Tab"); blk.table.push(Array(blk.table[0].length).fill("")); render(); await sleep(400); o = Object.assign({}, o, { tab: true, nokey: true }); }
+    if (!fast) { if (o.tab && !o.nokey) await keys("Tab"); const td = $("gridwrap").querySelector(`table[data-b="${bi}"] td[data-rc="${r},${c}"]`); if (!o.tab) { await moveTo(td, false, .3, .5); await click(); }
+      td.classList.add("tcur"); for (const ch of text) { blk.table[r][c] += ch; const td2 = $("gridwrap").querySelector(`table[data-b="${bi}"] td[data-rc="${r},${c}"]`); td2.textContent = blk.table[r][c]; td2.classList.add("tcur"); await sleep(60); } await sleep(250); }
+    else blk.table[r][c] += text; render(); },
+  async dtitle(name, t) { if (t) await say(t); if (!fast) { const tab = $("tabs").querySelector(`[data-tab="${cur}"]`); if (tab) { await moveTo(tab); await click(); } } SH().name = name; render(); await sleep(500); },
+});
+
+function renderChart(s) {
+  const ch = s.chart, b = bounds(ch.range); const W = 380, H = 240, pad = { l: 36, r: 12, t: ch.title ? 34 : 14, b: 46 };
+  const cats = [], series = [];
+  for (let c = b.c1 + 1; c <= b.c2; c++) series.push({ name: show(DISP[refStr(c, b.r1)]), vals: [] });
+  for (let r = b.r1 + 1; r <= b.r2; r++) { if (s.hidden.has(r)) continue; cats.push(String(show(DISP[refStr(b.c1, r)])).split(" ")[0]); series.forEach((se, i) => se.vals.push(+DISP[refStr(b.c1 + 1 + i, r)] || 0)); }
+  const COL = ["#4c7bd9", "#2f9e6e", "#e0a028"]; const max = Math.max(1, ...series.flatMap(x => x.vals)) * 1.12;
+  const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b; let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Inter,Arial" font-size="11">`;
+  if (ch.title) svg += `<text x="${W / 2}" y="20" text-anchor="middle" font-size="14" font-weight="600" fill="#202124">${esc(ch.title)}</text>`;
+  svg += `<line x1="${pad.l}" y1="${pad.t + ih}" x2="${W - pad.r}" y2="${pad.t + ih}" stroke="#9aa0a6"/>`;
+  const k = v => v >= 10000 ? Math.round(v / 1000) : v;
+  if (ch.type === "line") {
+    series.forEach((se, si) => { const pts = se.vals.map((v, i) => [pad.l + iw * (i + .5) / cats.length, pad.t + ih - ih * v / max]);
+      svg += `<polyline fill="none" stroke="${COL[si]}" stroke-width="2.5" points="${pts.map(p => p.join(",")).join(" ")}"/>`;
+      pts.forEach((p, i) => { svg += `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${COL[si]}"/>`; if (ch.labels) svg += `<text x="${p[0]}" y="${p[1] - 7}" text-anchor="middle" fill="#3c4043">${k(se.vals[i])}</text>`; }); });
+  } else if (ch.type === "pie") {
+    const se = series[0], tot = se.vals.reduce((a, b2) => a + b2, 0) || 1; let a0 = -Math.PI / 2; const cx = W / 2 - 40, cy = pad.t + ih / 2 + 6, R = Math.min(ih, iw) / 2;
+    se.vals.forEach((v, i) => { const a1 = a0 + 2 * Math.PI * v / tot; const big = a1 - a0 > Math.PI ? 1 : 0;
+      svg += `<path d="M${cx},${cy} L${cx + R * Math.cos(a0)},${cy + R * Math.sin(a0)} A${R},${R} 0 ${big} 1 ${cx + R * Math.cos(a1)},${cy + R * Math.sin(a1)} Z" fill="${["#4c7bd9", "#2f9e6e", "#e0a028", "#d1495b", "#8e6bd1"][i % 5]}" stroke="#fff"/>`;
+      svg += `<rect x="${W - 120}" y="${pad.t + i * 18}" width="10" height="10" fill="${["#4c7bd9", "#2f9e6e", "#e0a028", "#d1495b", "#8e6bd1"][i % 5]}"/><text x="${W - 104}" y="${pad.t + i * 18 + 9}" fill="#3c4043">${esc(cats[i])} ${Math.round(v / tot * 100)}%</text>`; a0 = a1; });
+  } else {
+    const gw = iw / cats.length, bw = Math.min(26, (gw - 10) / series.length);
+    cats.forEach((cn, i) => { series.forEach((se, si) => { const v = se.vals[i], bh = ih * v / max, x = pad.l + gw * i + (gw - bw * series.length) / 2 + si * bw, y = pad.t + ih - bh;
+      svg += `<rect x="${x}" y="${y}" width="${bw - 2}" height="${bh}" fill="${COL[si]}" rx="2"/>`; if (ch.labels) svg += `<text x="${x + bw / 2 - 1}" y="${y - 4}" text-anchor="middle" fill="#3c4043" font-size="10">${k(v)}</text>`; });
+      svg += `<text x="${pad.l + gw * (i + .5)}" y="${pad.t + ih + 15}" text-anchor="middle" fill="#3c4043">${esc(cn)}</text>`; });
+  }
+  if (ch.type !== "pie") series.forEach((se, si) => { svg += `<rect x="${pad.l + si * 90}" y="${H - 16}" width="10" height="10" fill="${COL[si]}"/><text x="${pad.l + 14 + si * 90}" y="${H - 7}" fill="#3c4043">${esc(se.name)}</text>`; });
+  svg += "</svg>"; const d = h("div", "chart", svg); return d;
+}
+
+/* ---------- масштаб и координаты ---------- */
+let S = 1;
+function fitScreen() { const fit = $("fit"), st = $("stage"); if (!fit || !st) return; st.style.transform = "none"; st.style.minWidth = "660px"; const w = st.scrollWidth;
+  S = Math.min(1.15, fit.clientWidth / w); let small = S < 0.62; if (small) S = 0.62;
+  st.style.minWidth = Math.max(660, fit.clientWidth / S - 1) + "px"; let hh = st.scrollHeight;
+  if (innerWidth > 900 && !small) { const below = ["sub", "try"].map(id => $(id)).filter(e => e && !e.hidden).reduce((a, e) => a + e.offsetHeight, 0);
+    const avail = innerHeight - (fit.getBoundingClientRect().top + scrollY) - below - 14; const Sh = Math.max(280, avail) / hh;
+    if (Sh < S) { S = Math.max(0.58, Sh); st.style.minWidth = Math.max(660, fit.clientWidth / S - 1) + "px"; hh = st.scrollHeight; } }
+  fit.classList.toggle("scroll", small); st.style.transform = `scale(${S})`;
+  let sp = $("stagepad"); if (!sp) { sp = document.createElement("div"); sp.id = "stagepad"; fit.appendChild(sp); } sp.style.width = (st.scrollWidth * S) + "px"; sp.style.height = "1px";
+  fit.style.height = (hh * S + (small ? 10 : 0)) + "px"; placeDock(); }
+function follow(x) { const fit = $("fit"); if (!fit || !fit.classList.contains("scroll")) return; const px = x * S, w = fit.clientWidth; if (px < fit.scrollLeft + 30 || px > fit.scrollLeft + w - 50) fit.scrollTo({ left: Math.max(0, px - w / 2), behavior: "smooth" }); }
+function rectOf(el) { const base = $("stage").getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: (r.left - base.left) / S, y: (r.top - base.top) / S, w: r.width / S, h: r.height / S }; }
+const tdEl = ref => $("gridwrap").querySelector(`td[data-ref="${ref}"]`);
+function rangeRect(a, b) { const bb = bounds(a + ":" + (b || a)); let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
+  for (let r = bb.r1; r <= bb.r2; r++) for (let c = bb.c1; c <= bb.c2; c++) { const e = tdEl(refStr(c, r)); if (!e) continue; const q = rectOf(e); x1 = Math.min(x1, q.x); y1 = Math.min(y1, q.y); x2 = Math.max(x2, q.x + q.w); y2 = Math.max(y2, q.y + q.h); }
+  return x1 > x2 ? null : { x: x1, y: y1, w: x2 - x1, h: y2 - y1 }; }
+function placeBox(el, rc) { if (!rc) { el.hidden = true; return; } Object.assign(el.style, { left: (rc.x - 1) + "px", top: (rc.y - 1) + "px", width: (rc.w + 1) + "px", height: (rc.h + 1) + "px" }); el.hidden = false; }
+function paintSel() {
+  if (fast) return; const sb = $("selbox");
+  if (!sel || SH().kind !== "grid") { sb.hidden = true; return; }
+  placeBox(sb, rangeRect(sel[0], sel[1]));
+  $("addr").textContent = sel[0] === sel[1] ? sel[0] : sel[0] + ":" + sel[1];
+  if (!edit) { const r = SH().cells[sel[0]]; $("ftext").textContent = typeof r === "string" && r.startsWith("=") ? FX.show(r, FL()) : (r === undefined ? "" : show(FX.literal(r), SH().fmt[sel[0]] || { n: literalFmt(SH(), sel[0]) || "auto" })); }
+  // строка состояния: сумма выделенных чисел
+  const st = $("status"); if (st) { const xs = cellsOf(sel.join(":")).map(r => DISP[r]).filter(v => typeof v === "number");
+    st.textContent = sel[0] !== sel[1] && xs.length > 1 ? (mode === "x" ? `${I("Среднее", "Середнє")}: ${show(xs.reduce((a, b) => a + b, 0) / xs.length, { n: "thou" })}   ${I("Количество", "Кількість")}: ${xs.length}   ${I("Сумма", "Сума")}: ${show(xs.reduce((a, b) => a + b, 0), { n: "thou" })}` : `${I("Сумма", "Сума")}: ${show(xs.reduce((a, b) => a + b, 0), { n: "thou" })}`) : ""; }
+}
+const RCOL = ["#1e8e3e", "#9334e6", "#e37400", "#1a73e8", "#d01884", "#0097a7"];
+const CHUNK = /("(?:[^"]|"")*")|((?:'[^']+'|[A-Za-zА-Яа-яЁё0-9_]+)![$A-Z0-9:]+)|(\$?[A-Z]{1,2}\$?\d+(?::\$?[A-Z]{1,2}\$?\d+)?(?![A-Za-z(]))|(\$?[A-Z]{1,2}:\$?[A-Z]{1,2}(?![A-Za-z(\d]))|([A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё.]*\()|(;)|([\s\S])/g;
+function chunks(text) { const out = []; let m; CHUNK.lastIndex = 0;
+  while ((m = CHUNK.exec(text))) { const k = m[1] ? "str" : m[2] ? "xref" : m[3] ? "ref" : m[4] ? "col" : m[5] ? "fn" : m[6] ? "sep" : "ch";
+    if (k === "ch" && out.length && out[out.length - 1].k === "ch") out[out.length - 1].t += m[0]; else out.push({ k, t: m[0] }); } return out; }
+function paintEdit() {
+  if (fast) return; const box = $("editbox"); if (!edit) { box.hidden = true; $("ov").querySelectorAll(".rbox").forEach(e => e.remove()); return; }
+  const e = tdEl(edit.ref); if (!e) return; const rc = rectOf(e);
+  const cs = chunks(edit.text); const refs = [...new Set(cs.filter(c => c.k === "ref" || c.k === "col").map(c => c.t.replace(/\$/g, "")))];
+  const colorOf = t => RCOL[refs.indexOf(t.replace(/\$/g, "")) % RCOL.length];
+  let html = "", pos = 0; const caret = edit.caret ?? edit.text.length;
+  const put = (s, color) => { for (const ch of s) { if (pos === caret) html += '<span class="caret"></span>'; html += color ? `<span style="color:${color};font-weight:600">${esc(ch)}</span>` : esc(ch); pos++; } };
+  cs.forEach(c => put(c.t, (c.k === "ref" || c.k === "col") ? colorOf(c.t) : null)); if (pos === caret) html += '<span class="caret"></span>';
+  box.innerHTML = html || '<span class="caret"></span>'; Object.assign(box.style, { left: (rc.x - 1) + "px", top: (rc.y - 1) + "px", minWidth: (rc.w + 2) + "px", height: (rc.h + 2) + "px" }); box.hidden = false;
+  $("ftext").innerHTML = cs.map(c => (c.k === "ref" || c.k === "col") ? `<span style="color:${colorOf(c.t)};font-weight:600">${esc(c.t)}</span>` : esc(c.t)).join("");
+  $("ov").querySelectorAll(".rbox").forEach(x => x.remove());
+  refs.forEach(t => { let rcx; if (/^[A-Z]+:[A-Z]+$/.test(t)) { const [a, b] = t.split(":"); rcx = rangeRect(a + "1", b + SH().nrows); } else { const [a, b] = t.split(":"); rcx = rangeRect(a, b || a); }
+    if (!rcx) return; const d = h("div", "rbox"); d.style.borderColor = colorOf(t); d.style.background = colorOf(t) + "14"; placeBox(d, rcx); $("ov").insertBefore(d, $("editbox")); });
+  $("addr").textContent = edit.ref;
+}
+
+/* ---------- анимационные примитивы ---------- */
+const PACE = 1.35; let paused = false, pausedAt = 0, pausedSum = 0;
+function clock() { return Date.now() - pausedSum - (paused ? Date.now() - pausedAt : 0); }
+function sleep(ms) { if (fast) return Promise.resolve(); const id = runId; let left = ms * PACE / speed, last = Date.now();
+  return new Promise((res, rej) => { const tick = () => { if (id !== runId) return rej(CANCEL); const n = Date.now(); if (!paused) left -= n - last; last = n; if (left <= 0) res(); else setTimeout(tick, Math.min(60, left)); }; setTimeout(tick, Math.min(60, left)); }); }
+function setPaused(v) { if (v === paused) return; paused = v; if (v) { pausedAt = Date.now(); if (audio) try { audio.pause(); } catch (e) {} document.body.classList.add("paused"); }
+  else { pausedSum += Date.now() - pausedAt; if (audio && !audio.ended) { const pr = audio.play(); if (pr) pr.catch(() => {}); } document.body.classList.remove("paused"); } }
+let cx = 60, cy = 80;
+function placeCursor(x, y, ms) { const c = $("cursor"); c.style.transitionDuration = (ms || 0) + "ms"; c.style.transform = `translate(${x}px,${y}px)`; cx = x; cy = y; const b = $("bubble"); if (b) { b.style.transitionDuration = (ms || 0) + "ms"; placeBubble(); } }
+async function moveXY(x, y, quick) { if (fast) return; follow(x); const d = Math.hypot(x - cx, y - cy); const ms = (quick ? 300 : Math.min(800, 320 + d * 0.9)) * PACE / speed; placeCursor(x - 3, y - 2, ms); await sleep(ms * speed / PACE + 40); }
+async function moveTo(el, quick, fx = .55, fy = .6) { if (fast || !el) return; const r = rectOf(el); await moveXY(r.x + r.w * fx, r.y + r.h * fy, quick); }
+async function moveCell(ref, quick) { await moveTo(tdEl(ref), quick); }
+async function click(dbl) { if (fast) return; const c = $("cursor"); for (let i = 0; i < (dbl ? 2 : 1); i++) { c.classList.add("down"); const r = h("div", "ripple"); r.style.left = (cx + 3) + "px"; r.style.top = (cy + 2) + "px"; $("ov").appendChild(r); setTimeout(() => r.remove(), 600); await sleep(120); c.classList.remove("down"); await sleep(dbl ? 70 : 150); } }
+let sayAt = 0, sayLen = 0;
+function sayQuiet(t) { if (!fast) $("subtext").innerHTML = t; }
+/* ---------- озвучка ---------- */
+const HAS_VOICE = typeof VOICE !== "undefined" && VOICE && VOICE.d;
+let voiceOn = HAS_VOICE && (() => { try { return localStorage.getItem(KEY + "-voice") !== "0"; } catch (e) { return true; } })();
+let audio = null, sayDur = 0, sayRate = 1;
+if (HAS_VOICE && !window.VOICE_B) { const sc = document.createElement("script"); sc.src = VOICE.file; document.head.appendChild(sc); }
+function fnv(t) { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, "0"); }
+let vol = (() => { try { const v = parseFloat(localStorage.getItem(KEY + "-vol")); return isNaN(v) ? 0.6 : v; } catch (e) { return 0.6; } })();
+function fadeTo(a, to, ms, done) { const from = a.volume, t0 = performance.now(); const f = () => { const k = Math.min(1, (performance.now() - t0) / ms); try { a.volume = Math.max(0, Math.min(1, from + (to - from) * k)); } catch (e) {} if (k < 1) requestAnimationFrame(f); else if (done) done(); }; requestAnimationFrame(f); }
+function stopVoice() { if (audio) { const a = audio; audio = null; fadeTo(a, 0, 180, () => { try { a.pause(); } catch (e) {} }); } }
+function speak(t) { sayDur = 0; if (!voiceOn || !HAS_VOICE) return; const k = fnv(String(t).replace(/<[^>]+>/g, "").trim()); const d = VOICE.d[k]; if (!d) return;
+  sayRate = Math.min(1.4, Math.max(0.85, speed)); sayDur = d * 1000 / sayRate; if (window.__voiceLog) { window.__voiceLog.push({ k, t: performance.now() }); return; }
+  stopVoice(); const B = window.VOICE_B; if (!B || !B[k]) { sayDur = 0; return; } try { audio = new Audio("data:audio/mpeg;base64," + B[k]); audio.playbackRate = sayRate; audio.volume = 0; const pr = audio.play(); fadeTo(audio, vol, 90); if (pr) pr.catch(() => {}); } catch (e) {} }
+function setVoice(on) { voiceOn = !!on && HAS_VOICE; if (!voiceOn) stopVoice(); try { localStorage.setItem(KEY + "-voice", voiceOn ? "1" : "0"); } catch (e) {} const b = $("voice"); if (b) { b.textContent = voiceOn ? "🔊" : "🔇"; b.setAttribute("aria-pressed", voiceOn); } }
+async function say(t) { if (fast) return; await holdRead(); say0(t); }
+function say0(t) { if ($("subtext").innerHTML === t) { bubble(t); return; } $("subtext").innerHTML = t; if (window.__said) window.__said.push(t); sayAt = clock(); sayLen = String(t).replace(/<[^>]+>/g, "").length; bubble(t); speak(t); }
+function bubble(t) { const ov = $("ov"); if (!ov) return; let b = $("bubble"); if (!b) { b = h("div", "bubble"); b.id = "bubble"; ov.appendChild(b); }
+  if (b.innerHTML !== t) { b.innerHTML = t; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); } placeBubble(); }
+function placeBubble() { const b = $("bubble"), st = $("stage"); if (!b || !st) return; const W = st.offsetWidth, H = st.offsetHeight, bw = b.offsetWidth, bh = b.offsetHeight;
+  let x = cx + 46, y = cy + 34; if (x + bw > W - 8) x = Math.max(8, cx - bw - 16); if (y + bh > H - 8) { y = Math.max(8, Math.min(H - bh - 8, cy - bh / 2)); x = cx + 64; if (x + bw > W - 8) { x = Math.max(8, cx - bw - 24); } } b.style.left = x + "px"; b.style.top = y + "px"; }
+async function keys(combo, ref) { if (fast) return; const k = h("div", "keys"); combo.split("+").forEach((p, i) => { if (i) k.appendChild(h("span", "", "+")); k.appendChild(h("b", "", esc(p))); });
+  let x = cx + 26, y = cy - 30; if (ref && tdEl(ref)) { const r = rectOf(tdEl(ref)); x = r.x + r.w + 8; y = r.y - 30; } k.style.left = x + "px"; k.style.top = Math.max(4, y) + "px"; $("ov").appendChild(k); setTimeout(() => k.remove(), 1400 / speed); await sleep(600); }
+function setSel(a, b) { sel = [a, b || a]; if (!fast) { render(); } }
+async function flashEdit() { if (fast) return; $("editbox").classList.add("flash"); $("ftext").classList.add("flash"); await sleep(500); $("editbox").classList.remove("flash"); $("ftext").classList.remove("flash"); }
+function toast(t) { if (fast) return; const e = h("div", "toast", esc(t)); $("ov").appendChild(e); setTimeout(() => e.remove(), 2300); }
+let hlSet = new Set(), errSet = new Set(), okSet = new Set();
+async function dragSelect(a, b, inEdit, prefix) {
+  const A = parseRef(a), B = parseRef(b); await moveCell(a); const c = $("cursor"); if (!fast) c.classList.add("down");
+  if (inEdit) { edit.text = prefix + a; edit.caret = null; paintEdit(); } else setSel(a);
+  const steps = []; const dc = B.c - A.c, dr = B.r - A.r, n = Math.max(Math.abs(dc), Math.abs(dr));
+  for (let i = 1; i <= n; i++) steps.push(refStr(A.c + Math.round(dc * i / n), A.r + Math.round(dr * i / n)));
+  for (const ref of steps) { await moveCell(ref, true); if (inEdit) { edit.text = prefix + a + ":" + ref; paintEdit(); } else setSel(a, ref); }
+  if (!fast) c.classList.remove("down"); await sleep(200);
+}
+
+/* ---------- операции DSL ---------- */
+const pickMode = v => (v && typeof v === "object" && !Array.isArray(v) && ("g" in v || "x" in v)) ? (v[mode] ?? v.g) : v;
+function commitEdit() { const ref = edit.ref, raw = edit.text; edit = null; const s = SH();
+  setCell(s, ref, raw.startsWith("=") ? FX.canon(raw) : raw); if (!fast) { paintEdit(); render(); const e = tdEl(ref); if (e) e.classList.add("newv"); } return ref; }
+function nextRef(ref) { const p = parseRef(ref); return refStr(p.c, p.r + 1); }
+const OPS = {
+  async say(t) { await say(t); },
+  async wait(ms) { await sleep(ms); },
+  async sheet(k, t) { if (cur === k) return; const tab = $("tabs").querySelector(`[data-tab="${k}"]`);
+    await say(t || I(`Переходим на лист «${book.sheets[k].name}»`, `Переходимо на аркуш «${book.sheets[k].name}»`)); if (tab && !fast) { await moveTo(tab); await click(); } cur = k; sel = null; edit = null; render(); await sleep(300); },
+  async point(ref, t, ms) { if (t) await say(t); await moveCell(ref); setSel(ref); await sleep(ms || 1100); },
+  async look(a, b, t, ms) { if (t) await say(t); await dragSelect(a, b); await sleep(ms || 1200); },
+  async ui(what, t, ms) { if (t) await say(t); if (fast) return; let el;
+    if (what === "menubar") el = $("menubar"); else if (what === "toolbar") el = $("toolbar"); else if (what === "addr") el = $("addr"); else if (what === "fbar") el = $("ftext").parentElement;
+    else if (what === "tabs") el = $("tabs").firstChild; else if (what === "status") el = $("status"); else if (what.startsWith("col:")) el = $("gridwrap").querySelector(`th[data-col="${what.slice(4)}"]`);
+    else if (what.startsWith("row:")) el = $("gridwrap").querySelector(`th[data-row="${what.slice(4)}"]`); else if (what.startsWith("tool:")) el = $("toolbar").querySelector(`[data-tool="${what.slice(5)}"]`); else if (what.startsWith("menu:")) el = $("menubar").querySelector(`[data-menu="${what.slice(5)}"]`); else el = tdEl(what);
+    if (!el) return; const r = rectOf(el); const ring = h("div", "ring"); placeBox(ring, { x: r.x - 3, y: r.y - 3, w: r.w + 6, h: r.h + 6 }); $("ov").appendChild(ring);
+    await moveTo(el); await sleep(ms || 1500); ring.remove(); },
+  async click(ref, t) { if (t) await say(t); await moveCell(ref); await click(); setSel(ref); },
+  async sel(a, b, t) { if (t) await say(t); await dragSelect(a, b); },
+  async colsel(L1, L2, t) { if (t) await say(t); const s = SH(); const th = $("gridwrap") && $("gridwrap").querySelector(`th[data-col="${L1}"]`); if (th && !fast) { await moveTo(th); await click(); } setSel(L1 + "1", (L2 || L1) + s.nrows); await sleep(400); },
+  async formula(ref, f, o = {}) {
+    f = pickMode(f); const caps = o.caps || {}; const disp = FX.show(f, FL());
+    await say(o.start || I(`Кликаем по ячейке ${ref}`, `Клацаємо по клітинці ${ref}`)); await moveCell(ref); await click(); setSel(ref);
+    edit = { ref, text: "" }; paintEdit(); await sleep(250);
+    const cs = chunks(disp); let first = true;
+    for (const c of cs) {
+      const key = c.k === "fn" ? FX.canon(c.t).replace(/\($/, "") : c.t; const cap = caps[key] ?? caps[c.t];
+      if (first && c.t.startsWith("=")) { await say(cap ?? caps["="] ?? I("Печатаем «=». С него начинается любая формула", "Друкуємо «=». З нього починається будь-яка формула")); await typeText("="); await sleep(400); first = false; const rest = c.t.slice(1); if (rest) { await typeText(rest, 90); } continue; }
+      first = false;
+      if (c.k === "fn") { await say(cap ?? I(`Пишем <b>${esc(c.t.slice(0, -1))}</b> и открываем скобку`, `Пишемо <b>${esc(c.t.slice(0, -1))}</b> і відкриваємо дужку`)); await typeText(c.t, 85); await sleep(250); }
+      else if ((c.k === "ref") && !o.type) {
+        const plain = c.t.replace(/\$/g, ""); const [a, b] = plain.split(":");
+        if (b) { await say(cap ?? I(`Выделяем мышкой ${plain}`, `Виділяємо мишкою ${plain}`)); await dragSelect(a, b, true, edit.text); }
+        else { await say(cap ?? I(`Кликаем по ${a}`, `Клацаємо по ${a}`)); await moveCell(a); await click(); edit.text += a; paintEdit(); await sleep(200); }
+        if (c.t.includes("$")) { const pre = edit.text.slice(0, edit.text.length - plain.length); await say(caps["F4"] ?? I("Жмём F4 — появляются знаки $, адрес закреплён", "Тиснемо F4 — з’являються знаки $, адресу закріплено")); await keys("F4"); edit.text = pre + c.t; paintEdit(); await sleep(350); }
+      }
+      else if (c.k === "col" && !o.type) { const [a] = c.t.replace(/\$/g, "").split(":"); await say(cap ?? I(`Кликаем по букве ${a} — выделится весь столбец`, `Клацаємо по літері ${a} — виділиться весь стовпець`));
+        const th = $("gridwrap") && $("gridwrap").querySelector(`th[data-col="${a}"]`); if (th && !fast) { await moveTo(th); await click(); } edit.text += c.t; paintEdit(); await sleep(300); }
+      else if (c.k === "str") { await say(cap ?? I(`Пишем ${esc(c.t)} — текст всегда в кавычках`, `Пишемо ${esc(c.t)} — текст завжди в лапках`)); await typeText(c.t, 110); await sleep(200); }
+      else if (c.k === "sep") { if (cap) await say(cap); await typeText(";", 120); await sleep(150); }
+      else { if (cap) await say(cap); await typeText(c.t, 100); }
+    }
+    await say(o.ready ?? I("Формула готова", "Формула готова")); await flashEdit();
+    await say(I("Жмём Enter", "Тиснемо Enter")); await keys("Enter ↵", ref); commitEdit(); setSel(ref);
+    if (o.done !== false) { await say(o.done ?? `Готово: ${esc(show(DISP[ref], SH().fmt[ref], SH().cells[ref]))}`); await sleep(o.hold || 1300); }
+  },
+  async edit(ref, newF, o = {}) {
+    const s = SH(); const old = FX.show(s.cells[ref], FL()), nw = FX.show(pickMode(newF), FL());
+    await say(o.start || (o.f2 ? I(`Выделяем ${ref} и жмём F2 — режим правки`, `Виділяємо ${ref} і тиснемо F2 — режим редагування`) : I(`Двойной клик по ${ref} — открываем формулу для правки`, `Подвійний клік по ${ref} — відкриваємо формулу для редагування`))); await moveCell(ref);
+    if (o.f2) { await click(); setSel(ref); await keys("F2", ref); } else await click(true);
+    edit = { ref, text: old }; paintEdit(); await sleep(700);
+    let p = 0; while (p < old.length && p < nw.length && old[p] === nw[p]) p++; let q = 0; while (q < old.length - p && q < nw.length - p && old[old.length - 1 - q] === nw[nw.length - 1 - q]) q++;
+    if (o.frame) { const m = old.slice(0, p + 8).match(/([A-Z]+\d+):([A-Z]+\d+)\)?$/) || old.match(/([A-Z]+\d+):([A-Z]+\d+)/); const m2 = nw.match(/([A-Z]+\d+):([A-Z]+\d+)/);
+      if (m && m2) { await say(o.say1 ?? I("Наводим на уголок цветной рамки", "Наводимо на куточок кольорової рамки")); if (!fast) { const r = rectOf(tdEl(m[2])); $("cursor").classList.add("cross"); await moveXY(r.x + r.w, r.y + r.h); $("cursor").classList.add("down"); }
+        await say(o.say2 ?? I("Тянем рамку вниз до последней строки", "Тягнемо рамку вниз до останнього рядка")); const A = parseRef(m[2]), B = parseRef(m2[2]);
+        for (let rr = A.r + 1; rr <= B.r; rr++) { const t = tdEl(refStr(B.c, rr)); if (t && !fast) { const q2 = rectOf(t); await moveXY(q2.x + q2.w, q2.y + q2.h, true); } edit.text = old.replace(m[0], m[1] + ":" + refStr(B.c, rr)); paintEdit(); }
+        if (!fast) $("cursor").classList.remove("down", "cross"); edit.text = nw; } }
+    else { edit.caret = old.length - q; paintEdit(); await say(o.say1 ?? I("Ставим курсор и стираем лишнее", "Ставимо курсор і стираємо зайве")); await sleep(500);
+      for (let i = old.length - q; i > p; i--) { edit.text = edit.text.slice(0, i - 1) + edit.text.slice(i); edit.caret = i - 1; paintEdit(); await keys("Backspace"); await sleep(120); }
+      await say(o.say2 ?? I("Пишем правильное значение", "Пишемо правильне значення")); const add = nw.slice(p, nw.length - q); for (const ch of add) { edit.text = edit.text.slice(0, edit.caret) + ch + edit.text.slice(edit.caret); edit.caret++; paintEdit(); await sleep(140); }
+      edit.caret = null; }
+    await flashEdit(); await say(I("Жмём Enter", "Тиснемо Enter")); await keys("Enter ↵", ref); commitEdit(); setSel(ref);
+    await say(o.done ?? `Готово: ${esc(show(DISP[ref], SH().fmt[ref], SH().cells[ref]))}`); await sleep(1300);
+  },
+  async value(ref, v, t) { await say(t || I(`Кликаем по ${ref} и печатаем`, `Клацаємо по ${ref} і друкуємо`)); await moveCell(ref); await click(); setSel(ref); edit = { ref, text: "" }; paintEdit(); await typeText(String(v), 110); await keys("Enter ↵", ref); commitEdit(); setSel(ref); await sleep(500); },
+  async select(a, b, t) { if (t) await say(t); setSel(a, b || a); await sleep(400); },
+  async mode(o) { await runOps(o[mode] || o.g || []); },
+  async autosum(ref, f, t) { await say(t || I("Жмём Σ — формула пишется сама", "Тиснемо Σ — формула пишеться сама")); const el = $("toolbar") && $("toolbar").querySelector('[data-tool="sum"]'); if (el && !fast) { await moveTo(el); await click(); }
+    edit = { ref, text: FX.show(f, FL()) }; paintEdit(); await say(I("Таблица сама угадала диапазон. Проверяем рамку", "Таблиця сама вгадала діапазон. Перевіряємо рамку")); await sleep(1500); await flashEdit(); await say(I("Всё верно — жмём Enter", "Усе правильно — тиснемо Enter")); await keys("Enter ↵", ref); commitEdit(); setSel(ref);
+    await say(`Готово: ${esc(show(DISP[ref], SH().fmt[ref], SH().cells[ref]))}`); await sleep(1200); },
+  async set(ref, v) { setCell(SH(), ref, v); render(); },
+  async clear(rg) { for (const r of cellsOf(rg)) delete SH().cells[r]; render(); },
+  async fill(a, b, to, o = {}) {
+    const s = SH(); const src = bounds(a + ":" + b), T = parseRef(to); const down = T.r > src.r2;
+    const wasFast = fast; if (o.instant) fast = true; try {
+    if (!sel || sel[0] !== a || sel[1] !== b) { await say(o.s0 ?? (a === b ? I(`Кликаем по ${a}`, `Клацаємо по ${a}`) : I(`Выделяем ${a}:${b}`, `Виділяємо ${a}:${b}`))); if (a === b) { await moveCell(a); await click(); setSel(a); } else await dragSelect(a, b); }
+    await say(o.s1 ?? I("Наводим на маленький квадратик в углу — курсор станет крестиком", "Наводимо на маленький квадратик у куті — курсор стане хрестиком")); const be = tdEl(b);
+    if (be && !fast) { const r = rectOf(be); await moveXY(r.x + r.w, r.y + r.h); $("cursor").classList.add("cross"); await sleep(500); }
+    if (o.dbl) { await say(o.s2 ?? I("Двойной клик — формула сама протянется до конца таблицы", "Подвійний клік — формула сама протягнеться до кінця таблиці")); await click(true); }
+    else { await say(o.s2 ?? (down ? I("Зажимаем и тянем вниз", "Затискаємо й тягнемо вниз") : I("Зажимаем и тянем вправо", "Затискаємо й тягнемо вправо"))); if (!fast) $("cursor").classList.add("down");
+      const n = down ? T.r - src.r2 : T.c - src.c2;
+      for (let i = 1; i <= n; i++) { const ref = down ? refStr(src.c2, src.r2 + i) : refStr(src.c2 + i, src.r2); const e = tdEl(ref); if (e && !fast) { const r = rectOf(e); await moveXY(r.x + r.w, r.y + r.h, true); placeBox($("dragbox"), rangeRect(a, ref)); } } }
+    if (!fast) { $("cursor").classList.remove("down", "cross"); $("dragbox").hidden = true; }
+    } finally { fast = wasFast; }
+    const newRefs = [];
+    if (down) for (let r = src.r2 + 1; r <= T.r; r++) for (let c = src.c1; c <= src.c2; c++) { const sr = src.r1 + (r - src.r1) % (src.r2 - src.r1 + 1); const v = s.cells[refStr(c, sr)]; const nr = refStr(c, r);
+      setCell(s, nr, typeof v === "string" && v.startsWith("=") ? FX.shift(v, r - sr, 0) : v); if (s.fmt[refStr(c, sr)]) s.fmt[nr] = Object.assign({}, s.fmt[refStr(c, sr)]); newRefs.push(nr); }
+    else for (let c = src.c2 + 1; c <= T.c; c++) for (let r = src.r1; r <= src.r2; r++) { const sc = src.c1 + (c - src.c1) % (src.c2 - src.c1 + 1); const v = s.cells[refStr(sc, r)]; const nr = refStr(c, r);
+      setCell(s, nr, typeof v === "string" && v.startsWith("=") ? FX.shift(v, 0, c - sc) : v); if (s.fmt[refStr(sc, r)]) s.fmt[nr] = Object.assign({}, s.fmt[refStr(sc, r)]); newRefs.push(nr); }
+    setSel(a, down ? refStr(src.c2, T.r) : refStr(T.c, src.r2)); if (!fast) newRefs.forEach(r => tdEl(r) && tdEl(r).classList.add("newv"));
+    await say(o.done ?? I("Отпускаем — формулы появились во всех строках", "Відпускаємо — формули з’явилися в усіх рядках")); await sleep(1200);
+  },
+  async keys(combo, t, ref) { if (t) await say(t); await keys(combo, ref); await sleep(300); },
+  async copy(a, b, t) { await say(t || I(`Выделяем ${a}:${b} и копируем`, `Виділяємо ${a}:${b} і копіюємо`)); if (!sel || sel[0] !== a || sel[1] !== b) await dragSelect(a, b); await keys("Ctrl+C"); const s = SH();
+    clip = { sheet: cur, b: bounds(a + ":" + b) }; if (!fast) { const an = h("div", "ants"); an.id = "ants"; placeBox(an, rangeRect(a, b)); $("ov").appendChild(an); } await sleep(500); },
+  async paste(ref, o = {}) { const values = !!o.values; await say(o.t || (values ? I(`Кликаем по ${ref} и вставляем только значения`, `Клацаємо по ${ref} і вставляємо лише значення`) : I(`Кликаем по ${ref} и вставляем`, `Клацаємо по ${ref} і вставляємо`))); await moveCell(ref); await click(); setSel(ref);
+    await keys(o.combo || (values ? (mode === "x" ? "Ctrl+Alt+V" : "Ctrl+Shift+V") : "Ctrl+V")); const src = book.sheets[clip.sheet], dst = SH(), T = parseRef(ref);
+    const vals = computeSheet(src); const news = [];
+    for (let r = clip.b.r1; r <= clip.b.r2; r++) for (let c = clip.b.c1; c <= clip.b.c2; c++) { const from = refStr(c, r), to = refStr(T.c + c - clip.b.c1, T.r + r - clip.b.r1); const raw = src.cells[from];
+      let v = values ? vals[from] : (typeof raw === "string" && raw.startsWith("=") ? FX.shift(raw, T.r - clip.b.r1, T.c - clip.b.c1) : raw); if (values && FX.isErr(v)) v = v.err;
+      setCell(dst, to, v === undefined ? "" : v); if (!values && src.fmt[from]) dst.fmt[to] = Object.assign({}, src.fmt[from]); else if (values && src.fmt[from] && src.fmt[from].b) dst.fmt[to] = { b: true }; news.push(to); }
+    const an = document.getElementById("ants"); if (an) an.remove(); render(); if (!fast) news.forEach(r => tdEl(r) && tdEl(r).classList.add("newv"));
+    setSel(ref, refStr(T.c + clip.b.c2 - clip.b.c1, T.r + clip.b.r2 - clip.b.r1)); await say(o.done ?? I("Готово", "Готово")); await sleep(1100); },
+  async menu(path, t) { path = pickMode(path); if (t) await say(t); if (fast) return;
+    const MI = WORDM ? W_ITEMS : MENU_ITEMS; const top = $("menubar").querySelector(`[data-menu="${path[0]}"]`); if (!top) { console.warn("menu not found: " + path[0]); return; } await say(t || `Меню «${path.join(" → ")}»`);
+    await moveTo(top); await click(); top.classList.add("on"); let parentRect = rectOf(top), level = 0; const dds = [];
+    for (let i = 1; i < path.length; i++) { const items = (i === 1 ? (MI[mode][path[0]] || []) : []).slice(); if (!items.includes(path[i])) items.splice(Math.min(2, items.length), 0, path[i]);
+      if (i > 1) items.unshift(...(path[i - 1] === "Число" ? I(["Автоматически", "Простой текст"], ["Автоматично", "Звичайний текст"]) : []));
+      const dd = h("div", "dropdown"); items.forEach(it => { const d = h("div", "", esc(it) + (i < path.length - 1 && it === path[i] ? "<small>▸</small>" : "")); d.dataset.it = it; dd.appendChild(d); });
+      dd.style.left = (level ? parentRect.x + parentRect.w - 4 : parentRect.x) + "px"; dd.style.top = (level ? parentRect.y - 6 : parentRect.y + parentRect.h + 2) + "px"; $("ov").appendChild(dd); dds.push(dd);
+      await sleep(300); const it = dd.querySelector(`[data-it="${CSS.escape(path[i])}"]`); await moveTo(it, false, .35, .5); it.classList.add("on"); await sleep(250);
+      if (i === path.length - 1) await click(); parentRect = rectOf(it); level++; }
+    await sleep(200); dds.forEach(d => d.remove()); top.classList.remove("on"); },
+  async tool(id, t) { if (t) await say(t); if (fast) return; const el = $("toolbar").querySelector(`[data-tool="${id}"]`); if (!el) return; await moveTo(el); await click(); el.classList.add("on"); await sleep(300); el.classList.remove("on"); },
+  async panel(spec) { spec = pickMode(spec); if (spec.dock && fast) { saveDock(spec, []); return; } if (fast) return; if (spec.dock) $("ov").querySelectorAll(".panel.dock").forEach(x => x.remove()); const p = h("div", spec.dock ? "panel dock live" : "panel"); if (spec.dock) { $("gridwrap").classList.add("hasdock"); fitScreen(); } p.appendChild(h("h4", "", esc(spec.title))); $("ov").appendChild(p); placeDock();
+    const fields = []; for (const row of spec.rows || []) { if (row.opt !== undefined) { const o = h("div", "opt" + (row.box ? " box" : "") + (row.on ? " on" : ""), "<i></i>" + esc(row.opt)); p.appendChild(o); fields.push([row, o]); }
+      else { const pr = h("div", "pr"); pr.appendChild(h("label", "", esc(row.label))); const v = h("div", "pv", esc(row.pre || "")); pr.appendChild(v); p.appendChild(pr); fields.push([row, v]); } }
+    const btns = h("div", "pbtns" + (spec.dock ? " dockbtn" : "")); (spec.buttons || [spec.ok || I("Готово", "Готово")]).forEach((b, i, arr) => { const s = h("span", i < arr.length - 1 ? "sec" : "", esc(b)); s.dataset.b = b; btns.appendChild(s); }); p.appendChild(btns);
+    if (spec.say) await say(spec.say); await sleep(700);
+    for (const [row, el] of fields) { if (row.skip) continue; if (row.say) await say(row.say);
+      if (row.opt !== undefined) { if (!row.pick) continue; await moveTo(el, false, .1, .5); await click(); el.classList.add("on"); await sleep(400); continue; }
+      if (row.value === undefined) continue; await moveTo(el, false, .3, .5); await click(); el.classList.add("on"); if (row.choose) { el.textContent = row.value; await sleep(500); } else { el.textContent = row.pre || ""; for (const ch of String(row.value)) { el.textContent += ch; await sleep(55); } } await sleep(300); el.classList.remove("on"); }
+    const ok = btns.lastChild; if (spec.okSay) await say(spec.okSay); await moveTo(ok); await click(); ok.classList.add("on"); await sleep(250); if (spec.dock) { saveDock(spec, fields.map(([r, e]) => r.label !== undefined ? e.textContent : null)); p.remove(); render(); } else p.remove(); },
+  async fmt(rg, f, t) { if (t) await say(t); setFmt(SH(), rg, f); render(); await sleep(fast ? 0 : 500); },
+  async width(L1, px) { SH().widths[L1] = px; render(); },
+  async sort(rg, col, desc, t) { if (t) await say(t); const s = SH(), b = bounds(rg), ci = colN(col); const rows = [];
+    for (let r = b.r1 + 1; r <= b.r2; r++) { const row = []; for (let c = b.c1; c <= b.c2; c++) row.push([s.cells[refStr(c, r)], s.fmt[refStr(c, r)]]); rows.push(row); }
+    const vals = computeSheet(s); const keyOf = (row, i) => vals[refStr(ci, b.r1 + 1 + i)];
+    const idx = rows.map((r, i) => i).sort((x, y) => { const p = keyOf(rows[x], x), q = keyOf(rows[y], y); const r = typeof p === "number" && typeof q === "number" ? p - q : String(p ?? "").localeCompare(String(q ?? ""), "ru"); return desc ? -r : r; });
+    idx.forEach((oi, ni) => rows[oi].forEach(([v, f], j) => { const ref = refStr(b.c1 + j, b.r1 + 1 + ni); if (v === undefined) delete s.cells[ref]; else s.cells[ref] = v; if (f) s.fmt[ref] = f; else delete s.fmt[ref]; }));
+    render(); await sleep(fast ? 0 : 900); },
+  async filter(rg, col, keep, t) { if (t) await say(t); const s = SH(), b = bounds(rg); s.filter = { r: b.r1, c1: b.c1, c2: b.c2 }; s.hidden = new Set();
+    if (col) { const vals = computeSheet(s); for (let r = b.r1 + 1; r <= b.r2; r++) { const v = String(vals[refStr(colN(col), r)] ?? ""); if (!keep.includes(v)) s.hidden.add(r); } }
+    render(); await sleep(fast ? 0 : 700); },
+  async filterpick(col, keep, t) { // анимация: клик по ▼ в заголовке, выбор значений
+    const s = SH(); const f = s.filter; const ref = col + f.r; await say(t || I(`Жмём ▼ у столбца «${show(DISP[ref])}»`, `Тиснемо ▼ біля стовпця «${show(DISP[ref])}»`)); await moveCell(ref); await click();
+    if (!fast) { const vals = [...new Set(Object.keys(DISP).filter(k => { const p = parseRef(k); return p.c === colN(col) && p.r > f.r; }).map(k => String(DISP[k])))];
+      const pop = h("div", "listpop"); vals.forEach(v => { const d = h("div", keep.includes(v) ? "on" : "", (keep.includes(v) ? "☑ " : "☐ ") + esc(v)); pop.appendChild(d); }); const r = rectOf(tdEl(ref)); pop.style.left = r.x + "px"; pop.style.top = (r.y + r.h + 2) + "px"; $("ov").appendChild(pop);
+      await say(I("Оставляем галочку только у нужного значения", "Залишаємо позначку лише біля потрібного значення")); await sleep(1300); await moveTo(pop.lastChild); await click(); pop.remove(); }
+    await OPS.filter(refStr(f.c1, f.r) + ":" + refStr(f.c2, s.nrows), col, keep); },
+  async unfilter() { const s = SH(); s.filter = null; s.hidden = new Set(); render(); },
+  async freeze(row, t) { if (t) await say(t); SH().freeze = row; render(); await sleep(fast ? 0 : 600); },
+  async smart(rg, t) { if (t) await say(t); const s = SH(); s.smart = bounds(rg); s.filter = { r: s.smart.r1, c1: s.smart.c1, c2: s.smart.c2 }; render(); await sleep(fast ? 0 : 700); },
+  async cf(rg, f, fill, t) { if (t) await say(t); SH().cf.push({ range: rg, f, fill }); render(); await sleep(fast ? 0 : 800); },
+  async cfscale(rg, t) { if (t) await say(t); SH().cf.push({ range: rg, scale: true }); render(); await sleep(fast ? 0 : 800); },
+  async validate(rg, list, t) { if (t) await say(t); for (const r of cellsOf(rg)) SH().valid[r] = list; render(); await sleep(fast ? 0 : 500); },
+  async pick(ref, v, t) { await say(t || I(`Жмём ▼ в ${ref} и выбираем «${v}»`, `Тиснемо ▼ у ${ref} і вибираємо «${v}»`)); await moveCell(ref); await click(); setSel(ref);
+    if (!fast) { const list = SH().valid[ref] || []; const pop = h("div", "listpop"); list.forEach(x => { const d = h("div", "", esc(x)); d.dataset.v = x; pop.appendChild(d); }); const r = rectOf(tdEl(ref)); pop.style.left = r.x + "px"; pop.style.top = (r.y + r.h + 2) + "px"; $("ov").appendChild(pop);
+      await sleep(500); const it = pop.querySelector(`[data-v="${CSS.escape(v)}"]`); if (it) { await moveTo(it, false, .3, .5); it.classList.add("on"); await click(); } pop.remove(); }
+    setCell(SH(), ref, v); render(); const e = tdEl(ref); if (e && !fast) e.classList.add("newv"); await sleep(700); },
+  async typo(ref, v, t) { // попытка ввести недопустимое значение
+    await say(t || I(`Пробуем вписать «${v}»`, `Пробуємо вписати «${v}»`)); await moveCell(ref); await click(); setSel(ref); edit = { ref, text: "" }; paintEdit(); await typeText(v, 110); await keys("Enter ↵", ref);
+    edit = null; paintEdit(); toast(mode === "x" ? I("Значение не соответствует ограничениям проверки данных", "Значення не відповідає обмеженням перевірки даних") : I("Недопустимые данные: введите значение из списка", "Недійсні дані: введіть значення зі списку")); await sleep(1800); },
+  async protect(rg, t) { if (t) await say(t); for (const r of cellsOf(rg)) SH().lock.add(r); render(); await sleep(fast ? 0 : 600); },
+  async denied(ref, t) { await say(t || I("Пробуем стереть формулу", "Пробуємо стерти формулу")); await moveCell(ref); await click(); setSel(ref); await keys("Delete"); toast(mode === "x" ? I("Ячейка защищена от изменений", "Клітинку захищено від змін") : I("Вы пытаетесь изменить защищенный диапазон", "Ви намагаєтеся змінити захищений діапазон")); await sleep(1800); },
+  async hl(refs, t, ms) { if (t) await say(t); const list = Array.isArray(refs) ? refs : cellsOf(refs); list.forEach(r => hlSet.add(r)); render(); await sleep(ms || 1400); },
+  async unhl() { hlSet = new Set(); render(); },
+  async toast(t, s2) { if (s2) await say(s2); toast(t); await sleep(1600); },
+  async dedupe(rg, t) { if (t) await say(t); const s = SH(), b = bounds(rg); const seen = new Set(), keepRows = [];
+    for (let r = b.r1; r <= b.r2; r++) { const row = []; for (let c = b.c1; c <= b.c2; c++) row.push(s.cells[refStr(c, r)]); const k = JSON.stringify(row).toLowerCase(); if (r === b.r1 || !seen.has(k)) { seen.add(k); keepRows.push(row); } }
+    for (let r = b.r1; r <= b.r2; r++) for (let c = b.c1; c <= b.c2; c++) delete s.cells[refStr(c, r)];
+    keepRows.forEach((row, i) => row.forEach((v, j) => { if (v !== undefined) s.cells[refStr(b.c1 + j, b.r1 + i)] = v; })); toast(I(`Удалено повторов: ${b.r2 - b.r1 + 1 - keepRows.length}`, `Видалено повторів: ${b.r2 - b.r1 + 1 - keepRows.length}`)); render(); await sleep(fast ? 0 : 1200); },
+  async split(rg, t) { if (t) await say(t); const s = SH(); for (const ref of cellsOf(rg)) { const v = s.cells[ref]; if (typeof v !== "string") continue; const p = parseRef(ref); v.trim().split(/\s+/).forEach((x, i) => setCell(s, refStr(p.c + i, p.r), x)); } render(); await sleep(fast ? 0 : 900); },
+  async pivot(o) { const src = book.sheets[o.src], b = bounds(o.range), vals = computeSheet(src); const hdr = []; for (let c = b.c1; c <= b.c2; c++) hdr.push(String(vals[refStr(c, b.r1)]));
+    const ix = n => hdr.indexOf(n); const rows = []; for (let r = b.r1 + 1; r <= b.r2; r++) { const row = []; for (let c = b.c1; c <= b.c2; c++) row.push(vals[refStr(c, r)]); if (row.some(x => x !== undefined && x !== "")) rows.push(row); }
+    if (o.empty) { const nb0 = makeBook({ [o.to]: { name: o.name || I("Сводная 1", "Зведена 1"), rows: [[""]], widths: { A: 130 }, minCols: 4, minRows: 6 } }); book.sheets[o.to] = nb0.sheets[o.to]; if (!book.order.includes(o.to)) book.order.push(o.to); cur = o.to; sel = null; if (!book.dock) book.dock = {}; book.dock[o.to] = DOCK0(); render(); await sleep(fast ? 0 : 700); return; }
+    const data = rows.filter(r => !o.filter || Object.entries(o.filter).every(([k, v]) => String(r[ix(k)]) === v));
+    const keys1 = [...new Set(data.map(r => String(r[ix(o.rows)])))]; const keys2 = o.cols ? [...new Set(data.map(r => String(r[ix(o.cols)])))] : null;
+    const aggf = list => o.fn === "COUNTA" ? list.length : list.reduce((a, r) => a + (+r[ix(o.val)] || 0), 0);
+    const lbl = (o.fn === "COUNTA" ? "COUNTA" : "SUM") + I(" от ", " від ") + o.val; let out = [[o.rows, ...(o.val ? (keys2 || [lbl]) : []), ...(keys2 && o.val ? [I("Итого", "Разом")] : [])]];
+    let body = keys1.map(k => { const rs = data.filter(r => String(r[ix(o.rows)]) === k); if (!o.val) return [k]; return keys2 ? [k, ...keys2.map(k2 => aggf(rs.filter(r => String(r[ix(o.cols)]) === k2)) || ""), aggf(rs)] : [k, aggf(rs)]; });
+    if (o.sort) body.sort((x, y) => y[y.length - 1] - x[x.length - 1]); out = out.concat(body);
+    const tot = [I("Итого", "Разом")]; if (o.val) { for (let j = 1; j < out[0].length; j++) tot.push(body.reduce((a, r) => a + (+r[j] || 0), 0)); out.push(tot); }
+    const def = { name: o.name || I("Сводная 1", "Зведена 1"), rows: out, widths: { A: 130 } }; const nb = makeBook({ [o.to]: def }); book.sheets[o.to] = nb.sheets[o.to]; if (!book.order.includes(o.to)) book.order.push(o.to);
+    const sh = book.sheets[o.to]; setFmt(sh, refStr(1, out.length) + ":" + refStr(out[0].length, out.length), { b: true }); setFmt(sh, "B2:" + refStr(out[0].length, out.length), { n: "thou0" });
+    cur = o.to; sel = null; render(); await sleep(fast ? 0 : 900); },
+  async chart(o, t) { if (t) await say(t); SH().chart = Object.assign({}, SH().chart || {}, o); render(); await sleep(fast ? 0 : 1000); },
+  async docpaste(o) { const src = book.sheets[o.from], b = bounds(o.range), vals = computeSheet(src); const table = [], styles = [];
+    for (let r = b.r1; r <= b.r2; r++) { const row = [], st = []; for (let c = b.c1; c <= b.c2; c++) { const ref = refStr(c, r), f = Object.assign({}, src.fmt[ref]); if (!f.n) { const lf = literalFmt(src, ref); if (lf) f.n = lf; }
+      row.push(vals[ref] === undefined ? "" : show(vals[ref], f, src.cells[ref])); st.push(o.plain ? null : { fontWeight: f.b ? "700" : "", background: f.fill || "", textAlign: typeof vals[ref] === "number" ? "right" : "left", border: o.plain ? "0" : "" }); } table.push(row); styles.push(st); }
+    const d = book.sheets[o.to].doc; const i = o.replace ? d.blocks.findIndex(x => x.table && x.linked) : d.blocks.findIndex(x => x.ph); const blk = { table, styles, linked: !!o.linked }; if (i >= 0) d.blocks.splice(i, 1, blk); else d.blocks.push(blk); render(); await sleep(fast ? 0 : 900); },
+  async docplace(t) { await say(t || I("Ставим курсор в документе, где будет таблица", "Ставимо курсор у документі, де буде таблиця")); if (fast) return; const ph = $("gridwrap").querySelector(".ph"); if (ph) { await moveTo(ph, false, .1, .5); await click(); } },
+};
+async function typeText(s, ms = 100) { for (const ch of s) { edit.text += ch; paintEdit(); await sleep(ms); } }
+
+/* ---------- плеер ---------- */
+let done = (() => { try { return new Set(JSON.parse(localStorage.getItem(KEY + "-done") || "[]")); } catch (e) { return new Set(); } })();
+function saveDone() { try { localStorage.setItem(KEY + "-done", JSON.stringify([...done])); } catch (e) {} cloudSave(); }
+Object.assign(OPS, OPS_W);
+const readMs = n => 900 + n * 65;
+async function holdRead() { if (fast || !sayAt) return; const need = Math.max(readMs(sayLen) / speed, sayDur ? sayDur + 350 : 0); const left = need - (clock() - sayAt); if (left > 0) await sleep(left * speed / PACE); }
+async function runOps(ops) { for (const op of ops) { const [name, ...args] = op; const f = OPS[name]; if (!f) { console.warn("нет операции", name); continue; } const before = sayAt; await f(...args); if (sayAt !== before) await holdRead(); } }
+async function setupStep(i) {
+  stopVoice(); runId++; playing = false; if (paused) setPaused(false); edit = null; sel = null; hlSet = new Set(); errSet = new Set(); okSet = new Set(); clip = null; caret = null; dsel = null; tgt = null; pick = null;
+  book = makeBook(L.sheets); cur = L.steps[0].sheet || book.order[0];
+  fast = true; try { for (let k = 0; k < i; k++) { if (L.steps[k].sheet) cur = L.steps[k].sheet; await runOps(L.steps[k].run); hlSet = new Set(); edit = null; } } finally { fast = false; }
+  if (L.steps[i].sheet) cur = L.steps[i].sheet; sel = null; clip = null; dsel = null;
+  $("ov").querySelectorAll(".keys,.ripple,.dropdown,.panel,.listpop,.toast,.ants,.ring,.rbox,.bubble").forEach(x => x.remove());
+  const st = L.steps[i]; const t = tryOf(st); if (t && t.type === "f") tgt = { ref: t.ref, sheet: t.sheet || cur };
+  $("cursor").className = "cursor"; render(); placeCursor(70, 110, 0); $("ftext").textContent = ""; $("addr").textContent = "";
+  $("s-title").textContent = (i + 1) + ". " + st.t; $("s-text").innerHTML = st.recap ? recapHtml() : rich(st.text);
+  $("stepn").textContent = (i + 1) + " / " + L.steps.length;
+  sayQuiet(I("Нажмите «▶ Показать» — курсор покажет шаг.", "Натисніть «▶ Показати» — курсор покаже крок.")); $("sub").classList.remove("live"); { const b = $("bubble"); if (b) b.remove(); sayAt = 0; } $("play").classList.add("pulse");
+  $("try").hidden = !t; $("try").className = "try" + (t ? " t-" + t.type : "");
+  if (t) { $("try-h").textContent = t.type === "q" ? I("Проверьте себя", "Перевірте себе") : I("Теперь сами", "Тепер самі"); $("try-text").innerHTML = rich(t.task);
+    $("try-row").hidden = t.type !== "f"; $("try-in").value = drafts[L.id + "-" + i] || ""; $("try-in").className = ""; $("try-msg").textContent = passed.has(L.id + "-" + i) ? I("✓ Уже выполнено", "✓ Уже виконано") : ""; $("try-msg").className = "msg" + (passed.has(L.id + "-" + i) ? " ok" : ""); $("try-hint").textContent = ""; }
+  $("prev").disabled = i === 0; $("next").disabled = i === L.steps.length - 1; $("play").textContent = I("▶ Показать", "▶ Показати");
+  $("endnav").hidden = i !== L.steps.length - 1; drawSteps(); $("stage").classList.toggle("pick", !!t && t.type === "f"); $("stage").classList.toggle("quiz", !!t && t.type === "q"); fitScreen();
+  try { history.replaceState(null, "", "#" + L.id + "-" + (i + 1)); } catch (e) {}
+}
+function rich(html) { return String(html || "").replace(/<f>([\s\S]*?)<\/f>/g, (m, f) => `<code data-f="${esc(f)}">${esc(FX.show(f, FL()))}</code>`).replace(/<n>(\w+)<\/n>/g, (m, n) => `<code data-n="${n}">${esc(FL() === "x" ? (FX.RU[n] || n) : n)}</code>`); }
+function refreshCodes() { document.querySelectorAll("code[data-f]").forEach(c => c.textContent = FX.show(c.dataset.f, FL())); document.querySelectorAll("code[data-n]").forEach(c => c.textContent = FL() === "x" ? (FX.RU[c.dataset.n] || c.dataset.n) : c.dataset.n); }
+
+/* ---------- прогресс: просмотрено / выполнено ---------- */
+let passed = (() => { try { return new Set(JSON.parse(localStorage.getItem(KEY + "-passed") || "[]")); } catch (e) { return new Set(); } })();
+let drafts = {}; try { drafts = JSON.parse(localStorage.getItem(KEY + "-drafts") || "{}") || {}; } catch (e) {}
+function saveDraft() { if (!L) return; const v = $("try-in").value; const k = L.id + "-" + stepIx; if (v) drafts[k] = v; else delete drafts[k]; try { localStorage.setItem(KEY + "-drafts", JSON.stringify(drafts)); } catch (e) {} cloudSave(); }
+const tries = {};
+/* облачное сохранение прогресса (только в онлайн-версии на claude.ai) */
+let cloud = null, cT = 0;
+/* автосохранение в файл на компьютере (Chrome/Edge, File System Access API) */
+let fileH = null, pendingH = null, fT = 0; const FS_OK = !!window.showSaveFilePicker;
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open("kurs-fs", 1); r.onupgradeneeded = () => r.result.createObjectStore("h"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbGet(k) { const d = await idb(); return new Promise(r => { const q = d.transaction("h").objectStore("h").get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); }
+async function idbSet(k, v) { const d = await idb(); return new Promise(r => { const t = d.transaction("h", "readwrite"); t.objectStore("h").put(v, k); t.oncomplete = () => r(); t.onerror = () => r(); }); }
+function fileSave() { if (!fileH) return; clearTimeout(fT); fT = setTimeout(async () => { try { const w = await fileH.createWritable(); await w.write(JSON.stringify(backupData(), null, 1)); await w.close(); } catch (e) {} }, 1200); }
+async function fileMerge() { try { const f = await fileH.getFile(); const t = await f.text(); if (t.trim()) applyBackup(t); } catch (e) {} }
+async function fileInit() { if (!FS_OK) return; try { const h = await idbGet(KEY); if (!h) return; const p = await h.queryPermission({ mode: "readwrite" }); if (p === "granted") { fileH = h; await fileMerge(); } else pendingH = h; if (!L) homePage(); } catch (e) {} }
+async function fileConnect(open) { try { let h; if (open) { [h] = await window.showOpenFilePicker({ types: [{ description: "JSON", accept: { "application/json": [".json"] } }] }); if ((await h.requestPermission({ mode: "readwrite" })) !== "granted") return; }
+    else h = await window.showSaveFilePicker({ suggestedName: KEY + "-progress.json", types: [{ description: "JSON", accept: { "application/json": [".json"] } }] });
+    fileH = h; pendingH = null; await idbSet(KEY, h); if (open) await fileMerge(); fileSave(); homePage(); } catch (e) {} }
+async function fileResume() { if (!pendingH) return; try { if ((await pendingH.requestPermission({ mode: "readwrite" })) === "granted") { fileH = pendingH; pendingH = null; await fileMerge(); fileSave(); homePage(); } } catch (e) {} }
+function fsBar() { if (!FS_OK || cloud) return ""; if (fileH) return `<div class="fsbar on">✓ ${I("Автосохранение включено: прогресс сам пишется в файл", "Автозбереження увімкнено: прогрес сам пишеться у файл")} <b>${esc(fileH.name)}</b></div>`;
+  if (pendingH) return `<div class="fsbar"><span>${I("Продолжить с того места? Прогресс сохранён в файле", "Продовжити з того місця? Прогрес збережено у файлі")} <b>${esc(pendingH.name)}</b></span><button class="btn primary" id="fs-resume">${I("Продолжить", "Продовжити")}</button></div>`;
+  return `<div class="fsbar"><span>${I("Чтобы прогресс не пропал, включите автосохранение в файл на компьютере — один раз.", "Щоб прогрес не зник, увімкніть автозбереження у файл на комп’ютері — один раз.")}</span><button class="btn primary" id="fs-new">${I("Включить автосохранение", "Увімкнути автозбереження")}</button><button class="btn" id="fs-open">${I("У меня уже есть файл", "У мене вже є файл")}</button></div>`; }
+function cloudSave() { fileSave(); if (!cloud) return; clearTimeout(cT); cT = setTimeout(() => { try { const r = cloud.set({ passed: [...passed], done: [...done], drafts, at: Date.now() }); if (r && r.catch) r.catch(() => {}); } catch (e) {} }, 1500); }
+async function cloudInit() { try { if (!(window.claude && window.claude.use)) return; const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); if (!db || !user) return;
+  const id = await user.id(); if (!id) return; const ref = db.doc("data/users/" + id + "/" + KEY); const snap = await ref.get(); let changed = false;
+  if (snap.exists) { const d = snap.data() || {}; const nP = new Set([...passed, ...(d.passed || [])]), nD = new Set([...done, ...(d.done || [])]); changed = nP.size !== passed.size || nD.size !== done.size;
+    passed = nP; done = nD; drafts = Object.assign({}, d.drafts || {}, drafts); try { localStorage.setItem(KEY + "-passed", JSON.stringify([...passed])); localStorage.setItem(KEY + "-done", JSON.stringify([...done])); localStorage.setItem(KEY + "-drafts", JSON.stringify(drafts)); } catch (e) {} }
+  cloud = ref; cloudSave(); document.body.classList.add("cloud");
+  if (changed) { if (L) drawSteps(); else homePage(); } } catch (e) {} }
+function savePassed() { try { localStorage.setItem(KEY + "-passed", JSON.stringify([...passed])); } catch (e) {} cloudSave(); }
+function markPassed(i) { passed.add(L.id + "-" + i); done.add(L.id + "-" + i); savePassed(); saveDone(); drawSteps(); }
+const stOf = (l, i) => passed.has(l.id + "-" + i) ? "ok" : done.has(l.id + "-" + i) ? "seen" : "";
+
+/* ---------- задания: формула или «кликните, где…» ---------- */
+let tgt = null, pick = null;
+const TOOLN = { sum: "Σ", pct: "%", dec: ".0←", inc: ".00→", thou: "000", bold: "B", center: "≡", fillc: "◧", border: "⊞", filter: "⏷", italic: "I", under: "U", color: "A", left: "⇤", right: "⇥", ul: "•≡", ol: "1≡", table: "⊞", font: "Arial ▾", size: "11 ▾" };
+function flatOps(run) { const out = []; for (const op of run || []) { if (op[0] === "mode") out.push(...flatOps(op[1][mode] || op[1].g || [])); else out.push(op); } return out; }
+function tryOf(st) {
+  if (st.recap) return null;
+  if (st.tryit) return Object.assign({ type: "f" }, st.tryit);
+  if (st.quiz === false) return null; if (st.quiz) return Object.assign({ type: "q" }, st.quiz);
+  const ops = flatOps(st.run);
+  const fs = ops.filter(o => o[0] === "formula"); const f = fs[fs.length - 1];
+  let bad = false; if (f && book) { try { const sh = book.sheets[st.sheet] || book.sheets[cur]; bad = FX.isErr(FX.evaluate(book, sh, pickMode(f[2]), 0)); } catch (e) { bad = true; } }
+  if (f && !bad) { const ans = pickMode(f[2]); return { type: "f", auto: true, ref: f[1], ans, task: I(`Повторите сами: напишите эту формулу в ${f[1]}.`, `Повторіть самі: напишіть цю формулу в ${f[1]}.`) }; }
+  const m = ops.find(o => o[0] === "menu"); if (m) { const p = pickMode(m[1]); return { type: "q", target: "menu:" + p[0], task: I(`Где меню «${p[0]}»? Кликните по нему прямо на экране.`, `Де меню «${p[0]}»? Клацніть по ньому просто на екрані.`) }; }
+  const tl = ops.find(o => o[0] === "tool" || o[0] === "dpick" || (o[0] === "dfmt" && o[3])); if (tl) { const id = tl[0] === "dfmt" ? tl[3] : tl[1]; return qTool(id); }
+  const u = ops.find(o => o[0] === "ui" && !["menubar", "toolbar"].includes(o[1])); if (u) return qUi(u[1]);
+  return null; }
+function qTool(id) { const n = WORDM && id === "font" ? I("шрифт", "шрифт") : WORDM && id === "size" ? I("размер шрифта", "розмір шрифту") : "«" + (TOOLN[id] || id) + "»";
+  return { type: "q", target: "tool:" + id, task: I(`Найдите на панели кнопку ${n} и кликните по ней.`, `Знайдіть на панелі кнопку ${n} і клацніть по ній.`) }; }
+function qUi(w) {
+  if (w.startsWith("tool:")) return qTool(w.slice(5)); if (w.startsWith("menu:")) return { type: "q", target: w, task: I(`Где меню «${w.slice(5)}»? Кликните по нему.`, `Де меню «${w.slice(5)}»? Клацніть по ньому.`) };
+  const T = { addr: I("Где видно адрес выделенной ячейки? Кликните туда.", "Де видно адресу виділеної клітинки? Клацніть туди."), fbar: I("Где строка формул? Кликните по ней.", "Де рядок формул? Клацніть по ньому."),
+    tabs: WORDM ? I("Где видно имя документа? Кликните по нему.", "Де видно назву документа? Клацніть по ній.") : I("Где вкладки листов? Кликните по вкладке.", "Де вкладки аркушів? Клацніть по вкладці."), status: I("Где таблица сама показывает сумму выделенного? Кликните туда.", "Де таблиця сама показує суму виділеного? Клацніть туди.") };
+  if (T[w]) return { type: "q", target: w, task: T[w] };
+  if (w.startsWith("col:")) return { type: "q", target: w, task: I(`Кликните по букве столбца ${w.slice(4)}.`, `Клацніть по літері стовпця ${w.slice(4)}.`) };
+  if (w.startsWith("row:")) return { type: "q", target: w, task: I(`Кликните по номеру строки ${w.slice(4)}.`, `Клацніть по номеру рядка ${w.slice(4)}.`) };
+  return null; }
+function qHit(target, el) {
+  const [k, v] = target.includes(":") ? [target.slice(0, target.indexOf(":")), target.slice(target.indexOf(":") + 1)] : [target, ""];
+  if (k === "menu") return !!el.closest(`[data-menu="${CSS.escape(v)}"]`); if (k === "tool") return !!el.closest(`[data-tool="${CSS.escape(v)}"]`);
+  if (k === "col") return !!el.closest(`th[data-col="${v}"]`); if (k === "row") return !!el.closest(`th[data-row="${v}"]`); if (k === "cell") return !!el.closest(`td[data-ref="${v}"]`);
+  if (k === "addr") return !!el.closest("#addr"); if (k === "fbar") return !!el.closest(".fbar"); if (k === "tabs") return !!el.closest("#tabs") && !el.closest("#status"); if (k === "status") return !!el.closest("#status");
+  return false; }
+function nameOf(el) { const m = el.closest("[data-menu]"); if (m) return I("меню «", "меню «") + m.dataset.menu + "»"; const t = el.closest("[data-tool]"); if (t) return I("кнопка «", "кнопка «") + (t.textContent.trim() || t.dataset.tool) + "»";
+  const td = el.closest("td[data-ref]"); if (td) return I("ячейка ", "клітинка ") + td.dataset.ref; const th = el.closest("th[data-col]"); if (th) return I("столбец ", "стовпець ") + th.dataset.col; return I("другое место", "інше місце"); }
+function onStageClick(e) { const st = L && L.steps[stepIx]; const t = st && tryOf(st); if (!t || t.type !== "q" || playing) return;
+  const msg = $("try-msg"); const r = $("stage").getBoundingClientRect(); const x = (e.clientX - r.left) / S, y = (e.clientY - r.top) / S;
+  const rp = h("div", "ripple"); rp.style.left = x + "px"; rp.style.top = y + "px"; $("ov").appendChild(rp); setTimeout(() => rp.remove(), 600);
+  if (qHit(t.target, e.target)) { msg.className = "msg ok"; msg.textContent = I("Верно! Запомнили, где это.", "Правильно! Запам’ятали, де це."); markPassed(stepIx); }
+  else { msg.className = "msg bad"; msg.textContent = I(`Это ${nameOf(e.target)}. Попробуйте ещё раз — или нажмите «Показать».`, `Це ${nameOf(e.target)}. Спробуйте ще раз — або натисніть «Показати».`); } }
+
+/* выбор ячеек мышкой прямо на таблице, пока пишем формулу */
+function fTry() { const st = L && L.steps[stepIx]; const t = st && tryOf(st); return t && t.type === "f" && !playing ? t : null; }
+function refAt(el) { const td = el.closest("td[data-ref]"); if (td) return { ref: td.dataset.ref }; const th = el.closest("th[data-col]"); if (th) return { col: th.dataset.col }; return null; }
+function insertRef(txt) { const inp = $("try-in"); let v = inp.value, a = inp.selectionStart ?? v.length, z = inp.selectionEnd ?? v.length; if (!v) { v = "="; a = z = 1; }
+  inp.value = v.slice(0, a) + txt + v.slice(z); const p = a + txt.length; inp.focus(); inp.setSelectionRange(p, p); livePreview(); saveDraft(); }
+function livePreview() { const t = fTry(); if (!t) return; const inp = $("try-in"); if (t.sheet && cur !== t.sheet) { cur = t.sheet; render(); }
+  edit = inp.value ? { ref: t.ref, text: inp.value, caret: inp.selectionStart ?? inp.value.length } : null; if (!edit) { sel = null; paintSel(); } else { sel = [t.ref, t.ref]; paintSel(); } paintEdit(); }
+function onStageDown(e) { const t = fTry(); if (!t) return; const r0 = refAt(e.target); if (!r0) return; e.preventDefault();
+  if (r0.col) { insertRef(r0.col + ":" + r0.col); return; } pick = { a: r0.ref, b: r0.ref }; sel = [pick.a, pick.b]; paintSel(); }
+function onStageMove(e) { if (!pick) return; const r0 = refAt(e.target); if (r0 && r0.ref && r0.ref !== pick.b) { pick.b = r0.ref; sel = [pick.a, pick.b]; paintSel(); } }
+function onStageUp() { if (!pick) return; const p = pick; pick = null; const b = bounds(p.a + ":" + p.b); const a1 = refStr(b.c1, b.r1), b1 = refStr(b.c2, b.r2); insertRef(a1 === b1 ? a1 : a1 + ":" + b1); }
+function f4(inp) { const v = inp.value, p = inp.selectionStart ?? v.length; const m = v.slice(0, p).match(/(\$?)([A-Za-z]{1,3})(\$?)(\d+)$/); if (!m) return;
+  const st = (m[1] ? 1 : 0) * 2 + (m[3] ? 1 : 0); const nx = { 0: 3, 3: 1, 1: 2, 2: 0 }[st]; const rep = (nx & 2 ? "$" : "") + m[2].toUpperCase() + (nx & 1 ? "$" : "") + m[4];
+  const a = p - m[0].length; inp.value = v.slice(0, a) + rep + v.slice(p); inp.setSelectionRange(a + rep.length, a + rep.length); livePreview(); }
+function errHint(raw, got, t) {
+  const noStr = raw.replace(/"[^"]*"/g, "");
+  if (/[А-Яа-яЁёІіЇїЄєҐґ]{1,3}\$?\d/.test(noStr)) return I("В адресе ячейки русская буква (например, «С» вместо «C»). Переключите раскладку на английскую — или просто кликните по ячейке на таблице, адрес подставится сам.", "В адресі клітинки кирилична літера (наприклад, «С» замість «C»). Перемкніть розкладку на англійську — або просто клацніть по клітинці в таблиці, адреса підставиться сама.");
+  if ((raw.match(/\(/g) || []).length > (raw.match(/\)/g) || []).length) return I("Не хватает закрывающей скобки «)».", "Бракує закривної дужки «)».");
+  if (FX.isErr(got)) { const E = { "#NAME?": I("«#NAME?» — таблица не знает это слово. Проверьте название функции (SUM, а не SUMM) и что текст стоит в кавычках.", "«#NAME?» — таблиця не знає цього слова. Перевірте назву функції (SUM, а не SUMM) і що текст стоїть у лапках."),
+      "#DIV/0!": I("«#DIV/0!» — деление на ноль или на пустую ячейку.", "«#DIV/0!» — ділення на нуль або на порожню клітинку."), "#N/A": I("«#N/A» — искомое значение не нашлось. Проверьте, что ищете и где.", "«#N/A» — шукане значення не знайшлося. Перевірте, що шукаєте і де."),
+      "#VALUE!": I("«#VALUE!» — в расчёт попал текст вместо числа.", "«#VALUE!» — у розрахунок потрапив текст замість числа."), "#REF!": I("«#REF!» — ссылка на ячейку, которой нет, или результату не хватает места.", "«#REF!» — посилання на клітинку, якої немає, або результату бракує місця.") };
+    return E[got.err] || I("Формула записана с ошибкой: проверьте скобки и точки с запятой.", "Формулу записано з помилкою: перевірте дужки й крапки з комою."); }
+  const rg = s => (s.toUpperCase().replace(/\$/g, "").match(/[A-Z]+\d*:[A-Z]+\d*|[A-Z]+\d+/g) || []).sort().join(",");
+  if (rg(raw) !== rg(t.ans)) return I("Проверьте ячейки: формула берёт не тот диапазон. Выделите нужные ячейки мышкой на таблице.", "Перевірте клітинки: формула бере не той діапазон. Виділіть потрібні клітинки мишкою в таблиці.");
+  return I("Результат другой. Сравните формулу с примером в тексте шага.", "Результат інший. Порівняйте формулу з прикладом у тексті кроку."); }
+function ftok(x) { return (x.replace(/\s+/g, "").match(/"[^"]*"|\$?[A-Za-z]{1,3}\$?\d+|[A-Za-zА-Яа-яЁёІіЇїЄєҐґ_.]+\d*|\d+(?:[.,]\d+)?|<=|>=|<>|./g) || []); }
+function fdiff(a, b) { const A = ftok(a), B = ftok(b), n = A.length, m = B.length, eqT = (x, y) => x.toUpperCase().replace(/\$/g, "") === y.toUpperCase().replace(/\$/g, "") && (x.includes("$") === y.includes("$"));
+  const T = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0)); for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i][j] = eqT(A[i], B[j]) ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]);
+  const ka = new Array(n).fill(false), kb = new Array(m).fill(false); let i = 0, j = 0; while (i < n && j < m) { if (eqT(A[i], B[j])) { ka[i] = kb[j] = true; i++; j++; } else if (T[i + 1][j] >= T[i][j + 1]) i++; else j++; }
+  const isRef = t => /^\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?$/.test(t);
+  const paint = (X, keep, cls) => { let out = "", miss = false; X.forEach((t, k) => { if (keep[k]) out += esc(t); else out += `<span class="${cls}">${esc(t)}</span>`; }); return out; };
+  const badRefs = A.filter((t, k) => !ka[k] && isRef(t)), goodRefs = B.filter((t, k) => !kb[k] && isRef(t));
+  let ins = ""; if (ka.every(x => x) && n < m) ins = ` <span class="d-bad gap">${I("чего-то не хватает", "чогось бракує")}</span>`;
+  return { a: paint(A, ka, "d-bad") + ins, b: paint(B, kb, "d-ok"), same: ka.every(x => x) && kb.every(x => x), badRefs, goodRefs }; }
+function refCells(list) { const out = new Set(); for (const r of list) { try { cellsOf(r.replace(/\$/g, "").toUpperCase()).forEach(c => out.add(c)); } catch (e) {} } return out; }
+function tryCheck() {
+  const t = fTry() || (L.steps[stepIx].tryit && Object.assign({ type: "f" }, L.steps[stepIx].tryit)); const raw = $("try-in").value.trim().replace(/[«»“”„]/g, '"'); const msg = $("try-msg"), hint = $("try-hint");
+  if (!raw.startsWith("=")) { msg.className = "msg bad"; msg.textContent = I("Формула всегда начинается со знака «=».", "Формула завжди починається зі знака «=»."); return; }
+  if (playing) { runId++; playing = false; $("play").textContent = I("▶ Показать", "▶ Показати"); $("sub").classList.remove("live"); }
+  if (t.sheet && cur !== t.sheet) { cur = t.sheet; }
+  const s = SH(); let expect = FX.evaluate(book, s, t.ans, 0); if (FX.isArr(expect)) expect = expect[0][0]; setCell(s, t.ref, FX.canon(raw)); edit = null; render();
+  let got = DISP[t.ref]; if (got === undefined) got = book.value(s, t.ref); if (FX.isArr(got)) got = got[0][0]; sel = [t.ref, t.ref]; paintSel(); const e = tdEl(t.ref); if (e) e.classList.add("newv");
+  const eq = (a, b) => (typeof a === "number" && typeof b === "number") ? Math.abs(a - b) < 1e-9 : JSON.stringify(a) === JSON.stringify(b);
+  const tk = L.id + "-" + stepIx; const inpEl = $("try-in");
+  if (eq(got, expect)) { inpEl.className = "ok"; tries[tk] = 0; errSet = new Set(); okSet = new Set(); render(); sel = [t.ref, t.ref]; paintSel(); msg.className = "msg ok"; msg.textContent = I(`Верно! В ${t.ref} получилось ${show(got, s.fmt[t.ref], s.cells[t.ref])}.`, `Правильно! У ${t.ref} вийшло ${show(got, s.fmt[t.ref], s.cells[t.ref])}.`); hint.textContent = ""; markPassed(stepIx); }
+  else { msg.className = "msg bad"; msg.textContent = I(`Получилось ${show(got, s.fmt[t.ref], s.cells[t.ref])}, а нужно ${show(expect, s.fmt[t.ref], t.ans)}.`, `Вийшло ${show(got, s.fmt[t.ref], s.cells[t.ref])}, а треба ${show(expect, s.fmt[t.ref], t.ans)}.`) + " " + errHint(raw, got, t); inpEl.className = "bad"; tries[tk] = (tries[tk] || 0) + 1;
+    const ansTxt = FX.show(t.ans, FL()); const d = fdiff(raw, ansTxt);
+    const showOk = tries[tk] >= 3; const rgs = x => (x.toUpperCase().replace(/"[^"]*"/g, "").match(/\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?/g) || []); const uc = refCells(rgs(raw)), ac = refCells(rgs(t.ans));
+    errSet = new Set([...uc].filter(c => !ac.has(c))); okSet = showOk ? new Set([...ac].filter(c => !uc.has(c))) : new Set(); render(); sel = [t.ref, t.ref]; paintSel();
+    hint.innerHTML = d.same ? "" : `<div class="dline"><span class="dl">${I("Ваша формула", "Ваша формула")}:</span> <code>${d.a}</code></div>` + (errSet.size ? `<div class="dnote">${I("Ячейки с ошибкой подсвечены красным на таблице.", "Клітинки з помилкою підсвічено червоним у таблиці.")}</div>` : "") + (showOk ? `<div class="dline"><span class="dl">${I("Как нужно", "Як треба")}:</span> <code>${d.b}</code></div><div class="dnote">${I("Красным — что исправить у вас, зелёным — как должно быть (и на таблице тоже). Исправьте в поле и нажмите «Проверить».", "Червоним — що виправити у вас, зеленим — як має бути. Виправте в полі й натисніть «Перевірити».")}</div>` : `<div class="dnote">${I("Красным отмечено, что не так. Попробуйте исправить сами — с третьей попытки покажу, как нужно.", "Червоним позначено, що не так. Спробуйте виправити самі — з третьої спроби покажу, як треба.")}</div>`); }
+}
+function showAnswer() { const t = fTry(); if (!t) return; $("try-hint").textContent = I("Ответ: ", "Відповідь: ") + FX.show(t.ans, FL()); }
+function recapHtml() { const items = L.steps.filter(s => !s.recap).map((s, i) => `<li class="${stOf(L, i)}"><a href="#${L.id}-${i + 1}">${esc(s.t)}</a></li>`).join("");
+  const n = L.steps.length - 1, d = L.steps.filter((s, i) => !s.recap && passed.has(L.id + "-" + i)).length;
+  return `${L.sum ? `<p>${rich(L.sum)}</p>` : ""}<ul class="recap">${items}</ul><p class="recap-n">${I("Выполнено", "Виконано")}: ${d} ${I("из", "з")} ${n}. ${d < n ? I("Шаги без галочки можно пройти ещё раз — кликните по ним.", "Кроки без позначки можна пройти ще раз — клацніть по них.") : I("Отлично, урок пройден полностью!", "Чудово, урок пройдено повністю!")}</p>`; }
+function drawSteps() { $("steps").replaceChildren(...L.steps.map((s, i) => { const k = stOf(L, i); const li = h("li"), b = h("button", k, `<span class="num">${k === "ok" ? "✓" : s.recap ? "★" : i + 1}</span><span class="t">${esc(s.t)}</span>`);
+  b.title = s.t + (k === "ok" ? I(" — выполнено", " — виконано") : k === "seen" ? I(" — просмотрено", " — переглянуто") : ""); if (i === stepIx) b.setAttribute("aria-current", "step"); b.onclick = () => { stepIx = i; setupStep(i); }; li.appendChild(b); return li; })); }
+const T_PAUSE = () => I("❚❚ Пауза", "❚❚ Пауза"), T_GO = () => I("▶ Продолжить", "▶ Продовжити");
+async function play() {
+  if (playing) { setPaused(!paused); $("play").textContent = paused ? T_GO() : T_PAUSE(); return; }
+  await setupStep(stepIx); $("play").classList.remove("pulse"); playing = true; const my = runId; $("play").textContent = T_PAUSE(); $("sub").classList.add("live");
+  try { await sleep(250); await runOps(L.steps[stepIx].run); done.add(L.id + "-" + stepIx); saveDone(); if (!tryOf(L.steps[stepIx])) { passed.add(L.id + "-" + stepIx); savePassed(); }
+    const t = tryOf(L.steps[stepIx]);
+    { const b = $("bubble"); if (b) b.remove(); } sayQuiet(t ? (t.type === "q" ? I("Готово. Теперь проверьте себя — задание под экраном.", "Готово. Тепер перевірте себе — завдання під екраном.") : I("Готово. Теперь попробуйте сами — поле под экраном.", "Готово. Тепер спробуйте самі — поле під екраном.")) : stepIx < L.steps.length - 1 ? I("Готово. Можно посмотреть ещё раз или идти дальше.", "Готово. Можна переглянути ще раз або йти далі.") : I("Урок пройден. Можно повторить любой шаг или перейти к следующему уроку.", "Урок пройдено. Можна повторити будь-який крок або перейти до наступного уроку."));
+    $("play").textContent = I("↻ Ещё раз", "↻ Ще раз"); drawSteps(); }
+  catch (e) { if (e !== CANCEL) { console.error(e); await say(I("Что-то пошло не так. Нажмите «Показать» ещё раз.", "Щось пішло не так. Натисніть «Показати» ще раз.")); } }
+  finally { if (runId === my) { playing = false; $("sub").classList.remove("live"); if ($("play").textContent === T_PAUSE() || $("play").textContent === T_GO()) $("play").textContent = I("▶ Показать", "▶ Показати"); } }
+}
+
+/* ---------- страницы ---------- */
+function setMode(m) { mode = m; document.body.classList.remove("mode-g", "mode-x"); document.body.classList.add("mode-" + m); document.querySelectorAll(".mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m)); refreshCodes(); if (L && book && !playing) { render(); } try { localStorage.setItem(KEY + "-mode", m); } catch (e) {} }
+function applyTheme(th) { if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme; document.querySelectorAll(".theme").forEach(b => b.textContent = curTheme() === "dark" ? "☀" : "☾"); }
+function curTheme() { return document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); }
+function toggleTheme() { const nx = curTheme() === "dark" ? "light" : "dark"; applyTheme(nx); try { localStorage.setItem(KEY + "-theme", nx); } catch (e) {} }
+const modeSw = () => `<div class="mode" role="group" aria-label="${I("Где вы работаете", "Де ви працюєте")}"><button data-m="g">${CFG.mg || I("Google Таблицы", "Google Таблиці")}</button><button data-m="x">${CFG.mx || I("Excel на русском", "Excel")}</button></div>`;
+const themeBtn = () => `<button class="theme" title="${I("Светлая / тёмная тема", "Світла / темна тема")}" aria-label="${I("Сменить тему", "Змінити тему")}">☾</button>`;
+function wireTop(app) { app.querySelectorAll(".mode button").forEach(b => b.onclick = () => setMode(b.dataset.m)); app.querySelectorAll(".theme").forEach(b => b.onclick = toggleTheme); setMode(mode); applyTheme(document.documentElement.dataset.theme); }
+function lessonPage(id, step) {
+  L = LESSONS.find(x => x.id === id); if (!L) return homePage(); book = null; runId++;
+  const app = $("app"); const ix = LESSONS.indexOf(L), nxt = LESSONS[ix + 1];
+  app.innerHTML = `
+  <div class="lhead"><div class="lt"><div class="crumbs"><a class="back" href="#home">${I("← Все уроки", "← Усі уроки")}</a><span class="eyebrow">${L.stage === 1 ? (CFG.st1 ? CFG.st1[0] : I("Этап 1 · для новичка", "Етап 1 · для новачка")) : I("Этап 2 · продвинутый", "Етап 2 · просунутий")}</span></div><h1>${esc(L.title)}</h1>
+    ${L.goal ? `<p class="goal"><b>${I("Цель урока", "Мета уроку")}:</b> ${I("вы ", "ви ")}${rich(L.goal)}</p>` : ""}</div>
+    <div class="tops">${modeSw()}${themeBtn()}</div></div>
+  <div class="grid">
+  <aside class="side">
+    <section class="card stepcard" aria-live="polite"><h2 id="s-title"></h2><div id="s-text"></div></section>
+    <nav class="steps" aria-label="${I("Шаги урока", "Кроки уроку")}"><ol id="steps"></ol><div class="legend"><span><i class="lg ok">✓</i>${I("выполнено", "виконано")}</span><span><i class="lg seen">3</i>${I("просмотрено", "переглянуто")}</span></div></nav>
+    ${L.trainer ? `<div class="hintline">${I("В тренажёре: лист", "У тренажері: аркуш")} «${esc(L.trainer)}».</div>` : ""}
+  </aside>
+  <main class="player">
+    <section class="screen" aria-label="${WORDM ? I("Документ", "Документ") : I("Таблица", "Таблиця")}">
+      <div class="sbar"><button class="btn sm" id="prev" aria-label="${I("Предыдущий шаг", "Попередній крок")}">←</button><button class="btn primary" id="play">${I("▶ Показать", "▶ Показати")}</button><button class="btn sm" id="next" aria-label="${I("Следующий шаг", "Наступний крок")}">→</button>
+        <span class="stepn" id="stepn"></span><span class="spacer"></span>
+        ${HAS_VOICE ? `<span class="vol"><button class="btn sm" id="voice" title="${I("Озвучка вкл/выкл", "Озвучення увімк/вимк")}" aria-label="${I("Озвучка", "Озвучення")}">🔊</button><input type="range" id="volr" min="0" max="100" step="5" aria-label="${I("Громкость", "Гучність")}" title="${I("Громкость", "Гучність")}"></span>` : ""}<label class="speed" for="speed">${I("Скорость", "Швидкість")} <select id="speed"><option value="0.6">${I("медленно", "повільно")}</option><option value="1">${I("обычно", "звичайно")}</option><option value="1.6">${I("быстро", "швидко")}</option></select></label></div>
+      <div class="fit" id="fit"><div class="stage" id="stage">
+      <div class="menubar" id="menubar"></div><div class="toolbar" id="toolbar"></div>
+      <div class="fbar"><span class="addr" id="addr"></span><span class="fx">fx</span><span class="ftext" id="ftext"></span></div>
+      <div class="gridwrap" id="gridwrap"></div><div class="tabs" id="tabs"></div>
+      <div class="ov" id="ov"><div class="selbox" id="selbox" hidden><i></i></div><div class="dragbox" id="dragbox" hidden></div><div class="editbox" id="editbox" hidden></div>
+        <div class="cursor" id="cursor" aria-hidden="true"><svg class="arrow" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1.2L16 21l-3 1.4-3.4-6.8L4 20z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg><svg class="plus" viewBox="0 0 24 24"><path d="M10 2h4v8h8v4h-8v8h-4v-8H2v-4h8z" fill="#111" stroke="#fff" stroke-width="1"/></svg></div></div>
+      </div></div>
+      <div class="sub" id="sub"><span class="dot"></span><span id="subtext"></span></div>
+      <div class="try" id="try" hidden><div class="tq"><b id="try-h"></b> <span id="try-text"></span></div>
+        <div class="row" id="try-row"><input id="try-in" autocomplete="off" spellcheck="false" aria-label="${I("Ваша формула", "Ваша формула")}" placeholder="${I("=… можно кликать и выделять ячейки на таблице", "=… можна клацати й виділяти клітинки в таблиці")}"><button class="btn primary sm2" id="try-go">${I("Проверить", "Перевірити")}</button><button class="btn sm2" id="try-ans">${I("Ответ", "Відповідь")}</button></div>
+        <div class="msg" id="try-msg" role="status"></div><div class="hintline" id="try-hint"></div></div>
+    </section>
+    <div class="endnav" id="endnav" hidden>${nxt ? `<a class="btn primary" href="#${nxt.id}-1">${I("Следующий урок", "Наступний урок")}: ${esc(nxt.title)} →</a>` : ""}<a class="btn" href="#home">${I("Все уроки", "Усі уроки")}</a></div>
+  </main></div>`;
+  wireTop(app);
+  if ($("voice")) { $("voice").onclick = () => setVoice(!voiceOn); setVoice(voiceOn); const vr = $("volr"); vr.value = Math.round(vol * 100); vr.oninput = () => { vol = vr.value / 100; if (audio) audio.volume = vol; try { localStorage.setItem(KEY + "-vol", String(vol)); } catch (e) {} if (vol > 0 && !voiceOn) setVoice(true); }; } $("speed").value = String(speed); $("speed").onchange = e => { speed = +e.target.value; };
+  $("play").onclick = play; $("prev").onclick = () => { stepIx = Math.max(0, stepIx - 1); setupStep(stepIx); }; $("next").onclick = () => { stepIx = Math.min(L.steps.length - 1, stepIx + 1); setupStep(stepIx); };
+  $("try-go").onclick = tryCheck; $("try-ans").onclick = showAnswer; const inp = $("try-in");
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); tryCheck(); } else if (e.key === "F4") { e.preventDefault(); f4(inp); } });
+  inp.addEventListener("input", () => { if (errSet.size || okSet.size) { errSet = new Set(); okSet = new Set(); render(); } livePreview(); saveDraft(); inp.className = ""; }); inp.addEventListener("click", livePreview); inp.addEventListener("keyup", e => { if (e.key.startsWith("Arrow")) livePreview(); });
+  const stg = $("stage"); stg.addEventListener("mousedown", onStageDown); stg.addEventListener("mouseover", onStageMove); addEventListener("mouseup", onStageUp); stg.addEventListener("click", onStageClick);
+  stepIx = Math.min(Math.max(0, (step || 1) - 1), L.steps.length - 1); setupStep(stepIx); window.scrollTo(0, 0);
+}
+function plw(n, f) { const m10 = n % 10, m100 = n % 100; return f[m10 === 1 && m100 !== 11 ? 0 : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 1 : 2]; }
+const stepsW = n => plw(n, I(["шаг", "шага", "шагов"], ["крок", "кроки", "кроків"]));
+function homePage() {
+  L = null; runId++; const app = $("app");
+  const cnt = l => { const n = l.steps.length; let p = 0, s = 0; l.steps.forEach((x, i) => { const k = stOf(l, i); if (k === "ok") p++; else if (k === "seen") s++; }); return { n, p, s }; };
+  const card = l => { const c = cnt(l); const pct = Math.round(100 * c.p / c.n);
+    return `<article class="lcard ${l.stage === 2 ? "s2" : ""} ${c.p === c.n ? "full" : ""}"><div class="top"><span class="n">${c.p === c.n ? "✓" : l.num}</span><div><h3><a href="#${l.id}-1">${esc(l.title)}</a></h3>${l.goal ? `<div class="lgoal">${rich(l.goal)}</div>` : ""}</div></div>
+    <div class="bar" title="${I("выполнено", "виконано")} ${c.p} / ${c.n}"><i style="width:${pct}%"></i></div><div class="prog">${c.n} ${stepsW(c.n)} · ${I("выполнено", "виконано")} ${c.p}${c.s ? ` · ${I("просмотрено", "переглянуто")} ${c.s}` : ""}</div>
+    <ol>${l.steps.map((s, i) => `<li class="${stOf(l, i)}"><a href="#${l.id}-${i + 1}">${esc(s.t)}</a></li>`).join("")}</ol></article>`; };
+  const st1 = LESSONS.filter(l => l.stage === 1), st2 = LESSONS.filter(l => l.stage === 2);
+  const total = LESSONS.reduce((a, l) => a + l.steps.length, 0), tp = LESSONS.reduce((a, l) => a + cnt(l).p, 0);
+  app.innerHTML = `<div class="home-head"><div><div class="eyebrow">${CFG.eyebrow || I("Бесплатный курс · Михайло Лижин · CC BY 4.0", "Безкоштовний курс · Михайло Лижин · CC BY 4.0")}</div><h1>${CFG.h1 || I("Живой курс: Google Таблицы и Excel", "Живий курс: Google Таблиці та Excel")}</h1>
+    <p>${CFG.intro || I("Каждый урок разбит на короткие шаги. Нажмите на шаг — курсор сам покажет, куда кликнуть и что напечатать. Потом попробуйте сами: страница проверит формулу.", "Кожен урок поділено на короткі кроки. Натисніть на крок — курсор сам покаже, куди клацнути й що надрукувати. Потім спробуйте самі: сторінка перевірить формулу.")} ${I("Всего", "Усього")} ${LESSONS.length} ${plw(LESSONS.length, I(["урок", "урока", "уроков"], ["урок", "уроки", "уроків"]))} ${I("и", "і")} ${total} ${stepsW(total)}.</p></div>
+    <div class="tops">${modeSw()}${themeBtn()}</div></div>
+    <div class="myprog"><b>${I("Мой прогресс", "Мій прогрес")}: ${tp} ${I("из", "з")} ${total}</b><div class="bar big"><i style="width:${Math.round(100 * tp / total)}%"></i></div><span>${I("Шаг засчитан, когда вы сами выполнили задание или посмотрели шаг без задания. Прогресс хранится в этом браузере.", "Крок зараховано, коли ви самі виконали завдання або переглянули крок без завдання. Прогрес зберігається в цьому браузері.")}</span></div>${fsBar()}<details class="bk" id="bk"><summary>💾 ${I("Сохранить или перенести прогресс", "Зберегти або перенести прогрес")}</summary><p>${I("Прогресс хранится в этом браузере. Если почистить историю, он пропадёт. Сохраните его в файл или код — потом восстановите здесь или на другом компьютере.", "Прогрес зберігається в цьому браузері. Якщо почистити історію, він зникне. Збережіть його у файл або код — потім відновіть тут або на іншому комп’ютері.")}</p>
+    <div class="bk-row"><button class="btn primary" id="bk-save">${I("Сохранить в файл", "Зберегти у файл")}</button><button class="btn" id="bk-copy">${I("Скопировать код", "Скопіювати код")}</button><label class="btn">${I("Загрузить файл", "Завантажити файл")}<input type="file" id="bk-file" accept=".json,application/json" hidden></label><button class="btn" id="bk-apply">${I("Восстановить из кода", "Відновити з коду")}</button></div>
+    <textarea id="bk-code" hidden rows="3" spellcheck="false"></textarea><div class="msg" id="bk-msg" role="status"></div></details>
+    ${st1.length ? `<div class="stage-h"><h2>${(CFG.st1 || [])[0] || I("Этап 1. Для новичка", "Етап 1. Для новачка")}</h2><span>${(CFG.st1 || [])[1] || I("с нуля до ВПР и сводной", "з нуля до VLOOKUP і зведеної")}</span></div><div class="cards">${st1.map(card).join("")}</div>` : ""}
+    ${st2.length ? `<div class="stage-h"><h2>${(CFG.st2 || [])[0] || I("Этап 2. Продвинутый", "Етап 2. Просунутий")}</h2><span>${(CFG.st2 || [])[1] || I("ЕСЛИ, фильтры, даты, текст, диаграммы", "IF, фільтри, дати, текст, діаграми")}</span></div><div class="cards">${st2.map(card).join("")}</div>` : ""}
+    <footer>${CFG.footer || I("Курс бесплатный. Можно делиться с указанием автора. Тренажёры и PDF лежат рядом с этим файлом.", "Курс безкоштовний. Можна ділитися із зазначенням автора. Тренажери й PDF лежать поруч із цим файлом. Працюєте в російському Excel? Відкрийте російську версію курсу — там назви функцій російською.")}</footer>`;
+  wireTop(app); wireBackup(); if ($("fs-new")) $("fs-new").onclick = () => fileConnect(false); if ($("fs-open")) $("fs-open").onclick = () => fileConnect(true); if ($("fs-resume")) $("fs-resume").onclick = fileResume;
+}
+function backupData() { const o = {}; try { for (let k = 0; k < localStorage.length; k++) { const n = localStorage.key(k); if (n && n.startsWith(KEY + "-") && !/-(theme|mode|voice)$/.test(n)) o[n] = localStorage.getItem(n); } } catch (e) {} return { v: 1, course: KEY, at: new Date().toLocaleString(), data: o }; }
+function codeOf(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
+function applyBackup(txt) { let o; txt = String(txt || "").trim(); try { o = JSON.parse(txt.startsWith("{") ? txt : decodeURIComponent(escape(atob(txt)))); } catch (e) { return I("Не получилось прочитать файл или код.", "Не вдалося прочитати файл або код."); }
+  if (!o || o.course !== KEY || !o.data) return I("Это сохранение от другого курса.", "Це збереження з іншого курсу.");
+  for (const [k, v] of Object.entries(o.data)) { if (!k.startsWith(KEY + "-")) continue; try { const cur = localStorage.getItem(k); let val = v;
+    if (/-(passed|done)$/.test(k)) val = JSON.stringify([...new Set([...(JSON.parse(cur || "[]")), ...JSON.parse(v || "[]")])]);
+    else if (/-drafts$/.test(k)) val = JSON.stringify(Object.assign({}, JSON.parse(v || "{}"), JSON.parse(cur || "{}")));
+    localStorage.setItem(k, val); } catch (e) {} }
+  try { passed = new Set(JSON.parse(localStorage.getItem(KEY + "-passed") || "[]")); done = new Set(JSON.parse(localStorage.getItem(KEY + "-done") || "[]")); drafts = JSON.parse(localStorage.getItem(KEY + "-drafts") || "{}") || {}; } catch (e) {}
+  return ""; }
+function wireBackup() { const b = $("bk"); if (!b) return; const out = $("bk-msg"), ta = $("bk-code");
+  $("bk-save").onclick = async () => { const o = backupData(); const txt = JSON.stringify(o); let ok = false; const fname = KEY + "-progress-" + new Date().toISOString().slice(0, 10) + ".json";
+    const dl = window.claude && window.claude.use ? await Promise.race([window.claude.use("downloads"), new Promise(r => setTimeout(() => r(null), 1500))]).catch(() => null) : null;
+    if (dl) { try { await dl.save({ filename: fname, data: txt }); ok = true; } catch (e) {} } else try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "application/json" })); a.download = KEY + "-progress-" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove(); ok = true; } catch (e) {}
+    ta.value = codeOf(o); ta.hidden = false; out.textContent = (cloud ? I("Здесь прогресс и так сохраняется в вашем аккаунте Claude. ", "Тут прогрес і так зберігається у вашому акаунті Claude. ") : "") + I("Файл сохранён в «Загрузки». Если файл не появился — скопируйте код ниже и сохраните его где угодно (заметки, Telegram «Избранное»).", "Файл збережено в «Завантаження». Якщо файлу немає — скопіюйте код нижче й збережіть будь-де (нотатки, Telegram «Збережене»)."); };
+  $("bk-copy").onclick = async () => { const c = codeOf(backupData()); ta.value = c; ta.hidden = false; try { await navigator.clipboard.writeText(c); out.textContent = I("Код скопирован. Вставьте его в заметки или себе в Telegram.", "Код скопійовано. Вставте його в нотатки або собі в Telegram."); } catch (e) { ta.select(); out.textContent = I("Скопируйте код из поля ниже (Ctrl+C).", "Скопіюйте код із поля нижче (Ctrl+C)."); } };
+  $("bk-file").onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { const err = applyBackup(t); if (err) out.textContent = err; else homePage(); }); };
+  $("bk-apply").onclick = () => { if (ta.hidden) { ta.hidden = false; ta.value = ""; ta.placeholder = I("Вставьте сюда код прогресса и нажмите «Восстановить» ещё раз", "Вставте сюди код прогресу й натисніть «Відновити» ще раз"); ta.focus(); return; } const err = applyBackup(ta.value); if (err) out.textContent = err; else homePage(); }; }
+const fnTag = t => String(t || "").replace(/\b[A-Z][A-Z0-9.]{1,}\b/g, w => FX.RU && FX.RU[w] ? `<n>${w}</n>` : w);
+LESSONS.forEach(l => { const m = (typeof META !== "undefined" && META[l.id]) || []; l.goal = fnTag(l.goal || m[0] || ""); l.sum = fnTag(l.sum || m[1] || "");
+  if (!l.steps.some(s => s.recap)) { const last = [...l.steps].reverse().find(s => s.sheet); l.steps.push({ recap: true, t: I("Итог урока", "Підсумок уроку"), sheet: last && last.sheet, text: "", run: [["say", I("Вот что получилось за урок: на экране — результат всех шагов.", "Ось що вийшло за урок: на екрані — результат усіх кроків.")], ["wait", 1500]] }); } });
+try { const th = localStorage.getItem(KEY + "-theme"); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
+
+function route() { const m = (location.hash || "").match(/^#([a-z]\d+)(?:-(\d+))?$/); if (m) lessonPage(m[1], +m[2] || 1); else homePage(); }
+try { const m = localStorage.getItem(KEY + "-mode"); if (m === "x" || m === "g") mode = m; } catch (e) {}
+addEventListener("hashchange", () => { const m = (location.hash || "").match(/^#([a-z]\d+)(?:-(\d+))?$/); if (m && L && m[1] === L.id) { const s = (+m[2] || 1) - 1; if (s !== stepIx) { stepIx = s; setupStep(s); } } else route(); });
+addEventListener("resize", () => { if (L) { fitScreen(); paintSel(); if (edit) paintEdit(); } }); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => applyTheme(document.documentElement.dataset.theme));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (L) { fitScreen(); paintSel(); } });
+route(); cloudInit(); fileInit();
+window.__kurs = { LESSONS, setupStep: i => setupStep(i), play, go: (id, s) => { location.hash = "#" + id + "-" + s; }, open: (id, s) => lessonPage(id, s), speed: v => speed = v, state: () => book, cur: () => cur, val: (sh, ref) => { const s = book.sheets[sh]; const d = computeSheet(s); return d[ref]; }, mode: setMode, voice: v => setVoice(v), playing: () => playing, tryOf: i => tryOf(L.steps[i]), passed: () => [...passed] };
+})();
+
+</script>
+</body></html>

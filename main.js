@@ -1,0 +1,150 @@
+// Живой курс — программа для Windows.
+// Показывает готовые HTML-уроки из папки course/, сам сохраняет прогресс
+// в «Документы\Живой курс\прогресс.json» и сам проверяет обновления на GitHub.
+const { app, BrowserWindow, Menu, ipcMain, shell, dialog } = require("electron");
+const path = require("path");
+const fs = require("fs");
+
+const COURSES = [
+  { id: "ru", file: "Живой курс Таблиц.html", title: "Google Таблицы и Excel (рус.)" },
+  { id: "ua", file: "Живий курс Таблиць.html", title: "Google Таблиці та Excel (укр.)" },
+  { id: "word", file: "Живой курс Word.html", title: "Word для новичка" },
+];
+
+// ---------- прогресс в «Документах» ----------
+const DIR = path.join(app.getPath("documents"), "Живой курс");
+const FILE = path.join(DIR, "прогресс.json");
+let saved = {};          // что лежит в файле: { ключ localStorage: значение }
+let lastText = "";
+
+function loadFile() {
+  try {
+    const o = JSON.parse(fs.readFileSync(FILE, "utf8"));
+    if (o && typeof o.data === "object") saved = o.data;
+  } catch (e) {
+    // нет файла или он битый — пробуем запасную копию
+    try { const o = JSON.parse(fs.readFileSync(FILE + ".bak", "utf8")); if (o && o.data) saved = o.data; } catch (e2) {}
+  }
+  lastText = JSON.stringify(saved);
+}
+
+function writeFile(data) {
+  const txt = JSON.stringify(data);
+  if (txt === lastText) return;
+  try {
+    fs.mkdirSync(DIR, { recursive: true });
+    const body = JSON.stringify({ programma: "Живой курс", versiya: app.getVersion(), sohraneno: new Date().toLocaleString("ru-RU"), data }, null, 1);
+    const tmp = FILE + ".tmp";
+    fs.writeFileSync(tmp, body, "utf8");
+    if (fs.existsSync(FILE)) { try { fs.copyFileSync(FILE, FILE + ".bak"); } catch (e) {} }
+    fs.renameSync(tmp, FILE);
+    saved = data; lastText = txt;
+  } catch (e) { console.error("save failed", e); }
+}
+
+// окно отдаёт сохранённое при старте (до запуска уроков)
+ipcMain.on("kurs:load", (e) => { e.returnValue = saved; });
+// окно присылает свежий прогресс при каждом изменении
+ipcMain.on("kurs:save", (e, data) => { if (data && typeof data === "object") writeFile(Object.assign({}, saved, data)); });
+ipcMain.on("kurs:info", (e) => { e.returnValue = { folder: DIR, version: app.getVersion() }; });
+ipcMain.on("kurs:open", (e, id) => openCourse(id));
+ipcMain.on("kurs:home", () => openHome());
+
+// ---------- окно ----------
+let win = null;
+const LAST = () => saved["app-last"];
+
+function openCourse(id) {
+  const c = COURSES.find((x) => x.id === id);
+  if (!c || !win) return;
+  win.loadFile(path.join(__dirname, "course", c.file));
+  win.setTitle("Живой курс — " + c.title);
+  writeFile(Object.assign({}, saved, { "app-last": id }));
+}
+function openHome() { if (win) win.loadFile(path.join(__dirname, "launcher.html")); }
+
+function buildMenu() {
+  const tpl = [
+    { label: "Курсы", submenu: [
+      { label: "Все курсы (главная)", accelerator: "Alt+Home", click: openHome },
+      { type: "separator" },
+      ...COURSES.map((c) => ({ label: c.title, click: () => openCourse(c.id) })),
+      { type: "separator" },
+      { label: "Выход", role: "quit" },
+    ] },
+    { label: "Вид", submenu: [
+      { label: "Крупнее", accelerator: "CmdOrCtrl+=", role: "zoomIn" },
+      { label: "Мельче", accelerator: "CmdOrCtrl+-", role: "zoomOut" },
+      { label: "Обычный размер", accelerator: "CmdOrCtrl+0", role: "resetZoom" },
+      { type: "separator" },
+      { label: "Во весь экран", accelerator: "F11", role: "togglefullscreen" },
+    ] },
+    { label: "Справка", submenu: [
+      { label: "Проверить обновления", click: () => checkUpdates(true) },
+      { label: "Открыть папку с прогрессом", click: () => { fs.mkdirSync(DIR, { recursive: true }); shell.openPath(DIR); } },
+      { type: "separator" },
+      { label: "О программе", click: () => dialog.showMessageBox(win, { type: "info", title: "О программе", message: "Живой курс " + app.getVersion(), detail: "Бесплатные живые уроки. Автор: Михайло Лижин. Лицензия CC BY 4.0.\n\nПрогресс сохраняется сам в папку:\n" + DIR } ) },
+    ] },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(tpl));
+}
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1400, height: 900, minWidth: 900, minHeight: 600, show: false,
+    title: "Живой курс", backgroundColor: "#ffffff",
+    icon: path.join(__dirname, "build", "icon.png"),
+    webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: false },
+  });
+  win.once("ready-to-show", () => { win.maximize(); win.show(); });
+  // при закрытии окна сначала дописываем прогресс в файл
+  let flushed = false;
+  win.on("close", (e) => { if (flushed) return; e.preventDefault(); flushNow().finally(() => { flushed = true; win.close(); }); });
+  // ссылки наружу — в обычный браузер
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: "deny" }; });
+  win.webContents.on("will-navigate", (e, url) => { if (/^https?:/.test(url)) { e.preventDefault(); shell.openExternal(url); } });
+  const last = LAST();
+  if (last && COURSES.some((c) => c.id === last)) openCourse(last); else openHome();
+}
+
+// ---------- обновления через GitHub Releases ----------
+let updater = null;
+function checkUpdates(manual) {
+  if (!app.isPackaged) { if (manual) dialog.showMessageBox(win, { message: "Проверка обновлений работает только в установленной программе." }); return; }
+  try { updater = updater || require("electron-updater").autoUpdater; } catch (e) { return; }
+  updater.autoDownload = true;
+  updater.autoInstallOnAppQuit = true;
+  updater.removeAllListeners();
+  updater.on("update-available", (i) => { if (manual) dialog.showMessageBox(win, { message: "Нашлась новая версия " + i.version + ". Скачиваю, это займёт минуту-две." }); });
+  updater.on("update-not-available", () => { if (manual) dialog.showMessageBox(win, { message: "У вас самая свежая версия (" + app.getVersion() + ")." }); });
+  updater.on("error", (err) => { if (manual) dialog.showMessageBox(win, { type: "warning", message: "Не получилось проверить обновления. Проверьте интернет и попробуйте позже." }); });
+  updater.on("update-downloaded", async (i) => {
+    const r = await dialog.showMessageBox(win, {
+      type: "info", buttons: ["Обновить сейчас", "Позже"], defaultId: 0, cancelId: 1,
+      title: "Доступна новая версия", message: "Доступна новая версия курса: " + i.version,
+      detail: "Ваш прогресс сохранится. «Обновить сейчас» — программа закроется на несколько секунд и откроется уже новой. «Позже» — обновится сама, когда вы её закроете.",
+    });
+    if (r.response === 0) { flushNow().then(() => { if (win) win.removeAllListeners("close"); updater.quitAndInstall(true, true); }); }
+  });
+  updater.checkForUpdates().catch(() => {});
+}
+
+// перед выходом забираем последний прогресс прямо из окна
+function flushNow() {
+  if (!win || win.isDestroyed()) return Promise.resolve();
+  return win.webContents.executeJavaScript("JSON.parse(JSON.stringify(Object.assign({}, localStorage)))", true)
+    .then((d) => { if (d) writeFile(Object.assign({}, saved, d)); }).catch(() => {});
+}
+
+if (!app.requestSingleInstanceLock()) { app.quit(); }
+else {
+  app.on("second-instance", () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+  app.whenReady().then(() => {
+    loadFile();
+    buildMenu();
+    createWindow();
+    setTimeout(() => checkUpdates(false), 8000);
+    setInterval(() => checkUpdates(false), 6 * 60 * 60 * 1000);
+  });
+  app.on("window-all-closed", () => app.quit());
+}
