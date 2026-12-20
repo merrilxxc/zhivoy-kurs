@@ -13,6 +13,7 @@
   .t { font-size: 21px; font-weight: 700; }
   .d { color: var(--mut); font-size: 15px; }
   .go { margin-top: 6px; color: var(--g); font-weight: 700; }
+  .lg { display:inline-block; margin-left:6px; padding:1px 8px; border-radius:8px; background:#e6f4ea; color:var(--g); font-size:14px; font-weight:700; vertical-align:3px; }
   .last { border-color: var(--g); }
   footer { margin-top: 36px; color: var(--mut); font-size: 14px; text-align:center; }
   @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
@@ -21,9 +22,9 @@
   <h1>Живой курс</h1>
   <p class="sub">Выберите курс. Прогресс сохраняется сам, ничего нажимать не нужно.</p>
   <div class="grid">
-    <button class="card" data-id="ru"><span class="ic">📊</span><span class="t">Google Таблицы и Excel</span><span class="d">20 уроков на русском, с озвучкой</span><span class="go">Открыть →</span></button>
-    <button class="card" data-id="ua"><span class="ic">🇺🇦</span><span class="t">Google Таблиці та Excel</span><span class="d">20 уроків українською, з озвученням</span><span class="go">Відкрити →</span></button>
-    <button class="card" data-id="word"><span class="ic">📝</span><span class="t">Word для новичка</span><span class="d">5 уроков: текст, шрифт, списки, таблица</span><span class="go">Открыть →</span></button>
+    <button class="card" data-id="ru"><span class="ic">📊</span><span class="t">Google Таблицы и Excel <span class="lg">RU</span></span><span class="d">20 уроков на русском языке, с озвучкой</span><span class="go">Открыть →</span></button>
+    <button class="card" data-id="ua"><span class="ic">📊</span><span class="t">Google Таблиці та Excel <span class="lg">UA</span></span><span class="d">Той самий курс українською: 20 уроків, з озвученням</span><span class="go">Відкрити →</span></button>
+    <button class="card" data-id="word"><span class="ic">📝</span><span class="t">Word для новичка <span class="lg">RU</span></span><span class="d">5 уроков: текст, шрифт, списки, таблица</span><span class="go">Открыть →</span></button>
   </div>
   <footer id="ft">Вернуться сюда: меню «Курсы» → «Все курсы». Увеличить: Ctrl и «+».</footer>
 <script>
