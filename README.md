@@ -5,7 +5,7 @@
 
 ## Скачать
 
-Откройте [последнюю версию](../../releases/latest) и скачайте файл `Zhivoy-kurs-Setup-….exe`.
+Скачать последнюю версию: https://github.com/merrilxxc/zhivoy-kurs/releases/latest/download/Zhivoy-kurs-Setup.exe
 
 При первом запуске Windows может показать синее окно «Windows защитила ваш компьютер».
 Это потому, что у программы нет платной цифровой подписи. Нажмите «Подробнее» → «Выполнить в любом случае».

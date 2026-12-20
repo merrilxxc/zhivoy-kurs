@@ -30,6 +30,13 @@ jobs:
         run: npx electron-builder --win nsis --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Копия установщика с постоянным именем (для ссылки «всегда последняя версия»)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp "dist/Zhivoy-kurs-Setup-${V#v}.exe" dist/Zhivoy-kurs-Setup.exe
+          gh release upload "$V" dist/Zhivoy-kurs-Setup.exe --clobber
       - name: Опубликовать выпуск
         shell: bash
         env:
