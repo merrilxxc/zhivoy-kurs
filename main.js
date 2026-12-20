@@ -140,8 +140,8 @@ function createWindow() {
     item.setSavePath(p);
     item.once("done", (ev, state) => { if (state === "completed") announce(p); });
   });
-  const last = LAST();
-  if (last && COURSES.some((c) => c.id === last)) openCourse(last); else openHome();
+  // при запуске всегда главная «Живой курс» с выбором курса
+  openHome();
 }
 
 // ---------- обновления через GitHub Releases ----------
