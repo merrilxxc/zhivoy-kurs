@@ -80,6 +80,14 @@ function openCourse(id) {
   win.setTitle("Живой курс " + app.getVersion() + " — " + c.title);
   writeFile(Object.assign({}, saved, { "app-last": id }));
 }
+// масштаб: по умолчанию на шаг мельче (так весь урок влезает в экран), выбор запоминается
+const ZOOM_DEFAULT = -0.5;
+const zoom = () => { const z = parseFloat(saved["app-zoom"]); return isNaN(z) ? ZOOM_DEFAULT : z; };
+function setZoom(z) {
+  z = Math.max(-3, Math.min(3, z));
+  if (win) win.webContents.setZoomLevel(z);
+  writeFile(Object.assign({}, saved, { "app-zoom": String(z) }));
+}
 function openHome() { if (win) { win.loadFile(path.join(__dirname, "launcher.html")); win.setTitle("Живой курс " + app.getVersion()); } }
 
 function buildMenu() {
@@ -92,9 +100,9 @@ function buildMenu() {
       { label: "Выход", role: "quit" },
     ] },
     { label: "Вид", submenu: [
-      { label: "Крупнее", accelerator: "CmdOrCtrl+=", role: "zoomIn" },
-      { label: "Мельче", accelerator: "CmdOrCtrl+-", role: "zoomOut" },
-      { label: "Обычный размер", accelerator: "CmdOrCtrl+0", role: "resetZoom" },
+      { label: "Крупнее", accelerator: "CmdOrCtrl+=", click: () => setZoom(zoom() + 0.5) },
+      { label: "Мельче", accelerator: "CmdOrCtrl+-", click: () => setZoom(zoom() - 0.5) },
+      { label: "Обычный размер", accelerator: "CmdOrCtrl+0", click: () => setZoom(ZOOM_DEFAULT) },
       { type: "separator" },
       { label: "Во весь экран", accelerator: "F11", role: "togglefullscreen" },
     ] },
@@ -116,6 +124,9 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: false },
   });
   win.on("page-title-updated", (e) => e.preventDefault());
+  win.webContents.on("did-finish-load", () => win.webContents.setZoomLevel(zoom()));
+  // Ctrl + колёсико мыши тоже меняет масштаб и запоминает его
+  win.webContents.on("zoom-changed", (e, dir) => setZoom(zoom() + (dir === "in" ? 0.5 : -0.5)));
   win.once("ready-to-show", () => { win.maximize(); win.show(); });
   // при закрытии окна сначала дописываем прогресс в файл
   let flushed = false;
@@ -170,7 +181,7 @@ else {
     buildMenu();
     createWindow();
     setTimeout(() => checkUpdates(false), 8000);
-    setInterval(() => checkUpdates(false), 6 * 60 * 60 * 1000);
+    setInterval(() => checkUpdates(false), 30 * 60 * 1000);
   });
   app.on("window-all-closed", () => app.quit());
 }
