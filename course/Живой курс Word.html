@@ -7,8 +7,8 @@
 <style>
 /* Макет: оглавление-карточки → плеер урока (шаги слева, «экран» программы справа). Экран программы всегда светлый, как настоящая таблица. */
 :root{
-  --bg:#eef2ef; --surface:#ffffff; --ink:#18211c; --muted:#5b6861; --line:#d5ddd8;
-  --accent:#0e7a5c; --accent-ink:#ffffff; --accent-soft:#dcefe7; --ok:#137a3f; --bad:#c2321f; --stage2:#6a4bc4;
+  --bg:#f1f3f7; --surface:#ffffff; --ink:#1b2130; --muted:#5d6678; --line:#d8dde6;
+  --accent:#2d5bd0; --accent-ink:#ffffff; --accent-soft:#e2e9fb; --ok:#137a3f; --bad:#c2321f; --stage2:#6a4bc4;
   --g-bg:#ffffff; --g-head:#f3f5f4; --g-line:#e0e4e2; --g-ink:#1f2421; --g-muted:#6f7873; --g-chrome:#f8faf9;
   --g-sel:#1a73e8; --g-fill:rgba(26,115,232,.08); --g-flash:#ffd6d1; --g-flash-ink:#b3261e; --g-new:#e6f4ea; --g-hl:#fff3c4;
   --f-text:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -16,11 +16,11 @@
   --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#111613; --surface:#1a211d; --ink:#e4ebe7; --muted:#9aa8a1; --line:#2d3732;
-  --accent:#3dbb8e; --accent-ink:#0b1a14; --accent-soft:#1d3a2f; --ok:#5fd08f; --bad:#ff8a78; --stage2:#a58cff; color-scheme:dark}}
+  --bg:#12151c; --surface:#1b2029; --ink:#e5e8ef; --muted:#9ba3b3; --line:#2d3340;
+  --accent:#86a6ff; --accent-ink:#0d1526; --accent-soft:#1f2a45; --ok:#5fd08f; --bad:#ff8a78; --stage2:#a58cff; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#111613; --surface:#1a211d; --ink:#e4ebe7; --muted:#9aa8a1; --line:#2d3732;
-  --accent:#3dbb8e; --accent-ink:#0b1a14; --accent-soft:#1d3a2f; --ok:#5fd08f; --bad:#ff8a78; --stage2:#a58cff; color-scheme:dark}
+  --bg:#12151c; --surface:#1b2029; --ink:#e5e8ef; --muted:#9ba3b3; --line:#2d3340;
+  --accent:#86a6ff; --accent-ink:#0d1526; --accent-soft:#1f2a45; --ok:#5fd08f; --bad:#ff8a78; --stage2:#a58cff; color-scheme:dark}
 *{box-sizing:border-box}
 code,.ftext,.editbox,.panel .pv,.try input,.fbar .addr,.lcard .n,nav.steps .num{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 [hidden]{display:none!important}
@@ -286,7 +286,7 @@ table.sh td.tgt{outline:2px dashed #e8710a;outline-offset:-3px}
 .gridwrap.hasdock{min-height:360px;padding-right:250px}
 @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)} .sbar{flex-wrap:wrap} .sbar .speed{font-size:12px} .try .row input{flex-basis:100%}}
 /* v3: подпись возле курсора, просторный текст */
-.bubble{position:absolute;z-index:22;max-width:340px;background:#14201a;border:2px solid #3dbb8e;color:#fff;font:600 16px/1.35 var(--f-text);padding:9px 13px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.28);pointer-events:none;transition:left .7s cubic-bezier(.45,.05,.25,1),top .7s cubic-bezier(.45,.05,.25,1)}
+.bubble{position:absolute;z-index:22;max-width:340px;background:#141c2e;border:2px solid #6f93ff;color:#fff;font:600 16px/1.35 var(--f-text);padding:9px 13px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.28);pointer-events:none;transition:left .7s cubic-bezier(.45,.05,.25,1),top .7s cubic-bezier(.45,.05,.25,1)}
 .bubble.pop{animation:bpop .35s ease-out}
 @keyframes bpop{from{transform:translateY(6px) scale(.94)}}
 .bubble code{background:rgba(255,255,255,.16);color:#fff}
@@ -301,10 +301,10 @@ nav.steps button{font-size:14.5px}
 /* v4 */
 #play.pulse{animation:ppulse 1.6s ease-in-out infinite;box-shadow:0 0 0 0 rgba(61,187,142,.55)}
 @keyframes ppulse{0%{box-shadow:0 0 0 0 rgba(61,187,142,.6)}70%{box-shadow:0 0 0 12px rgba(61,187,142,0)}100%{box-shadow:0 0 0 0 rgba(61,187,142,0)}}
-@media (prefers-reduced-motion:reduce){#play.pulse{animation:none;outline:3px solid #3dbb8e}}
+@media (prefers-reduced-motion:reduce){#play.pulse{animation:none;outline:3px solid #6f93ff}}
 #play{min-width:150px;font-size:15.5px}
 .bubble{font-size:17.5px;max-width:380px;padding:11px 15px;border-width:2.5px}
-.bubble::before{content:"";position:absolute;left:-9px;top:-9px;width:16px;height:16px;background:#3dbb8e;border-radius:50%;box-shadow:0 0 0 4px rgba(61,187,142,.25)}
+.bubble::before{content:"";position:absolute;left:-9px;top:-9px;width:16px;height:16px;background:#6f93ff;border-radius:50%;box-shadow:0 0 0 4px rgba(111,147,142,.25)}
 body.paused .bubble{border-color:#e0a84a}body.paused .bubble::after{content:" ⏸";color:#e0a84a}
 body.paused .sub .dot{background:#e0a84a;animation:none}
 #try-in.bad{border-color:#d9534f!important;box-shadow:0 0 0 3px rgba(217,83,79,.18)}
@@ -322,7 +322,7 @@ body.paused .sub .dot{background:#e0a84a;animation:none}
 /* v5 */
 table.sh td.errc{background:rgba(217,83,79,.22)!important;box-shadow:inset 0 0 0 2px #d9534f}
 table.sh td.okc{background:rgba(61,187,142,.22)!important;box-shadow:inset 0 0 0 2px #3dbb8e}
-.vol{display:inline-flex;align-items:center;gap:6px}.vol input[type=range]{width:84px;accent-color:#3dbb8e}
+.vol{display:inline-flex;align-items:center;gap:6px}.vol input[type=range]{width:84px;accent-color:var(--accent)}
 .fsbar{margin:10px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:rgba(61,187,142,.1);border:1px solid rgba(61,187,142,.45);border-radius:12px;padding:10px 14px;font-size:14.5px}
 .fsbar span{flex:1 1 280px}.fsbar.on{color:#1d8a63;font-weight:600}
 /* ===== v6: новый макет ===== */
@@ -492,6 +492,33 @@ body.has-try #stage{touch-action:none}
   .fnsw .ml,.modesw .ml{display:none}.lstrip .srow{flex-direction:column;align-items:stretch}
   .lstrip .goal{font-size:15px;flex:none!important}
   html,body{overflow-x:hidden}
+}
+
+/* v11: простой режим */
+body.easy .stage-h.s2h,body.easy .cards.s2c,body.easy .chk-sec,body.easy .hsearch,body.easy .fnsw,body.easy .lstrip .legend,body.easy .ksteps,body.easy .smini{display:none!important}
+body.easy .stepcard,body.easy .stepcard p,body.easy .try,body.easy .try .tq{font-size:19px!important;line-height:1.55}
+body.easy .stepcard h2,body.easy .stepcard h3{font-size:24px!important}
+body.easy .try input{font-size:20px!important;padding:12px!important}
+body.easy .btn{font-size:17px;min-height:46px}
+body.easy .lcard h3{font-size:20px}body.easy .lgoal{font-size:16.5px}
+body.easy .home-head p{font-size:18px}
+.easybar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:17px}
+.easybar b{font-size:18px}
+#easyb.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+/* тест клавиш */
+.kq{background:var(--surface);border:2px solid var(--accent);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px;max-width:760px}
+.kq .kt{font:700 24px/1.3 var(--f-head)}.kq .kn{color:var(--muted);font-size:14px}
+.kq .kpress{font:600 20px var(--f-mono);min-height:30px}
+.kq .kmsg{font-size:17px;min-height:26px}.kq .kmsg.ok{color:var(--ok)}.kq .kmsg.bad{color:var(--bad)}
+kbd{display:inline-block;font:600 15px var(--f-mono);background:var(--bg);border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:2px 8px;margin:0 2px}
+.kres li{margin:4px 0}
+@media (max-width:760px){
+  .homebar{flex-direction:column;align-items:stretch}.homebar .tops{flex-wrap:wrap;gap:6px}
+  .hsearch{flex-wrap:wrap}.hsearch input{min-width:0;flex:1 1 100%;width:100%}
+  .modewrap{flex-wrap:wrap}.modewrap .ml{display:none}
+  .fnsw{flex-wrap:nowrap}.easybar{font-size:15px}
+  .home-head h1{font-size:24px;overflow-wrap:anywhere}
+  footer{padding-bottom:70px}
 }
 
 </style>
@@ -1584,7 +1611,7 @@ function onStageClick(e) { const st = L && L.steps[stepIx]; const t = st && tryO
 /* выбор ячеек мышкой прямо на таблице, пока пишем формулу */
 function fTry() { const st = L && L.steps[stepIx]; const t = st && tryOf(st); return t && t.type === "f" && !playing ? t : null; }
 function refAt(el) { const td = el.closest("td[data-ref]"); if (td) return { ref: td.dataset.ref }; const th = el.closest("th[data-col]"); if (th) return { col: th.dataset.col }; return null; }
-function insertRef(txt) { const inp = $("try-in"); let v = inp.value, a = inp.selectionStart ?? v.length, z = inp.selectionEnd ?? v.length; if (!v) { v = "="; a = z = 1; }
+function insertRef(txt) { const inp = $("try-in"); pushHist(inp.value); let v = inp.value, a = inp.selectionStart ?? v.length, z = inp.selectionEnd ?? v.length; if (!v) { v = "="; a = z = 1; }
   if (a === z) { const before = v.slice(0, a); const mref = before.match(/(\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?|[A-Za-z]{1,3}:[A-Za-z]{1,3})$/);
     if (mref && /[=(;,+\-*/&<>^:\s]$/.test(before.slice(0, before.length - mref[0].length))) a = before.length - mref[0].length;
     else if (!/[=(;,+\-*/&<>^\s]$/.test(before)) { const m = $("try-msg"); m.className = "msg"; m.textContent = I("Формула уже закрыта. Чтобы добавить ячейку, поставьте курсор в нужное место или допишите «;» или «+».", "Формулу вже закрито. Щоб додати клітинку, поставте курсор у потрібне місце або допишіть «;» чи «+»."); inp.focus(); return; } }
@@ -1722,7 +1749,7 @@ function lessonPage(id, step) {
   vb.onclick = () => { VIEW = VIEW === "full" ? "zoom" : "full"; try { localStorage.setItem(KEY + "-view", VIEW); } catch (e) {} vbT(); render(); };
   $("play").onclick = play; $("prev").onclick = () => { stepIx = Math.max(0, stepIx - 1); setupStep(stepIx); }; $("next").onclick = () => { stepIx = Math.min(L.steps.length - 1, stepIx + 1); setupStep(stepIx); };
   if ($("xl-btn")) $("xl-btn").onclick = downloadXlsx; wireErrTips(); $("try-go").onclick = tryCheck; $("try-ans").onclick = hintStep; $("selfb").onclick = trySelf; $("q-hint").onclick = () => { const k = L.id + "-" + stepIx; hintStep(); $("q-hint").textContent = $("try-ans").textContent; }; wireSplit(); const inp = $("try-in");
-  inp.addEventListener("focus", () => { if (playing) stopDemo().then(() => inp.focus()); }); inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); tryCheck(); } else if (e.key === "F4") { e.preventDefault(); f4(inp); } });
+  inp.addEventListener("focus", () => { if (playing) stopDemo().then(() => inp.focus()); }); inp.addEventListener("focus", () => { fFocusVal = inp.value; }); inp.addEventListener("beforeinput", () => pushHist(inp.value)); inp.addEventListener("keydown", e => { if (inpKeys(inp, e)) return; if (e.key === "Enter") { e.preventDefault(); tryCheck(); } else if (e.key === "F4") { e.preventDefault(); f4(inp); } });
   inp.addEventListener("input", () => { clearPins(); clearHov(); if (errSet.size || okSet.size) { errSet = new Set(); okSet = new Set(); render(); } livePreview(); saveDraft(); inp.className = ""; }); inp.addEventListener("click", livePreview); inp.addEventListener("keyup", e => { if (e.key.startsWith("Arrow")) livePreview(); });
   const stg = $("stage"); stg.addEventListener("mousedown", onStageDown); stg.addEventListener("mouseover", onStageMove); addEventListener("mouseup", onStageUp); stg.addEventListener("click", onStageClick); wireTouch(stg);
   stepIx = Math.min(Math.max(0, (step || 1) - 1), L.steps.length - 1); setupStep(stepIx); window.scrollTo(0, 0);
@@ -1903,7 +1930,7 @@ let lastAct = Date.now(); ["mousedown", "keydown", "pointerdown", "wheel"].forEa
 setInterval(() => { if (document.hidden || Date.now() - lastAct > 120000) return; const d = today(); STATS.d[d] = (STATS.d[d] || 0) + 15; saveStats(); }, 15000);
 const fmtMin = sec => { const m = Math.round(sec / 60); return m < 60 ? m + " " + I("мин", "хв") : Math.floor(m / 60) + " " + I("ч", "год") + " " + (m % 60) + " " + I("мин", "хв"); };
 function streak() { let n = 0; const d = new Date(); for (;;) { const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); if ((STATS.d[k] || 0) >= 60) { n++; d.setDate(d.getDate() - 1); } else if (n === 0 && k === today()) { d.setDate(d.getDate() - 1); } else break; } return n; }
-function statSum() { const ks = Object.entries(STATS.k).filter(([k]) => !/^[hx]\d/.test(k)); const solved = ks.filter(([, o]) => o.s > 0); const first = solved.filter(([, o]) => o.first).length;
+function statSum() { const ks = Object.entries(STATS.k).filter(([k]) => !/^[hxk]\d/.test(k)); const solved = ks.filter(([, o]) => o.s > 0); const first = solved.filter(([, o]) => o.first).length;
   const total = LESSONS.reduce((a, l) => a + l.steps.length, 0), tp = LESSONS.reduce((a, l) => a + l.steps.filter((s, i) => passed.has(l.id + "-" + i)).length, 0);
   const all = Object.values(STATS.d).reduce((a, b) => a + b, 0); return { solved: solved.length, first, acc: solved.length ? Math.round(100 * first / solved.length) : 0, tp, total, td: STATS.d[today()] || 0, all, streak: streak() }; }
 function statsMini() { if (WORDM && !Object.keys(STATS.k).length && !Object.keys(STATS.d).length) return ""; const s = statSum();
@@ -1911,7 +1938,7 @@ function statsMini() { if (WORDM && !Object.keys(STATS.k).length && !Object.keys
 function statsPage() { L = null; runId++; document.body.classList.remove("exam", "virt"); const app = $("app"); const s = statSum();
   const days = []; const d = new Date(); d.setDate(d.getDate() - 13); for (let i = 0; i < 14; i++) { const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); days.push([k, STATS.d[k] || 0, d.getDate()]); d.setDate(d.getDate() + 1); }
   const mx = Math.max(600, ...days.map(x => x[1]));
-  const hard = Object.entries(STATS.k).filter(([k, o]) => o.f > 0 && !/^[hx]\d/.test(k)).sort((a, b) => b[1].f - a[1].f).slice(0, 6).map(([k, o]) => { const [id, i] = [k.slice(0, k.lastIndexOf("-")), +k.slice(k.lastIndexOf("-") + 1)]; const l = LESSONS.find(x => x.id === id); return l && l.steps[i] ? `<li><a href="#${id}-${i + 1}" data-rv="${k}">${esc(l.title)} · ${esc(l.steps[i].t)}</a> <span class="muted">— ${I("ошибок", "помилок")}: ${o.f}${o.s ? " · ✓" : ""}</span></li>` : ""; }).join("");
+  const hard = Object.entries(STATS.k).filter(([k, o]) => o.f > 0 && !/^[hxk]\d/.test(k)).sort((a, b) => b[1].f - a[1].f).slice(0, 6).map(([k, o]) => { const [id, i] = [k.slice(0, k.lastIndexOf("-")), +k.slice(k.lastIndexOf("-") + 1)]; const l = LESSONS.find(x => x.id === id); return l && l.steps[i] ? `<li><a href="#${id}-${i + 1}" data-rv="${k}">${esc(l.title)} · ${esc(l.steps[i].t)}</a> <span class="muted">— ${I("ошибок", "помилок")}: ${o.f}${o.s ? " · ✓" : ""}</span></li>` : ""; }).join("");
   const exams = (buildVirt(), VIRT.filter(v => v.exam)).map(v => { const n = v.steps.length - 1; let ok = 0; for (let i = 0; i < n; i++) if (clean.has(v.id + "-" + i)) ok++; return `<li>${esc(v.title)}: <b>${ok} / ${n}</b>${ok >= Math.ceil(n * .75) ? " 🎓" : ""}</li>`; }).join("");
   app.innerHTML = `<div class="lhead v6"><a class="back" href="#home">${I("← Все уроки", "← Усі уроки")}</a><div class="lt"><h1>📊 ${I("Моя статистика", "Моя статистика")}</h1></div><div class="tops">${themeBtn()}</div></div>
   <div class="stgrid"><div class="stc"><b>${s.tp} / ${s.total}</b><span>${I("шагов пройдено", "кроків пройдено")}</span><div class="bar"><i style="width:${Math.round(100 * s.tp / s.total)}%"></i></div></div>
@@ -1927,10 +1954,73 @@ function wireTouch(stg) { const at = e => document.elementFromPoint(e.clientX, e
   stg.addEventListener("pointermove", e => { if (e.pointerType === "mouse") return; if (!pick && !qPick) return; e.preventDefault(); onStageMove({ target: at(e) }); }, { passive: false });
   stg.addEventListener("pointerup", e => { if (e.pointerType === "mouse") return; onStageUp(); }); }
 
+/* ---------- v11: история поля формулы, простой режим, тест клавиш ---------- */
+const fHist = [], fRedo = []; let fFocusVal = null;
+function pushHist(v) { if (fHist[fHist.length - 1] !== v) { fHist.push(v); if (fHist.length > 80) fHist.shift(); } fRedo.length = 0; }
+function setInp(inp, v) { inp.value = v; inp.setSelectionRange(v.length, v.length); livePreview(); }
+function inpKeys(inp, e) {
+  const k = (e.code || "").replace(/^Key/, "");
+  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); const back = fFocusVal != null && inp.value !== fFocusVal ? fFocusVal : ""; if (inp.value !== back) { pushHist(inp.value); setInp(inp, back); } else inp.blur(); return true; }
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && k === "Z" && !e.shiftKey) { e.preventDefault(); if (fHist.length) { fRedo.push(inp.value); setInp(inp, fHist.pop()); } return true; }
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === "Y" || (k === "Z" && e.shiftKey))) { e.preventDefault(); if (fRedo.length) { fHist.push(inp.value); setInp(inp, fRedo.pop()); } return true; }
+  return false; }
+let EASY = (() => { try { return localStorage.getItem(KEY + "-easy") === "1"; } catch (e) { return false; } })();
+function applyEasy() { document.body.classList.toggle("easy", EASY); if (EASY && speed === 1) speed = 0.6; if (!EASY && speed === 0.6) speed = 1; }
+function setEasy(v) { EASY = v; try { localStorage.setItem(KEY + "-easy", v ? "1" : "0"); } catch (e) {} applyEasy(); route(); }
+const easyBtn = () => WORDM ? "" : `<button class="btn ${EASY ? "on" : ""}" id="easyb" title="${I("Крупный текст, медленный показ, только основы", "Великий текст, повільний показ, лише основи")}">🔎 ${I("Простой режим", "Простий режим")}${EASY ? " ✓" : ""}</button>`;
+const easyBar = () => EASY ? `<div class="easybar"><b>🔎 ${I("Простой режим включён", "Простий режим увімкнено")}</b><span>${I("Крупный текст, медленный показ, только первый этап — самое нужное.", "Великий текст, повільний показ, лише перший етап — найпотрібніше.")}</span><button class="btn sm2" id="easyoff">${I("Выключить", "Вимкнути")}</button></div>` : "";
+function wireEasy(app) { const b = app.querySelector("#easyb"); if (b) b.onclick = () => setEasy(!EASY); const o = app.querySelector("#easyoff"); if (o) o.onclick = () => setEasy(false); }
+/* тест горячих клавиш */
+const KEYQ = [
+  ["Z", 0, 0, "Отменить последнее действие", "Скасувати останню дію", "Спасает от любой случайной правки.", "Рятує від будь-якої випадкової правки."],
+  ["Y", 0, 0, "Вернуть то, что отменили", "Повернути те, що скасували", "Если отменили лишнее.", "Якщо скасували зайве.", [["Z", 1, 0]]],
+  ["C", 0, 0, "Скопировать выделенное", "Скопіювати виділене", "", ""],
+  ["V", 0, 0, "Вставить скопированное", "Вставити скопійоване", "", ""],
+  ["X", 0, 0, "Вырезать (чтобы перенести в другое место)", "Вирізати (щоб перенести в інше місце)", "", ""],
+  ["V", 1, 0, "Вставить только значения — без формул и оформления", "Вставити лише значення — без формул і оформлення", "В старом Excel: Ctrl+Alt+V → «Значения».", "У старому Excel: Ctrl+Alt+V → «Значення».", [["V", 0, 1]]],
+  ["B", 0, 0, "Сделать текст жирным", "Зробити текст жирним", "", ""],
+  ["A", 0, 0, "Выделить всю таблицу", "Виділити всю таблицю", "", ""],
+  ["F", 0, 0, "Найти слово или число на листе", "Знайти слово або число на аркуші", "", ""],
+  ["H", 0, 0, "Найти и заменить (например, убрать лишние пробелы)", "Знайти й замінити (наприклад, прибрати зайві пробіли)", "В поле «Найти» — пробел, в «Заменить» — пусто.", "У полі «Знайти» — пробіл, у «Замінити» — порожньо."],
+  ["↓", 0, 0, "Прыгнуть в конец столбца с данными", "Стрибнути в кінець стовпця з даними", "Быстро, даже если строк тысячи.", "Швидко, навіть якщо рядків тисячі."],
+  ["Home", 0, 0, "Вернуться в ячейку A1", "Повернутися в клітинку A1", "", ""],
+  [";", 0, 0, "Вставить сегодняшнюю дату", "Вставити сьогоднішню дату", "", ""],
+  ["5", 1, 0, "Сделать формат «проценты»", "Зробити формат «відсотки»", "0,25 станет 25%.", "0,25 стане 25%."],
+  ["F2", -1, 0, "Начать править ячейку, не стирая её", "Почати правити клітинку, не стираючи її", "", ""],
+  ["F4", -1, 0, "Закрепить адрес в формуле ($)", "Закріпити адресу у формулі ($)", "C2 → $C$2.", "C2 → $C$2."],
+  ["Space", 2, 0, "Выделить всю строку", "Виділити весь рядок", "", ""],
+  ["S", 0, 0, "Сохранить файл", "Зберегти файл", "В Google сохранять не нужно — всё сохраняется само.", "У Google зберігати не треба — усе зберігається саме.", null, "x"],
+  ["=", 3, 0, "Автосумма", "Автосума", "Excel сам подставит =SUM(…) над выделенным.", "Excel сам підставить =SUM(…) над виділеним.", null, "x"],
+  ["L", 1, 0, "Включить или выключить фильтр", "Увімкнути або вимкнути фільтр", "", "", null, "x"],
+];
+// mods: 0 Ctrl, 1 Ctrl+Shift, -1 без модификаторов, 2 Shift, 3 Alt
+const kName = (key, m) => (m === 0 ? "Ctrl+" : m === 1 ? "Ctrl+Shift+" : m === 2 ? "Shift+" : m === 3 ? "Alt+" : "") + key;
+function comboOf(e) { const c = e.code || ""; let key = /^Key[A-Z]$/.test(c) ? c.slice(3) : /^Digit\d$/.test(c) ? c.slice(5) : { Semicolon: ";", Equal: "=", ArrowDown: "↓", ArrowUp: "↑", ArrowLeft: "←", ArrowRight: "→", Space: "Space", Home: "Home", End: "End", Enter: "Enter" }[c] || (/^F\d+$/.test(e.key) ? e.key : null);
+  if (!key) return null; const ctrl = e.ctrlKey || e.metaKey; const m = ctrl && e.shiftKey && !e.altKey ? 1 : ctrl && !e.shiftKey && !e.altKey ? 0 : !ctrl && e.shiftKey && !e.altKey ? 2 : !ctrl && !e.shiftKey && e.altKey ? 3 : !ctrl && !e.shiftKey && !e.altKey ? -1 : 9; return [key, m]; }
+let keysOff = null;
+function keysPage() { L = null; runId++; document.body.classList.remove("exam", "virt"); const app = $("app");
+  const qs = KEYQ.filter(q => !q[9] || q[9] === mode); let i = 0, miss = 0, score = 0, first = true;
+  app.innerHTML = `<div class="lhead v6"><a class="back" href="#home">${I("← Все уроки", "← Усі уроки")}</a><div class="lt"><h1>⌨ ${I("Тест: горячие клавиши", "Тест: гарячі клавіші")}</h1></div><div class="tops">${modeSw()}${themeBtn()}</div></div>
+  <p>${I("Нажмите на клавиатуре нужное сочетание. Ничего не сломается — страница только проверяет. Раскладка (рус/англ) не важна.", "Натисніть на клавіатурі потрібне поєднання. Нічого не зламається — сторінка лише перевіряє. Розкладка (укр/англ) не важлива.")} ${I("Сейчас вопросы для", "Зараз питання для")} <b>${mode === "x" ? "Excel" : "Google"}</b>.</p><div class="kq" id="kq"></div>`;
+  wireTop(app); const box = $("kq");
+  const show = () => { if (i >= qs.length) { const best = Math.max(score, +(localStorage.getItem(KEY + "-keys-" + mode) || 0)); try { localStorage.setItem(KEY + "-keys-" + mode, String(best)); } catch (e) {}
+      box.innerHTML = `<div class="kt">${score === qs.length ? "🏆 " : ""}${I("Готово", "Готово")}: ${score} / ${qs.length} ${I("с первой попытки", "з першої спроби")}</div><div class="kn">${I("Лучший результат", "Найкращий результат")}: ${best} / ${qs.length}</div><ul class="kres">${qs.map(q => `<li><kbd>${kName(q[0], q[1])}</kbd> — ${esc(I(q[3], q[4]))}</li>`).join("")}</ul><div><button class="btn primary" id="kagain">${I("Пройти ещё раз", "Пройти ще раз")}</button> <a class="btn" href="#home">${I("К урокам", "До уроків")}</a></div>`;
+      $("kagain").onclick = () => keysPage(); return; }
+    const q = qs[i]; miss = 0; first = true;
+    box.innerHTML = `<div class="kn">${I("Вопрос", "Питання")} ${i + 1} ${I("из", "з")} ${qs.length}</div><div class="kt">${esc(I(q[3], q[4]))}</div><div class="kpress" id="kpress">${I("Нажмите сочетание…", "Натисніть поєднання…")}</div><div class="kmsg" id="kmsg"></div><div><button class="btn" id="kshow">💡 ${I("Показать ответ", "Показати відповідь")}</button> <button class="btn" id="kskip">${I("Пропустить", "Пропустити")}</button></div>`;
+    $("kshow").onclick = () => { first = false; $("kmsg").className = "kmsg"; $("kmsg").innerHTML = `${I("Ответ", "Відповідь")}: <kbd>${kName(q[0], q[1])}</kbd>. ${I("Нажмите его", "Натисніть її")}.`; };
+    $("kskip").onclick = () => { statTry("k1-" + i, false); i++; show(); }; };
+  const onKey = e => { if (location.hash !== "#keys") { removeEventListener("keydown", onKey, true); return; } if (i >= qs.length) return; const c = comboOf(e); if (!c) return; if (["Control", "Shift", "Alt", "Meta"].includes(e.key)) return;
+    e.preventDefault(); e.stopPropagation(); const q = qs[i]; const ok = (c[0] === q[0] && c[1] === q[1]) || (q[8] || []).some(a => a[0] === c[0] && (a[1] === c[1] || (a[1] === 0 && a[2] && c[1] === 9 && e.altKey)));
+    $("kpress").textContent = I("Вы нажали: ", "Ви натиснули: ") + kName(c[0], c[1] === 9 ? 0 : c[1]).replace("Ctrl+", e.altKey && c[1] === 9 ? "Ctrl+Alt+" : "Ctrl+");
+    if (ok) { if (first) score++; statTry("k1-" + i, true); const m = $("kmsg"); m.className = "kmsg ok"; m.innerHTML = `✓ ${I("Верно", "Правильно")}: <kbd>${kName(q[0], q[1])}</kbd>${I(q[5], q[6]) ? " — " + esc(I(q[5], q[6])) : ""}`; const n = i; setTimeout(() => { if (i === n) { i++; show(); } }, 1500); }
+    else { first = false; miss++; statTry("k1-" + i, false); const m = $("kmsg"); m.className = "kmsg bad"; m.innerHTML = miss >= 2 ? `${I("Не то. Подсказка", "Не те. Підказка")}: <kbd>${kName(q[0], q[1])}</kbd>` : I("Не то сочетание, попробуйте ещё раз.", "Не те поєднання, спробуйте ще раз."); } };
+  if (keysOff) keysOff(); addEventListener("keydown", onKey, true); keysOff = () => removeEventListener("keydown", onKey, true); show(); window.scrollTo(0, 0); }
+
 function plw(n, f) { const m10 = n % 10, m100 = n % 100; return f[m10 === 1 && m100 !== 11 ? 0 : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 1 : 2]; }
 const stepsW = n => plw(n, I(["шаг", "шага", "шагов"], ["крок", "кроки", "кроків"]));
 function checkHtml() { if (WORDM) return ""; buildVirt(); if (!VIRT.length) return ""; const pct = l => { const n = l.steps.length - 1; let p = 0; for (let i = 0; i < n; i++) if (passed.has(l.id + "-" + i)) p++; return [p, n]; };
-  return `<div class="stage-h"><h2>🎯 ${I("Проверь себя", "Перевір себе")}</h2><span>${I("задачи без подсказок, как на работе", "задачі без підказок, як на роботі")}</span></div><div class="cards">${VIRT.map(l => { const [p, n] = pct(l); return `<article class="lcard chk ${p === n ? "full" : ""}"><div class="top"><span class="n">${l.exam ? "🎓" : "🔎"}</span><div><h3><a href="#${l.id}-1">${esc(l.title)}</a></h3><div class="lgoal">${esc(l.goal)}</div></div></div><div class="dots"><span class="pct">${p} / ${n}</span></div></article>`; }).join("")}</div>`; }
+  return `<div class="chk-sec"><div class="stage-h"><h2>🎯 ${I("Проверь себя", "Перевір себе")}</h2><span>${I("задачи без подсказок, как на работе", "задачі без підказок, як на роботі")}</span></div><div class="cards">${VIRT.map(l => { const [p, n] = pct(l); return `<article class="lcard chk ${p === n ? "full" : ""}"><div class="top"><span class="n">${l.exam ? "🎓" : "🔎"}</span><div><h3><a href="#${l.id}-1">${esc(l.title)}</a></h3><div class="lgoal">${esc(l.goal)}</div></div></div><div class="dots"><span class="pct">${p} / ${n}</span></div></article>`; }).join("")}<article class="lcard chk"><div class="top"><span class="n">⌨</span><div><h3><a href="#keys">${I("Тест: горячие клавиши", "Тест: гарячі клавіші")}</a></h3><div class="lgoal">${I("Ctrl+Z, Ctrl+H, F4 и ещё полтора десятка — нажимаете, страница проверяет", "Ctrl+Z, Ctrl+H, F4 і ще півтора десятка — натискаєте, сторінка перевіряє")}</div></div></div><div class="dots"><span class="pct">${(() => { try { return (localStorage.getItem(KEY + "-keys-" + mode) || 0) + " / " + KEYQ.filter(q => !q[9] || q[9] === mode).length; } catch (e) { return ""; } })()}</span></div></article></div></div>`; }
 function homePage() {
   L = null; runId++; const app = $("app"); document.body.classList.remove("exam", "virt");
   const cnt = l => { const n = l.steps.length; let p = 0, s = 0; l.steps.forEach((x, i) => { const k = stOf(l, i); if (k === "ok") p++; else if (k === "seen") s++; }); return { n, p, s }; };
@@ -1943,15 +2033,15 @@ function homePage() {
   app.innerHTML = `<div class="home-head"><div><div class="eyebrow">${CFG.eyebrow || I("Бесплатный курс · Михайло Лижин · CC BY 4.0", "Безкоштовний курс · Михайло Лижин · CC BY 4.0")}</div><h1>${CFG.h1 || I("Живой курс: Google Таблицы и Excel", "Живий курс: Google Таблиці та Excel")}</h1>
     <p>${CFG.intro || I("Нажмите «Показать» — курсор сам покажет, куда кликнуть и что напечатать. Потом повторите сами, страница проверит.", "Натисніть «Показати» — курсор сам покаже, куди клацнути й що надрукувати. Потім повторіть самі, сторінка перевірить.")} ${I("Всего", "Усього")} ${LESSONS.length} ${plw(LESSONS.length, I(["урок", "урока", "уроков"], ["урок", "уроки", "уроків"]))} ${I("и", "і")} ${total} ${stepsW(total)}.</p></div>
     </div>
-    <div class="homebar">${(() => { for (const l of LESSONS) for (let i = 0; i < l.steps.length; i++) if (stOf(l, i) !== "ok") return tp ? `<a class="btn primary contbtn" href="#${l.id}-${i + 1}">▶ ${I("Продолжить", "Продовжити")}: ${esc(l.title)} · ${I("шаг", "крок")} ${i + 1}</a>` : `<a class="btn primary contbtn" href="#${l.id}-1">▶ ${I("Начать с первого урока", "Почати з першого уроку")}</a>`; return ""; })()}<div class="tops">${modeSw()}${themeBtn()}</div></div>
+    <div class="homebar">${(() => { for (const l of LESSONS) for (let i = 0; i < l.steps.length; i++) if (stOf(l, i) !== "ok") return tp ? `<a class="btn primary contbtn" href="#${l.id}-${i + 1}">▶ ${I("Продолжить", "Продовжити")}: ${esc(l.title)} · ${I("шаг", "крок")} ${i + 1}</a>` : `<a class="btn primary contbtn" href="#${l.id}-1">▶ ${I("Начать с первого урока", "Почати з першого уроку")}</a>`; return ""; })()}<div class="tops">${easyBtn()}${modeSw()}${themeBtn()}</div></div>${easyBar()}
     <div class="hsearch"><input id="hs" type="search" placeholder="${I("🔍 Поиск по урокам и шагам: SUM, ВПР, фильтр, процент…", "🔍 Пошук по уроках і кроках: SUM, VLOOKUP, фільтр, відсоток…")}" aria-label="${I("Поиск", "Пошук")}"><span id="hs-n"></span><a class="btn sm2" href="#gloss">📖 ${I("Словарик", "Словник")}</a></div><div class="myprog"><b>${I("Мой прогресс", "Мій прогрес")}: ${tp} ${I("из", "з")} ${total}</b><div class="bar big"><i style="width:${Math.round(100 * tp / total)}%"></i></div><span>${IN_APP() ? I("Шаг засчитан, когда вы сами выполнили задание или посмотрели шаг без задания. Прогресс сохраняется сам — в папке " + (window.kursApp.folder || "Документы\\Живой курс") + ".", "Крок зараховано, коли ви самі виконали завдання або переглянули крок без завдання. Прогрес зберігається сам — у папці " + (window.kursApp.folder || "Документи\\Живой курс") + ".") : I("Шаг засчитан, когда вы сами выполнили задание или посмотрели шаг без задания. Прогресс хранится в этом браузере.", "Крок зараховано, коли ви самі виконали завдання або переглянули крок без завдання. Прогрес зберігається в цьому браузері.")}</span></div>${statsMini()}${reviewHtml()}${fsBar()}${IN_APP() ? "" : `<details class="bk" id="bk"><summary>💾 ${I("Сохранить или перенести прогресс", "Зберегти або перенести прогрес")}</summary><p>${I("Прогресс хранится в этом браузере. Если почистить историю, он пропадёт. Сохраните его в файл или код — потом восстановите здесь или на другом компьютере.", "Прогрес зберігається в цьому браузері. Якщо почистити історію, він зникне. Збережіть його у файл або код — потім відновіть тут або на іншому комп’ютері.")}</p>
     <div class="bk-row"><button class="btn primary" id="bk-save">${I("Сохранить в файл", "Зберегти у файл")}</button><button class="btn" id="bk-copy">${I("Скопировать код", "Скопіювати код")}</button><label class="btn">${I("Загрузить файл", "Завантажити файл")}<input type="file" id="bk-file" accept=".json,application/json" hidden></label><button class="btn" id="bk-apply">${I("Восстановить из кода", "Відновити з коду")}</button></div>
     <textarea id="bk-code" hidden rows="3" spellcheck="false"></textarea><div class="msg" id="bk-msg" role="status"></div></details>`}
     ${st1.length ? `<div class="stage-h"><h2>${(CFG.st1 || [])[0] || I("Этап 1. Для новичка", "Етап 1. Для новачка")}</h2><span>${(CFG.st1 || [])[1] || I("с нуля до ВПР и сводной", "з нуля до VLOOKUP і зведеної")}</span>${sp(st1)}</div><div class="cards">${st1.map(card).join("")}</div>` : ""}
-    ${st2.length ? `<div class="stage-h"><h2>${(CFG.st2 || [])[0] || I("Этап 2. Продвинутый", "Етап 2. Просунутий")}</h2><span>${(CFG.st2 || [])[1] || I("ЕСЛИ, фильтры, даты, текст, диаграммы", "IF, фільтри, дати, текст, діаграми")}</span>${sp(st2)}</div><div class="cards">${st2.map(card).join("")}</div>` : ""}
+    ${st2.length ? `<div class="stage-h s2h"><h2>${(CFG.st2 || [])[0] || I("Этап 2. Продвинутый", "Етап 2. Просунутий")}</h2><span>${(CFG.st2 || [])[1] || I("ЕСЛИ, фильтры, даты, текст, диаграммы", "IF, фільтри, дати, текст, діаграми")}</span>${sp(st2)}</div><div class="cards s2c">${st2.map(card).join("")}</div>` : ""}
     ${checkHtml()}
     <footer>${CFG.footer || I("Курс бесплатный. Можно делиться с указанием автора. Тренажёры и PDF лежат рядом с этим файлом.", "Курс безкоштовний. Можна ділитися із зазначенням автора. Тренажери й PDF лежать поруч із цим файлом. Працюєте в російському Excel? Угорі натисніть «Функції: СУММ» — назви функцій стануть російськими.")}</footer>`;
-  wireTop(app); wireBackup(); wireSearch(); app.querySelectorAll("[data-rv]").forEach(a => a.onclick = () => { REVIEW = a.dataset.rv; }); if ($("fs-new")) $("fs-new").onclick = () => fileConnect(false); if ($("fs-open")) $("fs-open").onclick = () => fileConnect(true); if ($("fs-resume")) $("fs-resume").onclick = fileResume;
+  wireEasy(app); wireTop(app); wireBackup(); wireSearch(); app.querySelectorAll("[data-rv]").forEach(a => a.onclick = () => { REVIEW = a.dataset.rv; }); if ($("fs-new")) $("fs-new").onclick = () => fileConnect(false); if ($("fs-open")) $("fs-open").onclick = () => fileConnect(true); if ($("fs-resume")) $("fs-resume").onclick = fileResume;
 }
 function wireSearch() { const q = $("hs"); if (!q) return; const go = () => { const v = q.value.trim().toLowerCase(); let n = 0;
   document.querySelectorAll(".lcard").forEach(c => { const lis = [...c.querySelectorAll(".ksteps li")]; let hit = !v || c.dataset.q.includes(v); let sh = 0;
@@ -1982,12 +2072,12 @@ LESSONS.forEach(l => { const m = (typeof META !== "undefined" && META[l.id]) || 
   if (!l.steps.some(s => s.recap)) { const last = [...l.steps].reverse().find(s => s.sheet); l.steps.push({ recap: true, t: I("Итог урока", "Підсумок уроку"), sheet: last && last.sheet, text: "", run: [["say", I("Вот что получилось за урок: на экране — результат всех шагов.", "Ось що вийшло за урок: на екрані — результат усіх кроків.")], ["wait", 1500]] }); } });
 try { const th = localStorage.getItem(KEY + "-theme"); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
 
-function route() { if (location.hash === "#gloss") return glossPage(); if (location.hash === "#stats") return statsPage(); const m = (location.hash || "").match(/^#([a-z]\d+)(?:-(\d+))?$/); if (m) lessonPage(m[1], +m[2] || 1); else homePage(); }
+function route() { if (location.hash === "#gloss") return glossPage(); if (location.hash === "#stats") return statsPage(); if (location.hash === "#keys") return keysPage(); if (keysOff) { keysOff(); keysOff = null; } const m = (location.hash || "").match(/^#([a-z]\d+)(?:-(\d+))?$/); if (m) lessonPage(m[1], +m[2] || 1); else homePage(); }
 try { const m = localStorage.getItem(KEY + "-mode"); if (m === "x" || m === "g") mode = m; } catch (e) {}
 addEventListener("hashchange", () => { const m = (location.hash || "").match(/^#([a-z]\d+)(?:-(\d+))?$/); if (m && L && m[1] === L.id) { const s = (+m[2] || 1) - 1; if (s !== stepIx) { stepIx = s; setupStep(s); } } else route(); });
 addEventListener("resize", () => { if (L) { fitScreen(); paintSel(); if (edit) paintEdit(); } }); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => applyTheme(document.documentElement.dataset.theme));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (L) { fitScreen(); paintSel(); } });
-route(); cloudInit(); fileInit();
+applyEasy(); route(); cloudInit(); fileInit();
 window.__examAns = () => { const t = tryOf(L.steps[stepIx]); return t && FX.show(t.ans, FL()); };
 window.__kurs = { LESSONS, setupStep: i => setupStep(i), play, go: (id, s) => { location.hash = "#" + id + "-" + s; }, open: (id, s) => lessonPage(id, s), speed: v => speed = v, state: () => book, cur: () => cur, val: (sh, ref) => { const s = book.sheets[sh]; const d = computeSheet(s); return d[ref]; }, mode: setMode, voice: v => setVoice(v), playing: () => playing, tryOf: i => tryOf(L.steps[i]), passed: () => [...passed] };
 })();
