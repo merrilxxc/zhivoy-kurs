@@ -108,7 +108,7 @@ function buildMenu() {
       { label: "Во весь экран", accelerator: "F11", role: "togglefullscreen" },
     ] },
     { label: "Справка", submenu: [
-      { label: "Как пользоваться (видео, 2 минуты)", click: () => { if (win) win.loadFile(path.join(__dirname, "launcher.html"), { search: "intro=1" }); } },
+      { label: "Как пользоваться (видео, 1,5 минуты)", click: () => { if (win) win.loadFile(path.join(__dirname, "launcher.html"), { search: "intro=1" }); } },
       { type: "separator" },
       { label: "Проверить обновления", click: () => checkUpdates(true) },
       { label: "Открыть папку с прогрессом", click: () => { fs.mkdirSync(DIR, { recursive: true }); shell.openPath(DIR); } },

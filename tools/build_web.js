@@ -70,7 +70,7 @@ fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
 <body>
   <h1>Живой курс</h1>
   <p class="sub">Выберите курс. Прогресс сохраняется на этом устройстве сам.</p>
-  <button class="intro" id="intro-b">▶ Как пользоваться <span>· 2 минуты</span></button>
+  <button class="intro" id="intro-b">▶ Как пользоваться <span>· 1,5 минуты</span></button>
   <div class="grid">
     ${cards}
   </div>
