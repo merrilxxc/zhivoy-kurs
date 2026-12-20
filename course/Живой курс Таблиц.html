@@ -520,6 +520,59 @@ kbd{display:inline-block;font:600 15px var(--f-mono);background:var(--bg);border
   .home-head h1{font-size:24px;overflow-wrap:anywhere}
   footer{padding-bottom:70px}
 }
+/* v11.1: компактный урок на телефоне */
+@media (max-width:760px){
+  .lhead.v6{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
+  .lhead.v6 .back{order:1;padding:6px 10px;font-size:14px}
+  .lhead.v6 .tops{order:2;flex:1;flex-wrap:nowrap!important;justify-content:flex-end;gap:4px;min-width:0}
+  .lhead.v6 .lt{order:3;flex-basis:100%}
+  .lhead.v6 .lt .eyebrow{display:none}.lhead.v6 h1{font-size:18px!important;margin:0;line-height:1.25}
+  .modewrap .ml,.fnsw .ml{display:none!important}
+  .mode button{padding:5px 8px!important;font-size:12.5px!important;white-space:nowrap}
+  .mode button::before{display:none!important}
+  .fnsw{padding:2px!important}.fnsw button{padding:4px 7px!important;font-size:12px!important}
+  .tops .btn,.tops button.theme,#theme{min-height:32px;padding:4px 8px}
+  .lstrip{padding:6px 8px!important;gap:4px!important}
+  .lstrip .goal{display:none}.lstrip .srow>*:not(.goal){flex:none}
+  .lstrip .srow{flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto}
+  #xl-btn{display:none}
+  nav.steps.strip button{padding:4px 8px!important}
+  .sbar{flex-wrap:wrap;gap:4px!important;padding:6px!important}
+  .sbar .btn{min-height:36px!important;padding:4px 10px!important;font-size:14px!important}
+  .sbar .speed{font-size:0}.sbar .speed select{font-size:13px}
+  .sbar .vol input{display:none}
+  main.player>.side{display:flex!important;flex-direction:column}
+  main.player>.side>.try{order:-1}
+  .try{padding:10px!important}.try .tq{font-size:15px!important}
+  .stepcard{padding:12px!important}.stepcard h2{font-size:17px!important}
+  body.has-try .try{box-shadow:0 0 0 3px var(--accent-soft)}
+}
+@media (max-width:760px){
+  .lhead.v6 .back{font-size:0!important;padding:6px 12px!important}.lhead.v6 .back::before{content:"←";font-size:18px}
+  .lhead.v6 .modewrap{flex-wrap:nowrap!important;gap:4px}
+  .lhead.v6 .mode button{padding:4px 7px!important;font-size:12px!important}
+  nav.steps.strip button{font-size:12.5px!important}
+  #viewb{display:none!important}
+  .sbar .btn{min-height:34px!important;padding:3px 9px!important;font-size:13.5px!important}
+  .sbar #play{flex:1}
+}
+@media (max-width:760px){
+  .sbar #play{flex:none}
+  .sbar .speed,.sbar .vol{margin-left:auto}
+  body:not(.playing) #sub{display:none}
+  #sub{font-size:14px!important;padding:6px 10px!important}
+  .lstrip{border-left-width:3px!important}
+  .lstrip nav.steps.strip{border:0!important;padding:0!important;background:none!important}
+  .lhead.v6 h1{font-size:16.5px!important}
+}
+@media (max-width:760px){
+  .sbar #play,.sbar #selfb{font-size:13px!important;padding:3px 8px!important}
+  .sbar #prev,.sbar #next{padding:3px 8px!important;min-width:0}
+  .sbar .speed,.sbar .vol{margin-left:0}
+  .sbar .vol{margin-left:auto}
+  .lstrip{padding:4px 6px!important}
+}
+@media (max-width:760px){.sbar #play{min-width:0!important;width:auto!important}.sbar .spacer{display:none!important}.sbar .vol{margin-left:0}}
 
 </style>
 <div class="wrap" id="app"></div>
@@ -1578,7 +1631,7 @@ function placeDock() { const p = $("ov") && $("ov").querySelectorAll(".panel.doc
 function saveDock(spec, vals) { if (!book.dock) book.dock = {}; const dk = book.dock[cur] || DOCK0(); dk.title = spec.title;
   (spec.rows || []).forEach((r, i) => { if (r.label === undefined) return; const v = vals[i] ?? r.value ?? r.pre ?? ""; const x = dk.rows.find(q => q.label === r.label); if (x) { x.v = v; return; } const base = dk.rows.find(q => r.label.startsWith(q.label + ":")); if (base) { if (/^[A-Z]+$/.test(v) && base.v.includes("·")) base.v = base.v.replace(/·.*$/, "· " + v); else base.v = (base.v ? base.v + " · " : "") + v; return; } dk.rows.push({ label: r.label, v }); }); book.dock[cur] = dk; }
 function renderGrid(s) {
-  DISP = computeSheet(s); let NC = s.ncols, NR = s.nrows; if (VIEW === "full" && $("fit")) { NR = Math.max(s.nrows + 3, 16); const Sg = Math.max(0.5, Math.min(1, availH() / (215 + NR * 25))); const fw = $("fit").clientWidth / Sg - 40; let w = 36; for (let c = 1; c <= s.ncols; c++) w += (s.widths[colL(c)] || (c === 1 ? 120 : 90)); while (w < fw && NC < 26) { NC++; w += 90; }
+  DISP = computeSheet(s); let NC = s.ncols, NR = s.nrows; if (VIEW === "full" && $("fit")) { NR = innerWidth < 760 ? s.nrows + 1 : Math.max(s.nrows + 3, 16); const Sg = Math.max(0.5, Math.min(1, availH() / (215 + NR * 25))); const fw = $("fit").clientWidth / Sg - 40; let w = 36; for (let c = 1; c <= s.ncols; c++) w += (s.widths[colL(c)] || (c === 1 ? 120 : 90)); while (w < fw && NC < 26) { NC++; w += 90; }
     }
   const tb = h("table", "sh"), cg = h("colgroup"); cg.appendChild(h("col")); cg.lastChild.style.width = "36px";
   for (let c = 1; c <= NC; c++) { const col = h("col"); const L_ = colL(c); col.style.width = (s.widths[L_] || (c === 1 ? 120 : 90)) + "px"; cg.appendChild(col); }
