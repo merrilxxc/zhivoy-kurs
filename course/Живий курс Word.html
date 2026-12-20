@@ -613,6 +613,35 @@ html[data-theme=dark] .wordm .wpb span{background:#fff}
 @media (max-width:760px){.sbar #play{min-width:0!important;width:auto!important}.sbar .spacer{display:none!important}.sbar .vol{margin-left:0}}
 
 
+/* v11.2 */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chiph{flex-basis:100%;font-size:13px;color:var(--muted)}
+.chip{font:600 16px var(--f-mono);min-width:42px;min-height:42px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);touch-action:manipulation}
+.chip.fn{color:var(--accent);border-color:var(--accent)}
+.chip.k{background:var(--bg)}.chip.k.on{background:var(--accent);color:var(--accent-ink)}
+.chip:active{transform:scale(.95)}
+@media (max-width:760px){
+  .lhead.v6 .tops .modewrap,.lhead.v6 .tops .fnsw{display:none!important}
+  .lhead.v6{flex-wrap:nowrap!important}
+  .lhead.v6 .lt{order:2!important;flex:1 1 auto!important;flex-basis:auto!important;min-width:0}
+  .lhead.v6 .tops{order:3!important;flex:none!important}
+  .lhead.v6 h1{font-size:15.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #app:has(> .home-head){display:flex;flex-direction:column;gap:12px}
+  #app:has(> .home-head)>*{order:5}
+  #app:has(> .home-head)>.home-head{order:0}#app:has(> .home-head)>.homebar{order:1}
+  #app:has(> .home-head)>.stage-h,#app:has(> .home-head)>.cards{order:2}
+  #app:has(> .home-head)>.myprog{order:3}
+  .myprog>span{display:none}.myprog{padding:8px 12px!important}
+  .review p{display:none}.review ol{margin:4px 0;padding-left:20px;font-size:14px}.review{padding:10px 12px!important}
+  .home-head p{font-size:14px}
+  .lcard{padding:10px 12px!important}.lcard .lgoal{display:none}
+}
+@media (max-width:760px){
+  .home-head .eyebrow,.home-head p{display:none}.home-head h1{font-size:21px!important;margin:0}
+  .stage-h{padding:8px 12px!important}.stage-h h2{font-size:18px!important}.stage-h>span:not(.sprog){display:none}
+  .chip{min-width:38px;min-height:38px;font-size:15px;padding:4px 8px}.chips{gap:5px}.chiph{font-size:12.5px}
+}
+
 </style>
 <div class="wrap" id="app"></div>
 <script>
@@ -1766,7 +1795,7 @@ async function setupStep(i) {
   $("try").hidden = !t; $("try").className = "try" + (t ? " t-" + t.type : ""); document.body.classList.toggle("has-try", !!t);
   if (t) { $("try-h").textContent = t.type === "q" ? I("📝 Задание: проверьте себя", "📝 Завдання: перевірте себе") : I("📝 Задание: теперь сами", "📝 Завдання: тепер самі"); $("try-text").innerHTML = rich(t.task);
     $("try-row").hidden = t.type !== "f"; $("q-row").hidden = t.type !== "q"; $("try-ans").textContent = I("💡 Подсказка", "💡 Підказка"); $("q-hint").textContent = I("💡 Подсказка", "💡 Підказка"); $("selfb").hidden = !t; $("try-in").value = drafts[L.id + "-" + i] || ""; $("try-in").className = ""; $("try-msg").textContent = passed.has(L.id + "-" + i) ? I("✓ Уже выполнено", "✓ Уже виконано") : ""; $("try-msg").className = "msg" + (passed.has(L.id + "-" + i) ? " ok" : ""); $("try-hint").textContent = ""; }
-  if (!t) $("selfb").hidden = true; hints[L.id + "-" + i] = 0;
+  if (!t) $("selfb").hidden = true; hints[L.id + "-" + i] = 0; setupChips(t);
   if (t && REVIEW === L.id + "-" + i) { $("try-in").value = ""; $("try-msg").className = "msg"; $("try-msg").textContent = I("🔁 Повторение: решите это задание ещё раз, не подглядывая.", "🔁 Повторення: розв’яжіть це завдання ще раз, не підглядаючи."); } REVIEW = null; clearHov(); wireHover($("s-text")); wireHover($("try-text"));
   $("prev").disabled = i === 0; $("next").disabled = i === L.steps.length - 1; $("play").textContent = I("▶ Показать", "▶ Показати");
   $("endnav").hidden = i !== L.steps.length - 1; if ($("nextfab")) $("nextfab").hidden = i !== L.steps.length - 1; drawSteps(); $("stage").classList.toggle("pick", !!t && t.type === "f"); $("stage").classList.toggle("quiz", !!t && t.type === "q"); if (WORDM) await wStepInit(t); fitScreen();
@@ -1869,7 +1898,7 @@ function refAt(el) { const td = el.closest("td[data-ref]"); if (td) return { ref
 function insertRef(txt) { const inp = $("try-in"); pushHist(inp.value); let v = inp.value, a = inp.selectionStart ?? v.length, z = inp.selectionEnd ?? v.length; if (!v) { v = "="; a = z = 1; }
   if (a === z) { const before = v.slice(0, a); const mref = before.match(/(\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?|[A-Za-z]{1,3}:[A-Za-z]{1,3})$/);
     if (mref && /[=(;,+\-*/&<>^:\s]$/.test(before.slice(0, before.length - mref[0].length))) a = before.length - mref[0].length;
-    else if (!/[=(;,+\-*/&<>^\s]$/.test(before)) { const m = $("try-msg"); m.className = "msg"; m.textContent = I("Формула уже закрыта. Чтобы добавить ячейку, поставьте курсор в нужное место или допишите «;» или «+».", "Формулу вже закрито. Щоб додати клітинку, поставте курсор у потрібне місце або допишіть «;» чи «+»."); inp.focus(); return; } }
+    else if (!/[=(;,+\-*/&<>^:\s]$/.test(before)) { const m = $("try-msg"); m.className = "msg"; m.textContent = I("Формула уже закрыта. Чтобы добавить ячейку, поставьте курсор в нужное место или допишите «;» или «+».", "Формулу вже закрито. Щоб додати клітинку, поставте курсор у потрібне місце або допишіть «;» чи «+»."); inp.focus(); return; } }
   inp.value = v.slice(0, a) + txt + v.slice(z); const p = a + txt.length; inp.focus(); inp.setSelectionRange(p, p); livePreview(); saveDraft(); }
 function livePreview() { const t = fTry(); if (!t) return; const inp = $("try-in"); if (t.sheet && cur !== t.sheet) { cur = t.sheet; render(); }
   edit = inp.value ? { ref: t.ref, text: inp.value, caret: inp.selectionStart ?? inp.value.length } : null; if (!edit) { sel = null; paintSel(); } else { sel = [t.ref, t.ref]; paintSel(); } paintEdit(); }
@@ -1994,7 +2023,7 @@ function lessonPage(id, step) {
     <section class="card stepcard" aria-live="polite"><h2 id="s-title"></h2><div id="s-text"></div>${L.trainer ? `<div class="hintline">${I("В тренажёре: лист", "У тренажері: аркуш")} «${esc(L.trainer)}».</div>` : ""}</section>
       <div class="try" id="try" hidden><div class="tq"><b id="try-h"></b> <span id="try-text"></span></div>
         <div class="row" id="try-row"><input id="try-in" autocomplete="off" spellcheck="false" aria-label="${I("Ваша формула", "Ваша формула")}" placeholder="${I("=… можно кликать и выделять ячейки на таблице", "=… можна клацати й виділяти клітинки в таблиці")}"><button class="btn primary sm2" id="try-go">${I("Проверить", "Перевірити")}</button><button class="btn sm2" id="try-ans">${I("💡 Подсказка", "💡 Підказка")}</button></div>
-        <div class="msg" id="try-msg" role="status"></div><div class="hintline" id="try-hint"></div><div class="qrow" id="q-row"><button class="btn sm2" id="q-hint">${I("💡 Подсказка", "💡 Підказка")}</button></div><div class="qrow" id="w-row" hidden><button class="btn primary sm2" id="w-go">${I("Проверить", "Перевірити")}</button><button class="btn sm2" id="w-hint">${I("💡 Подсказка", "💡 Підказка")}</button><button class="btn sm2" id="w-reset" title="${I("Вернуть документ к началу задания", "Повернути документ до початку завдання")}">↺ ${I("Заново", "Заново")}</button></div></div>
+        <div class="chips" id="chips" hidden></div><div class="msg" id="try-msg" role="status"></div><div class="hintline" id="try-hint"></div><div class="qrow" id="q-row"><button class="btn sm2" id="q-hint">${I("💡 Подсказка", "💡 Підказка")}</button></div><div class="qrow" id="w-row" hidden><button class="btn primary sm2" id="w-go">${I("Проверить", "Перевірити")}</button><button class="btn sm2" id="w-hint">${I("💡 Подсказка", "💡 Підказка")}</button><button class="btn sm2" id="w-reset" title="${I("Вернуть документ к началу задания", "Повернути документ до початку завдання")}">↺ ${I("Заново", "Заново")}</button></div></div>
     </aside>
     <div class="endnav" id="endnav" hidden>${nxt ? `<a class="btn primary" href="#${nxt.id}-1">${I("Следующий урок", "Наступний урок")}: ${esc(nxt.title)} →</a>` : ""}<a class="btn" href="#home">${I("Все уроки", "Усі уроки")}</a></div>
   </main></div>${nxt ? `<a class="nextfab" id="nextfab" hidden href="#${nxt.id}-1"><b>${I("Следующий урок", "Наступний урок")} →</b><small>${esc(nxt.title)}</small></a>` : ""}`;
@@ -2667,6 +2696,25 @@ function keysPage() { L = null; runId++; document.body.classList.remove("exam", 
     if (ok) { if (first) score++; statTry("k1-" + i, true); const m = $("kmsg"); m.className = "kmsg ok"; m.innerHTML = `✓ ${I("Верно", "Правильно")}: <kbd>${kName(q[0], q[1])}</kbd>${I(q[5], q[6]) ? " — " + esc(I(q[5], q[6])) : ""}`; const n = i; setTimeout(() => { if (i === n) { i++; show(); } }, 1500); }
     else { first = false; miss++; statTry("k1-" + i, false); const m = $("kmsg"); m.className = "kmsg bad"; m.innerHTML = miss >= 2 ? `${I("Не то. Подсказка", "Не те. Підказка")}: <kbd>${kName(q[0], q[1])}</kbd>` : I("Не то сочетание, попробуйте ещё раз.", "Не те поєднання, спробуйте ще раз."); } };
   if (keysOff) keysOff(); addEventListener("keydown", onKey, true); keysOff = () => removeEventListener("keydown", onKey, true); show(); window.scrollTo(0, 0); }
+
+/* v11.2: ввод формулы пальцем — кнопки-варианты вместо клавиатуры */
+const TOUCH = matchMedia("(pointer:coarse)").matches; let kbOn = false;
+function insText(txt) { const inp = $("try-in"); pushHist(inp.value); let v = inp.value, a = inp.selectionStart ?? v.length, z = inp.selectionEnd ?? v.length; if (!v) { v = "="; a = z = 1; } if (document.activeElement !== inp) { a = z = v.length; }
+  inp.value = v.slice(0, a) + txt + v.slice(z); const c = a + txt.length; inp.focus({ preventScroll: true }); inp.setSelectionRange(c, c); livePreview(); }
+function chipsFor(t) { if (!t || t.type !== "f" || !t.ans) return ""; const shown = FX.show(t.ans, FL()); const fns = [...new Set((shown.match(/[A-Za-zА-Яа-яЁё.]+(?=\()/g) || []).map(x => x.toUpperCase()))];
+  const pool = ["SUM", "AVERAGE", "MAX", "MIN", "COUNTA", "IF"].map(n => FL() === "x" ? (FX.RU[n] || n) : n).filter(n => !fns.includes(n));
+  const extra = pool.sort(() => Math.random() - .5).slice(0, Math.max(0, 3 - fns.length)); const all = [...fns, ...extra].sort();
+  const sep = /;/.test(FX.show("=SUM(A1,B1)", FL())) ? ";" : ",";
+  const sym = [")", ":", sep, "+", "-", "*", "/", "$"]; if (/"/.test(shown)) sym.push('"');
+  return all.map(f => `<button type="button" class="chip fn" data-t="${esc(f)}(">${esc(f)}(</button>`).join("") + sym.map(x => `<button type="button" class="chip" data-t="${esc(x)}">${esc(x)}</button>`).join("") +
+    `<button type="button" class="chip k" data-k="bs" aria-label="${I("Стереть", "Стерти")}">⌫</button><button type="button" class="chip k" data-k="kb" aria-label="${I("Клавиатура", "Клавіатура")}">⌨</button>`; }
+function setupChips(t) { const box = $("chips"); if (!box) return; const on = TOUCH && t && t.type === "f"; box.hidden = !on; const inp = $("try-in"); if (!on) { inp.removeAttribute("inputmode"); return; }
+  box.innerHTML = `<div class="chiph">${I("Нажимайте на ячейки и кнопки — печатать не нужно:", "Натискайте на клітинки й кнопки — друкувати не треба:")}</div>` + chipsFor(t); if (!kbOn) inp.setAttribute("inputmode", "none");
+  box.querySelectorAll(".chip").forEach(b => b.addEventListener("pointerdown", e => { e.preventDefault(); const k = b.dataset.k;
+    if (k === "bs") { pushHist(inp.value); const v = inp.value, a = inp.selectionStart ?? v.length, z = inp.selectionEnd ?? v.length; if (a !== z) inp.value = v.slice(0, a) + v.slice(z); else if (a > 0) { inp.value = v.slice(0, a - 1) + v.slice(a); inp.setSelectionRange(a - 1, a - 1); } livePreview(); return; }
+    if (k === "kb") { kbOn = !kbOn; if (kbOn) inp.removeAttribute("inputmode"); else inp.setAttribute("inputmode", "none"); inp.blur(); setTimeout(() => inp.focus(), 50); b.classList.toggle("on", kbOn); return; }
+    if (b.dataset.t === "$") { inp.focus({ preventScroll: true }); f4(inp); return; }
+    insText(b.dataset.t); })); }
 
 function plw(n, f) { const m10 = n % 10, m100 = n % 100; return f[m10 === 1 && m100 !== 11 ? 0 : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 1 : 2]; }
 const stepsW = n => plw(n, I(["шаг", "шага", "шагов"], ["крок", "кроки", "кроків"]));
