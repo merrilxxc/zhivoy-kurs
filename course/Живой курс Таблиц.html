@@ -443,6 +443,8 @@ body.dragging{user-select:none;cursor:col-resize}
 .ftip .fx-t{display:block;font-weight:600}
 .tabs .tabico{min-width:22px;text-align:center;color:#5f6368;font-weight:700;border:0!important;background:none!important}
 .ftext{cursor:help}
+.fnru{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;font:600 12.5px var(--f-text);padding:5px 10px;cursor:pointer}
+.fnru.on{border-color:#2b6cd9;color:#2b6cd9}.fnru[hidden]{display:none}
 
 </style>
 <div class="wrap" id="app"></div>
@@ -1373,7 +1375,8 @@ LESSONS.push({ id: "a10", stage: 2, num: 10, title: "Урок 10. Диаграм
 (() => {
 const $ = id => document.getElementById(id);
 const CFG = (typeof KURS !== "undefined") ? KURS : {}; const UAL = CFG.lang === "ua"; const I = (ru, ua) => UAL ? ua : ru;
-const KEY = CFG.key || "zhivoy-kurs"; const FL = () => UAL ? "g" : mode;
+const KEY = CFG.key || "zhivoy-kurs"; let FNRU = (() => { try { return localStorage.getItem((CFG.key || "zhivoy-kurs") + "-fnru") === "1"; } catch (e) { return false; } })();
+const FL = () => UAL ? (mode === "x" && FNRU ? "x" : "g") : mode;
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const { colN, colL, parseRef, refStr } = FX;
@@ -2046,7 +2049,7 @@ function qTool(id) { const n = WORDM && id === "font" ? I("шрифт", "шри�
 function qUi(w) {
   if (w.startsWith("tool:")) return qTool(w.slice(5)); if (w.startsWith("menu:")) return { type: "q", target: w, task: I(`Где меню «${w.slice(5)}»? Кликните по нему.`, `Де меню «${w.slice(5)}»? Клацніть по ньому.`) };
   const T = { addr: I("Где видно адрес выделенной ячейки? Кликните туда.", "Де видно адресу виділеної клітинки? Клацніть туди."), fbar: I("Где строка формул? Кликните по ней.", "Де рядок формул? Клацніть по ньому."),
-    tabs: WORDM ? I("Где видно имя документа? Кликните по нему.", "Де видно назву документа? Клацніть по ній.") : I("Где вкладки листов? Кликните по вкладке.", "Де вкладки аркушів? Клацніть по вкладці."), status: I("Где таблица сама показывает сумму выделенного? Кликните туда.", "Де таблиця сама показує суму виділеного? Клацніть туди.") };
+    tabs: WORDM ? I("Где видно имя документа? Кликните по нему.", "Де видно назву документа? Клацніть по ній.") : I("Где вкладки листов? Кликните по вкладке.", "Де вкладки аркушів? Клацніть по вкладці."), status: I("Выделите мышкой числа (например, все оплаты B2:B8). Где таблица сама показала их сумму? Кликните туда.", "Виділіть мишкою числа (наприклад, усі оплати B2:B8). Де таблиця сама показала їхню суму? Клацніть туди.") };
   if (T[w]) return { type: "q", target: w, task: T[w] };
   if (w.startsWith("col:")) return { type: "q", target: w, task: I(`Кликните по букве столбца ${w.slice(4)}.`, `Клацніть по літері стовпця ${w.slice(4)}.`) };
   if (w.startsWith("row:")) return { type: "q", target: w, task: I(`Кликните по номеру строки ${w.slice(4)}.`, `Клацніть по номеру рядка ${w.slice(4)}.`) };
@@ -2062,6 +2065,8 @@ function nameOf(el) { const m = el.closest("[data-menu]"); if (m) return I("ме
 function onStageClick(e) { const st = L && L.steps[stepIx]; const t = st && tryOf(st); if (!t || t.type !== "q" || playing) return;
   const msg = $("try-msg"); const r = $("stage").getBoundingClientRect(); const x = (e.clientX - r.left) / S, y = (e.clientY - r.top) / S;
   const rp = h("div", "ripple"); rp.style.left = x + "px"; rp.style.top = y + "px"; $("ov").appendChild(rp); setTimeout(() => rp.remove(), 600);
+  if (refAt(e.target) && refAt(e.target).ref && !String(t.target).startsWith("cell:")) return;
+  if (t.target === "status" && qHit(t.target, e.target) && !$("status").textContent.trim()) { msg.className = "msg bad"; msg.textContent = I("Место верное! Но сначала выделите мышкой числа (например, все оплаты B2:B8) — тогда здесь появится их сумма.", "Місце правильне! Але спершу виділіть мишкою числа (наприклад, усі оплати B2:B8) — тоді тут з’явиться їхня сума."); return; }
   if (qHit(t.target, e.target)) { msg.className = "msg ok"; msg.textContent = I("Верно! Запомнили, где это.", "Правильно! Запам’ятали, де це."); markPassed(stepIx); }
   else { const qk = L.id + "-" + stepIx; if (!passed.has(qk)) { errs.add(qk); saveErr(); drawSteps(); } msg.className = "msg bad"; msg.textContent = I(`Это ${nameOf(e.target)}. Попробуйте ещё раз — или нажмите «Показать».`, `Це ${nameOf(e.target)}. Спробуйте ще раз — або натисніть «Показати».`); } }
 
@@ -2072,11 +2077,14 @@ function insertRef(txt) { const inp = $("try-in"); let v = inp.value, a = inp.se
   inp.value = v.slice(0, a) + txt + v.slice(z); const p = a + txt.length; inp.focus(); inp.setSelectionRange(p, p); livePreview(); saveDraft(); }
 function livePreview() { const t = fTry(); if (!t) return; const inp = $("try-in"); if (t.sheet && cur !== t.sheet) { cur = t.sheet; render(); }
   edit = inp.value ? { ref: t.ref, text: inp.value, caret: inp.selectionStart ?? inp.value.length } : null; if (!edit) { sel = null; paintSel(); } else { sel = [t.ref, t.ref]; paintSel(); } paintEdit(); }
-function onStageDown(e) { const t = fTry(); if (!t) return; if (e.target.closest && e.target.closest('[data-tool="sum"]')) { e.preventDefault(); sigmaTry(); return; }
+let qPick = null;
+function onStageDown(e) { if (playing && paused) { e.preventDefault(); stopDemo(); return; }
+  { const st0 = L && L.steps[stepIx]; const tq = st0 && tryOf(st0); if (tq && tq.type === "q" && !playing) { const r0 = refAt(e.target); if (r0 && r0.ref) { e.preventDefault(); qPick = { a: r0.ref, b: r0.ref }; sel = [r0.ref, r0.ref]; paintSel(); return; } } }
+  const t = fTry(); if (!t) return; if (e.target.closest && e.target.closest('[data-tool="sum"]')) { e.preventDefault(); sigmaTry(); return; }
   { const r1 = refAt(e.target); const inp = $("try-in"); if (r1 && r1.ref === t.ref && (!inp.value || inp.value === "=")) { e.preventDefault(); inp.focus(); if (!inp.value) inp.value = "="; livePreview(); return; } } const r0 = refAt(e.target); if (!r0) return; e.preventDefault();
   if (r0.col) { insertRef(r0.col + ":" + r0.col); return; } pick = { a: r0.ref, b: r0.ref }; sel = [pick.a, pick.b]; paintSel(); }
-function onStageMove(e) { if (!pick) return; const r0 = refAt(e.target); if (r0 && r0.ref && r0.ref !== pick.b) { pick.b = r0.ref; sel = [pick.a, pick.b]; paintSel(); } }
-function onStageUp() { if (!pick) return; const p = pick; pick = null; const b = bounds(p.a + ":" + p.b); const a1 = refStr(b.c1, b.r1), b1 = refStr(b.c2, b.r2); insertRef(a1 === b1 ? a1 : a1 + ":" + b1); }
+function onStageMove(e) { if (qPick) { const r0 = refAt(e.target); if (r0 && r0.ref && r0.ref !== qPick.b) { qPick.b = r0.ref; sel = [qPick.a, qPick.b]; paintSel(); } return; } if (!pick) return; const r0 = refAt(e.target); if (r0 && r0.ref && r0.ref !== pick.b) { pick.b = r0.ref; sel = [pick.a, pick.b]; paintSel(); } }
+function onStageUp() { if (qPick) { qPick = null; return; } if (!pick) return; const p = pick; pick = null; const b = bounds(p.a + ":" + p.b); const a1 = refStr(b.c1, b.r1), b1 = refStr(b.c2, b.r2); insertRef(a1 === b1 ? a1 : a1 + ":" + b1); }
 function f4(inp) { const v = inp.value, p = inp.selectionStart ?? v.length; const m = v.slice(0, p).match(/(\$?)([A-Za-z]{1,3})(\$?)(\d+)$/); if (!m) return;
   const st = (m[1] ? 1 : 0) * 2 + (m[3] ? 1 : 0); const nx = { 0: 3, 3: 1, 1: 2, 2: 0 }[st]; const rep = (nx & 2 ? "$" : "") + m[2].toUpperCase() + (nx & 1 ? "$" : "") + m[4];
   const a = p - m[0].length; inp.value = v.slice(0, a) + rep + v.slice(p); inp.setSelectionRange(a + rep.length, a + rep.length); livePreview(); }
@@ -2153,13 +2161,14 @@ async function play() {
 }
 
 /* ---------- страницы ---------- */
-function setMode(m) { mode = m; document.body.classList.remove("mode-g", "mode-x"); document.body.classList.add("mode-" + m); document.querySelectorAll(".mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m)); refreshCodes(); if (L && book && !playing) { render(); } try { localStorage.setItem(KEY + "-mode", m); } catch (e) {} }
+function setMode(m) { mode = m; document.body.classList.remove("mode-g", "mode-x"); document.body.classList.add("mode-" + m); fnruUi(); document.querySelectorAll(".mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m)); refreshCodes(); if (L && book && !playing) { render(); } try { localStorage.setItem(KEY + "-mode", m); } catch (e) {} }
 function applyTheme(th) { if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme; document.querySelectorAll(".theme").forEach(b => b.textContent = curTheme() === "dark" ? "☀" : "☾"); }
 function curTheme() { return document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); }
 function toggleTheme() { const nx = curTheme() === "dark" ? "light" : "dark"; applyTheme(nx); try { localStorage.setItem(KEY + "-theme", nx); } catch (e) {} }
-const modeSw = () => `<div class="modewrap"><span class="ml" title="${I("Меню, кнопки и названия функций в уроках будут как в выбранной программе", "Меню, кнопки й назви функцій в уроках будуть як у вибраній програмі")}">${I("Показывать как в:", "Показувати як у:")}</span><div class="mode" role="group" aria-label="${I("Где вы работаете", "Де ви працюєте")}"><button data-m="g">${CFG.mg || I("Google Таблицы", "Google Таблиці")}</button><button data-m="x">${CFG.mx || I("Excel на русском", "Excel")}</button></div></div>`;
+const modeSw = () => `<div class="modewrap"><span class="ml" title="${I("Меню, кнопки и названия функций в уроках будут как в выбранной программе", "Меню, кнопки й назви функцій в уроках будуть як у вибраній програмі")}">${I("Показывать как в:", "Показувати як у:")}</span><div class="mode" role="group" aria-label="${I("Где вы работаете", "Де ви працюєте")}"><button data-m="g">${CFG.mg || I("Google Таблицы", "Google Таблиці")}</button><button data-m="x">${CFG.mx || I("Excel на русском", "Excel")}</button></div>${UAL ? `<button class="fnru" title="Назви функцій у вашому Excel: англійські (SUM) чи російські (СУММ)">ƒ: <span>SUM</span></button>` : ""}</div>`;
 const themeBtn = () => `<button class="theme" title="${I("Светлая / тёмная тема", "Світла / темна тема")}" aria-label="${I("Сменить тему", "Змінити тему")}">☾</button>`;
-function wireTop(app) { app.querySelectorAll(".mode button").forEach(b => b.onclick = () => setMode(b.dataset.m)); app.querySelectorAll(".theme").forEach(b => b.onclick = toggleTheme); setMode(mode); applyTheme(document.documentElement.dataset.theme); }
+function fnruUi() { document.querySelectorAll(".fnru").forEach(b => { b.hidden = mode !== "x"; b.querySelector("span").textContent = FNRU ? "СУММ" : "SUM"; b.classList.toggle("on", FNRU); }); }
+function wireTop(app) { app.querySelectorAll(".fnru").forEach(b => b.onclick = () => { FNRU = !FNRU; try { localStorage.setItem(KEY + "-fnru", FNRU ? "1" : "0"); } catch (e) {} fnruUi(); refreshCodes(); if (L && book && !playing) { render(); const t = tryOf(L.steps[stepIx]); if (t) $("try-text").innerHTML = rich(t.task); } }); app.querySelectorAll(".mode button").forEach(b => b.onclick = () => setMode(b.dataset.m)); app.querySelectorAll(".theme").forEach(b => b.onclick = toggleTheme); setMode(mode); applyTheme(document.documentElement.dataset.theme); }
 function lessonPage(id, step) {
   L = LESSONS.find(x => x.id === id); if (!L) return homePage(); book = null; runId++;
   const app = $("app"); const ix = LESSONS.indexOf(L), nxt = LESSONS[ix + 1];
@@ -2199,7 +2208,7 @@ function lessonPage(id, step) {
   vb.onclick = () => { VIEW = VIEW === "full" ? "zoom" : "full"; try { localStorage.setItem(KEY + "-view", VIEW); } catch (e) {} vbT(); render(); };
   $("play").onclick = play; $("prev").onclick = () => { stepIx = Math.max(0, stepIx - 1); setupStep(stepIx); }; $("next").onclick = () => { stepIx = Math.min(L.steps.length - 1, stepIx + 1); setupStep(stepIx); };
   $("try-go").onclick = tryCheck; $("try-ans").onclick = hintStep; $("selfb").onclick = trySelf; $("q-hint").onclick = () => { const k = L.id + "-" + stepIx; hintStep(); $("q-hint").textContent = $("try-ans").textContent; }; wireSplit(); const inp = $("try-in");
-  inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); tryCheck(); } else if (e.key === "F4") { e.preventDefault(); f4(inp); } });
+  inp.addEventListener("focus", () => { if (playing) stopDemo().then(() => inp.focus()); }); inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); tryCheck(); } else if (e.key === "F4") { e.preventDefault(); f4(inp); } });
   inp.addEventListener("input", () => { clearPins(); clearHov(); if (errSet.size || okSet.size) { errSet = new Set(); okSet = new Set(); render(); } livePreview(); saveDraft(); inp.className = ""; }); inp.addEventListener("click", livePreview); inp.addEventListener("keyup", e => { if (e.key.startsWith("Arrow")) livePreview(); });
   const stg = $("stage"); stg.addEventListener("mousedown", onStageDown); stg.addEventListener("mouseover", onStageMove); addEventListener("mouseup", onStageUp); stg.addEventListener("click", onStageClick);
   stepIx = Math.min(Math.max(0, (step || 1) - 1), L.steps.length - 1); setupStep(stepIx); window.scrollTo(0, 0);
@@ -2256,7 +2265,8 @@ function qWhere(tg) { const k = String(tg || ""); if (k.startsWith("tool:")) ret
 function ringTarget(tg) { const st = $("stage"); let el = null; const k = String(tg || "");
   if (k.startsWith("tool:")) el = st.querySelector(`[data-tool="${k.slice(5)}"]`); else if (k.startsWith("menu:")) el = st.querySelector(`[data-menu="${CSS.escape(k.slice(5))}"]`) || $("menubar"); else if (k === "tabs") el = st.querySelector("#tabs [data-tab]"); else if (k === "status") el = $("status"); else if (k === "addr") el = $("addr"); else if (k === "fbar") el = $("ftext").parentElement; else if (k.startsWith("col:")) el = st.querySelector(`th[data-col="${k.slice(4)}"]`); else if (k.startsWith("row:")) el = st.querySelector(`th[data-row="${k.slice(4)}"]`); else if (k.startsWith("cell:")) el = st.querySelector(`td[data-ref="${k.slice(5)}"]`);
   if (el) { el.classList.add("hov-on"); setTimeout(() => el.classList.remove("hov-on"), 4000); } }
-function trySelf() { const t = tryOf(L.steps[stepIx]); const box = $("try"); if (!t || !box) return; box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash"); box.scrollIntoView({ block: "nearest", behavior: "smooth" }); if (t.type === "f") { const i = $("try-in"); i.focus(); if (!i.value) { i.value = "="; livePreview(); } } }
+async function stopDemo() { if (!playing) return false; runId++; playing = false; if (paused) setPaused(false); stopVoice(); $("sub").classList.remove("live"); await setupStep(stepIx); return true; }
+async function trySelf() { await stopDemo(); const t = tryOf(L.steps[stepIx]); const box = $("try"); if (!t || !box) return; box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash"); box.scrollIntoView({ block: "nearest", behavior: "smooth" }); if (t.type === "f") { const i = $("try-in"); i.focus(); if (!i.value) { i.value = "="; livePreview(); } } }
 function wireSplit() { const sp = $("split"), mp = document.querySelector("main.player"); if (!sp || !mp) return; let w0 = null; try { w0 = +localStorage.getItem(KEY + "-sidew") || null; } catch (e) {} if (w0) mp.style.setProperty("--sidew", w0 + "px");
   sp.onmousedown = e => { e.preventDefault(); const r = mp.getBoundingClientRect(); document.body.classList.add("dragging");
     const mv = ev => { const w = Math.max(280, Math.min(680, r.right - ev.clientX - 7)); mp.style.setProperty("--sidew", w + "px"); };
