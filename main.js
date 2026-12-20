@@ -61,7 +61,7 @@ function openCourse(id) {
   win.setTitle("Живой курс " + app.getVersion() + " — " + c.title);
   writeFile(Object.assign({}, saved, { "app-last": id }));
 }
-function openHome() { if (win) win.loadFile(path.join(__dirname, "launcher.html")); }
+function openHome() { if (win) { win.loadFile(path.join(__dirname, "launcher.html")); win.setTitle("Живой курс " + app.getVersion()); } }
 
 function buildMenu() {
   const tpl = [
@@ -96,6 +96,7 @@ function createWindow() {
     icon: path.join(__dirname, "build", "icon.png"),
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: false },
   });
+  win.on("page-title-updated", (e) => e.preventDefault());
   win.once("ready-to-show", () => { win.maximize(); win.show(); });
   // при закрытии окна сначала дописываем прогресс в файл
   let flushed = false;
