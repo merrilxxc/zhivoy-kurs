@@ -58,7 +58,7 @@ function openCourse(id) {
   const c = COURSES.find((x) => x.id === id);
   if (!c || !win) return;
   win.loadFile(path.join(__dirname, "course", c.file));
-  win.setTitle("Живой курс — " + c.title);
+  win.setTitle("Живой курс " + app.getVersion() + " — " + c.title);
   writeFile(Object.assign({}, saved, { "app-last": id }));
 }
 function openHome() { if (win) win.loadFile(path.join(__dirname, "launcher.html")); }
@@ -92,7 +92,7 @@ function buildMenu() {
 function createWindow() {
   win = new BrowserWindow({
     width: 1400, height: 900, minWidth: 900, minHeight: 600, show: false,
-    title: "Живой курс", backgroundColor: "#ffffff",
+    title: "Живой курс " + app.getVersion(), backgroundColor: "#ffffff",
     icon: path.join(__dirname, "build", "icon.png"),
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: false },
   });
