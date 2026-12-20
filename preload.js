@@ -25,21 +25,10 @@ contextBridge.exposeInMainWorld("kursApp", {
   home: () => ipcRenderer.send("kurs:home"),
 });
 
-// 3) в программе прогресс сохраняется сам: прячем «Сохранить в файл / код» из браузерной версии
-const RU = /Прогресс хранится в этом браузере\.?/, UA = /Прогрес зберігається в цьому браузері\.?/;
-function tidy(root) {
-  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  let n; while ((n = w.nextNode())) {
-    if (RU.test(n.nodeValue) || UA.test(n.nodeValue)) {
-      n.nodeValue = n.nodeValue.replace(RU, "Прогресс сохраняется сам — в папке «Документы\\Живой курс».").replace(UA, "Прогрес зберігається сам — у теці «Документи\\Живой курс».");
-    }
-  }
-}
+// 3) в программе прогресс сохраняется сам: на всякий случай прячем «Сохранить в файл / код» из браузерной версии
 window.addEventListener("DOMContentLoaded", () => {
   document.documentElement.classList.add("in-app");
   const st = document.createElement("style");
   st.textContent = ".in-app #bk, .in-app .fsbar { display: none !important; }";
   document.head.appendChild(st);
-  tidy(document.body);
-  new MutationObserver((ms) => { for (const m of ms) for (const x of m.addedNodes) if (x.nodeType === 1) tidy(x); }).observe(document.body, { childList: true, subtree: true });
 });
