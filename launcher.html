@@ -15,19 +15,37 @@
   .go { margin-top: 6px; color: var(--g); font-weight: 700; }
   .lg { display:inline-block; margin-left:6px; padding:1px 8px; border-radius:8px; background:#e6f4ea; color:var(--g); font-size:14px; font-weight:700; vertical-align:3px; }
   .last { border-color: var(--g); }
+  button.intro { all: unset; cursor: pointer; margin: -14px 0 26px; padding: 10px 20px; border-radius: 999px; background: #fff3e0; color: #b45309; font-weight: 700; border: 2px solid #fbbf24; }
+  button.intro:hover, button.intro:focus-visible { background: #ffe7c2; }
+  button.intro span { font-weight: 500; }
+  #vmodal { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; align-items: center; justify-content: center; z-index: 50; padding: 24px; }
+  #vmodal.on { display: flex; }
+  #vmodal .box { position: relative; width: min(1100px, 100%); }
+  #vmodal video { width: 100%; border-radius: 12px; background: #000; display: block; }
+  #vmodal .x { position: absolute; top: -44px; right: 0; all: unset; position: absolute; top: -44px; right: 0; color: #fff; font-size: 30px; cursor: pointer; padding: 0 8px; }
   footer { margin-top: 36px; color: var(--mut); font-size: 14px; text-align:center; }
   @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
 </style></head>
 <body>
   <h1>Живой курс</h1>
   <p class="sub">Выберите курс. Прогресс сохраняется сам, ничего нажимать не нужно.</p>
+  <button class="intro" id="intro-b">▶ Как пользоваться программой <span>· 1 минута</span></button>
   <div class="grid">
     <button class="card" data-id="ru"><span class="ic">📊</span><span class="t">Google Таблицы и Excel <span class="lg">RU</span></span><span class="d">20 уроков на русском языке, с озвучкой</span><span class="go">Открыть →</span></button>
     <button class="card" data-id="ua"><span class="ic">📊</span><span class="t">Google Таблиці та Excel <span class="lg">UA</span></span><span class="d">Той самий курс українською: 20 уроків, з озвученням</span><span class="go">Відкрити →</span></button>
     <button class="card" data-id="word"><span class="ic">📝</span><span class="t">Word для новичка <span class="lg">RU</span></span><span class="d">5 уроков: текст, шрифт, списки, таблица</span><span class="go">Открыть →</span></button>
   </div>
   <footer id="ft">Вернуться сюда: меню «Курсы» → «Все курсы». Увеличить: Ctrl и «+».</footer>
+<div id="vmodal" role="dialog" aria-label="Как пользоваться"><div class="box"><button class="x" id="vx" aria-label="Закрыть">✕</button><video id="vid" src="course/intro-ru.mp4" controls preload="none"></video></div></div>
 <script>
+  const vm = document.getElementById("vmodal"), vid = document.getElementById("vid");
+  const openV = () => { vm.classList.add("on"); vid.currentTime = 0; vid.play().catch(() => {}); };
+  const closeV = () => { vid.pause(); vm.classList.remove("on"); };
+  document.getElementById("intro-b").onclick = openV; document.getElementById("vx").onclick = closeV;
+  vm.onclick = (e) => { if (e.target === vm) closeV(); };
+  addEventListener("keydown", (e) => { if (e.key === "Escape") closeV(); });
+  vid.onended = closeV;
+  if (location.search.includes("intro")) openV();
   document.querySelectorAll(".card").forEach(b => b.onclick = () => window.kursApp && window.kursApp.open(b.dataset.id));
   if (window.kursApp) document.getElementById("ft").innerHTML += "<br>Версия " + window.kursApp.version + " · прогресс: " + window.kursApp.folder.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 </script>

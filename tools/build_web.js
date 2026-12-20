@@ -17,6 +17,8 @@ for (const f of ["icon-192.png", "icon-512.png", "icon-maskable.png"]) fs.copyFi
 fs.copyFileSync(path.join(C, "fonts.css"), path.join(OUT, "fonts.css"));
 for (const f of fs.readdirSync(path.join(C, "fonts"))) { fs.copyFileSync(path.join(C, "fonts", f), path.join(OUT, "fonts", f)); files.push("fonts/" + f); }
 for (const f of fs.readdirSync(C).filter((f) => /^voice-.*\.js$/.test(f))) { fs.copyFileSync(path.join(C, f), path.join(OUT, f)); files.push(f); }
+// видео не кладём в офлайн-кэш: телефоны (особенно iPhone) хотят отдавать видео кусками, кэш это ломает
+for (const f of fs.readdirSync(C).filter((f) => /^intro-.*\.mp4$/.test(f))) fs.copyFileSync(path.join(C, f), path.join(OUT, f));
 
 // в каждую страницу курса: манифест, иконка, кнопка «Все курсы», регистрация офлайн-режима
 const HEAD = `<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#188038"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">`;
@@ -52,6 +54,12 @@ fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
   .lg { display:inline-block; margin-left:6px; padding:1px 8px; border-radius:8px; background:#e6f4ea; color:var(--g); font-size:14px; font-weight:700; vertical-align:2px; }
   .inst { margin-top: 22px; max-width: 640px; background:#fff; border:1px dashed #d0d7de; border-radius:14px; padding:14px 18px; color: var(--mut); font-size: 15px; }
   .inst b { color: var(--ink); } #btn-inst { display:none; margin-top:8px; background:var(--g); color:#fff; border:0; border-radius:10px; padding:10px 16px; font-size:16px; font-weight:700; }
+  button.intro { cursor: pointer; margin: -8px 0 20px; padding: 10px 20px; border-radius: 999px; background: #fff3e0; color: #b45309; font: 700 16px system-ui, sans-serif; border: 2px solid #fbbf24; }
+  button.intro span { font-weight: 500; }
+  #vmodal { position: fixed; inset: 0; background: rgba(0,0,0,.8); display: none; align-items: center; justify-content: center; z-index: 50; padding: 12px; }
+  #vmodal.on { display: flex; } #vmodal .box { position: relative; width: min(1100px, 100%); }
+  #vmodal video { width: 100%; border-radius: 10px; background: #000; display: block; }
+  #vmodal .x { position: absolute; top: -42px; right: 0; background: none; border: 0; color: #fff; font-size: 28px; cursor: pointer; }
   footer { margin-top: 18px; color: var(--mut); font-size: 13px; text-align:center; }
   @media (max-width: 900px) { .grid { grid-template-columns: 1fr; max-width: 460px; } }
   @media (display-mode: standalone) { .inst { display:none; } }
@@ -59,6 +67,7 @@ fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
 <body>
   <h1>Живой курс</h1>
   <p class="sub">Выберите курс. Прогресс сохраняется на этом устройстве сам.</p>
+  <button class="intro" id="intro-b">▶ Как пользоваться <span>· 1 минута</span></button>
   <div class="grid">
     ${cards}
   </div>
@@ -68,7 +77,12 @@ fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
     Компьютер с Windows: удобнее <a href="https://github.com/merrilxxc/zhivoy-kurs/releases/latest/download/Zhivoy-kurs-Setup.exe">программа для Windows</a>.
     <br><button id="btn-inst">Установить приложение</button></div>
   <footer>Версия ${VER} · Бесплатно. Автор: Михайло Лижин, CC BY 4.0</footer>
+<div id="vmodal"><div class="box"><button class="x" id="vx" aria-label="Закрыть">✕</button><video id="vid" src="intro-ru.mp4" controls playsinline preload="none"></video></div></div>
 <script>
+  const vm = document.getElementById("vmodal"), vid = document.getElementById("vid");
+  const closeV = () => { vid.pause(); vm.classList.remove("on"); };
+  document.getElementById("intro-b").onclick = () => { vm.classList.add("on"); vid.currentTime = 0; vid.play().catch(() => {}); };
+  document.getElementById("vx").onclick = closeV; vm.onclick = (e) => { if (e.target === vm) closeV(); }; vid.onended = closeV;
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   let ev = null; const b = document.getElementById("btn-inst");
@@ -84,7 +98,7 @@ const FILES = ${JSON.stringify(["./", ...files])};
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin || /\.mp4$/.test(new URL(e.request.url).pathname)) return;
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((r) => r || fetch(e.request)));
 });
 `);
