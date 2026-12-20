@@ -33,6 +33,6 @@
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false
     },
-    "publish": [{ "provider": "github", "owner": "merrilxxc", "repo": "zhivoy-kurs", "releaseType": "release" }]
+    "publish": [{ "provider": "github", "owner": "merrilxxc", "repo": "zhivoy-kurs", "releaseType": "draft" }]
   }
 }
