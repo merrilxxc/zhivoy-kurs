@@ -18,6 +18,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Метка версии (если её ещё нет)
+        shell: bash
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$V" >/dev/null; then git tag "$V" && git push origin "$V"; fi
       - name: Собрать и выложить установщик
         run: npx electron-builder --win nsis --publish always
         env:
