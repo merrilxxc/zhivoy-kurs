@@ -50,6 +50,25 @@ ipcMain.on("kurs:info", (e) => { e.returnValue = { folder: DIR, version: app.get
 ipcMain.on("kurs:open", (e, id) => openCourse(id));
 ipcMain.on("kurs:home", () => openHome());
 
+// ---------- скачивания (тренажёр .xlsx, сертификат) — сразу в «Загрузки» ----------
+function freePath(name) {
+  const dir = app.getPath("downloads");
+  name = path.basename(String(name || "файл")).replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").slice(0, 120) || "файл";
+  const ext = path.extname(name), base = path.basename(name, ext);
+  let p = path.join(dir, name), n = 1;
+  while (fs.existsSync(p)) p = path.join(dir, base + " (" + n++ + ")" + ext);
+  return p;
+}
+async function announce(p) {
+  if (!win || win.isDestroyed()) return;
+  const r = await dialog.showMessageBox(win, { type: "info", buttons: ["Открыть", "Показать в папке", "OK"], defaultId: 0, cancelId: 2, title: "Файл сохранён", message: "Файл сохранён в «Загрузки»", detail: path.basename(p) });
+  if (r.response === 0) shell.openPath(p); else if (r.response === 1) shell.showItemInFolder(p);
+}
+ipcMain.handle("kurs:savefile", (e, name, bytes) => {
+  try { fs.mkdirSync(app.getPath("downloads"), { recursive: true }); const p = freePath(name); fs.writeFileSync(p, Buffer.from(bytes)); announce(p); return true; }
+  catch (err) { dialog.showMessageBox(win, { type: "warning", message: "Не получилось сохранить файл", detail: String(err && err.message || err) }); return false; }
+});
+
 // ---------- окно ----------
 let win = null;
 const LAST = () => saved["app-last"];
@@ -104,6 +123,12 @@ function createWindow() {
   // ссылки наружу — в обычный браузер
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: "deny" }; });
   win.webContents.on("will-navigate", (e, url) => { if (/^https?:/.test(url)) { e.preventDefault(); shell.openExternal(url); } });
+  // запасной путь для скачиваний, которые не поймал preload: тоже сразу в «Загрузки»
+  win.webContents.session.on("will-download", (e, item) => {
+    const p = freePath(item.getFilename());
+    item.setSavePath(p);
+    item.once("done", (ev, state) => { if (state === "completed") announce(p); });
+  });
   const last = LAST();
   if (last && COURSES.some((c) => c.id === last)) openCourse(last); else openHome();
 }

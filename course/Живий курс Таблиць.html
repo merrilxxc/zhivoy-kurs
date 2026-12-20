@@ -445,6 +445,21 @@ body.dragging{user-select:none;cursor:col-resize}
 .ftext{cursor:help}
 .fnru{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;font:600 12.5px var(--f-text);padding:5px 10px;cursor:pointer}
 .fnru.on{border-color:#2b6cd9;color:#2b6cd9}.fnru[hidden]{display:none}
+.fnsw{display:flex;align-items:center;gap:2px;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:2px 3px 2px 10px}
+.fnsw .ml{font-size:12.5px;color:var(--muted);margin-right:4px}
+.fnsw button{border:0;background:transparent;color:var(--muted);font:600 12.5px var(--f-mono);padding:5px 10px;border-radius:999px;cursor:pointer}
+.fnsw button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+/* v9 */
+.gl{text-decoration:underline dotted #b88400;text-underline-offset:3px;cursor:help}
+.gpage dl{display:grid;grid-template-columns:minmax(140px,240px) 1fr;gap:8px 18px;margin:10px 0 22px}.gpage dt{font-weight:700}.gpage dd{margin:0;color:var(--ink)}
+.gpage h2{margin:6px 0 4px}
+.xlmsg{font-size:13px;color:var(--muted)}.xlmsg:empty{display:none}
+.review{border-left:5px solid #e0a100}.review h2{margin:0 0 6px;font-size:18px}.review ol{margin:6px 0 0;padding-left:22px}.review li{margin:3px 0}
+.lcard.chk .n{font-size:20px;background:color-mix(in srgb,#e0a100 18%,transparent)}
+body.exam #play,body.exam #selfb,body.exam #try-ans,body.exam #q-row,body.exam #viewb+.spacer~.vol,body.exam .nextfab{display:none!important}
+.exres{font-size:18px}.certrow{display:flex;gap:10px;flex-wrap:wrap}.certrow input{flex:1 1 220px;font:16px var(--f-text);padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.certimg{width:100%;max-width:560px;border-radius:8px;margin-top:10px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+body.virt #play,body.virt #selfb{display:none!important}
 
 </style>
 <div class="wrap" id="app"></div>
@@ -733,7 +748,7 @@ LESSONS.push({ id: "b0", stage: 1, num: 0, title: "Знайомство: як в
       text: `<p>Праворуч від адреси — <b>рядок формул</b> (fx). У ньому видно, що насправді записано в клітинці: число, текст чи формула.</p><p>У клітинці ви бачите результат, а в рядку формул — як його отримано.</p>`,
       run: [["click", "B2", "Клацаємо по клітинці з числом"], ["ui", "fbar", "У рядку формул — те саме число", 1300], ["formula", "B5", "=SUM(B2:B4)", { start: "Напишемо в B5 першу формулу — суму", done: "У клітинці — результат" }], ["ui", "fbar", "А в рядку формул — сама формула", 1700]] },
     { t: "Аркуші й рядок стану", sheet: "s",
-      text: `<p>Унизу — <b>аркуші</b>: в одному файлі може бути кілька таблиць. Перемикаються клацанням по назві.</p><p>Праворуч унизу таблиця сама рахує суму виділених чисел. Зручно для швидкої перевірки — без формули.</p>`,
+      text: `<p>Унизу — <b>аркуші</b>: в одному файлі може бути кілька таблиць. Перемикаються клацанням по назві, новий аркуш — кнопка <b>+</b>.</p><p><b>Навіщо кілька аркушів?</b> Щоб не змішувати різне: на одному — дані за січень, на іншому — за лютий, на третьому — підсумковий звіт. Назву аркуша можна змінити подвійним клацанням: «Січень» зрозуміліше, ніж «Аркуш2».</p><p>Праворуч унизу — <b>рядок стану</b>: таблиця сама рахує суму виділених чисел. <g-only>Клацніть по ній — побачите ще середнє, мінімум, максимум і кількість.</g-only><x-only>Excel там само показує середнє й кількість.</x-only> Зручно, щоб швидко перевірити підсумок без жодної формули.</p>`,
       run: [["ui", "tabs", "Це вкладка аркуша. Аркушів може бути багато"], ["look", "C2", "C4", "Виділяємо числа мишкою…", 600], ["ui", "status", "…і праворуч унизу видно їхню суму", 1800]] },
     { t: "Google чи Excel: назви функцій", sheet: "s",
       text: `<p>У Google Таблицях і українському Excel функції пишуться англійською: <code>SUM</code>, <code>COUNTIF</code>. У російському Excel — російською: <code>СУММ</code>, <code>СЧЁТЕСЛИ</code>.</p><p>Перемикач угорі сторінки змінює вигляд меню. Результат формул однаковий у будь-якій програмі.</p>`,
@@ -1376,7 +1391,7 @@ LESSONS.push({ id: "a10", stage: 2, num: 10, title: "Урок 10. Діаграм
 const $ = id => document.getElementById(id);
 const CFG = (typeof KURS !== "undefined") ? KURS : {}; const UAL = CFG.lang === "ua"; const I = (ru, ua) => UAL ? ua : ru;
 const KEY = CFG.key || "zhivoy-kurs"; let FNRU = (() => { try { return localStorage.getItem((CFG.key || "zhivoy-kurs") + "-fnru") === "1"; } catch (e) { return false; } })();
-const FL = () => UAL ? (mode === "x" && FNRU ? "x" : "g") : mode;
+const FL = () => UAL ? (FNRU ? "x" : "g") : mode;
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const { colN, colL, parseRef, refStr } = FX;
@@ -1972,19 +1987,21 @@ async function holdRead() { if (fast || !sayAt) return; const need = Math.max(re
 async function runOps(ops) { for (const op of ops) { const [name, ...args] = op; const f = OPS[name]; if (!f) { console.warn("нет операции", name); continue; } const before = sayAt; await f(...args); if (sayAt !== before) await holdRead(); } }
 async function setupStep(i) {
   stopVoice(); runId++; playing = false; if (paused) setPaused(false); edit = null; sel = null; hlSet = new Set(); errSet = new Set(); okSet = new Set(); clip = null; caret = null; dsel = null; tgt = null; pick = null;
-  book = makeBook(L.sheets); cur = L.steps[0].sheet || book.order[0];
-  fast = true; try { for (let k = 0; k < i; k++) { if (L.steps[k].sheet) cur = L.steps[k].sheet; await runOps(L.steps[k].run); hlSet = new Set(); edit = null; } } finally { fast = false; }
-  if (L.steps[i].sheet) cur = L.steps[i].sheet; sel = null; clip = null; dsel = null;
+  const SRC = L.steps[i].src, SL = SRC ? SRC.L : L, si = SRC ? SRC.i : i;
+  book = makeBook(SL.sheets); cur = SL.steps[0].sheet || book.order[0];
+  fast = true; try { for (let k = 0; k < si; k++) { if (SL.steps[k].sheet) cur = SL.steps[k].sheet; await runOps(SL.steps[k].run); hlSet = new Set(); edit = null; } } finally { fast = false; }
+  if (SL.steps[si] && SL.steps[si].sheet) cur = SL.steps[si].sheet; huntFound = new Set(); sel = null; clip = null; dsel = null;
   $("ov").querySelectorAll(".keys,.ripple,.dropdown,.panel,.listpop,.toast,.ants,.ring,.rbox,.bubble,.pin,.hovbox").forEach(x => x.remove());
   const st = L.steps[i]; const t = tryOf(st); if (t && t.type === "f") tgt = { ref: t.ref, sheet: t.sheet || cur };
   $("cursor").className = "cursor"; render(); placeCursor(70, 110, 0); $("ftext").textContent = ""; $("addr").textContent = "";
-  $("s-title").textContent = (i + 1) + ". " + st.t; $("s-text").innerHTML = st.recap ? recapHtml() : rich(st.text);
+  $("s-title").textContent = (i + 1) + ". " + st.t; $("s-text").innerHTML = st.recap ? (L.exam ? examHtml() : recapHtml()) : rich(st.text); if (L.exam && st.recap) wireExam(); wrapGloss($("s-text"));
   $("stepn").textContent = (i + 1) + " / " + L.steps.length;
-  sayQuiet(I("Нажмите «▶ Показать» — курсор покажет шаг.", "Натисніть «▶ Показати» — курсор покаже крок.")); $("sub").classList.remove("live"); { const b = $("bubble"); if (b) b.remove(); sayAt = 0; } $("play").classList.add("pulse");
+  sayQuiet(L.virt ? I("Задание — справа. Решайте прямо на таблице.", "Завдання — праворуч. Розв’язуйте просто в таблиці.") : I("Нажмите «▶ Показать» — курсор покажет шаг.", "Натисніть «▶ Показати» — курсор покаже крок.")); $("sub").classList.remove("live"); { const b = $("bubble"); if (b) b.remove(); sayAt = 0; } $("play").classList.add("pulse");
   $("try").hidden = !t; $("try").className = "try" + (t ? " t-" + t.type : "");
   if (t) { $("try-h").textContent = t.type === "q" ? I("📝 Задание: проверьте себя", "📝 Завдання: перевірте себе") : I("📝 Задание: теперь сами", "📝 Завдання: тепер самі"); $("try-text").innerHTML = rich(t.task);
     $("try-row").hidden = t.type !== "f"; $("q-row").hidden = t.type !== "q"; $("try-ans").textContent = I("💡 Подсказка", "💡 Підказка"); $("q-hint").textContent = I("💡 Подсказка", "💡 Підказка"); $("selfb").hidden = !t; $("try-in").value = drafts[L.id + "-" + i] || ""; $("try-in").className = ""; $("try-msg").textContent = passed.has(L.id + "-" + i) ? I("✓ Уже выполнено", "✓ Уже виконано") : ""; $("try-msg").className = "msg" + (passed.has(L.id + "-" + i) ? " ok" : ""); $("try-hint").textContent = ""; }
-  if (!t) $("selfb").hidden = true; hints[L.id + "-" + i] = 0; clearHov(); wireHover($("s-text")); wireHover($("try-text"));
+  if (!t) $("selfb").hidden = true; hints[L.id + "-" + i] = 0;
+  if (t && REVIEW === L.id + "-" + i) { $("try-in").value = ""; $("try-msg").className = "msg"; $("try-msg").textContent = I("🔁 Повторение: решите это задание ещё раз, не подглядывая.", "🔁 Повторення: розв’яжіть це завдання ще раз, не підглядаючи."); } REVIEW = null; clearHov(); wireHover($("s-text")); wireHover($("try-text"));
   $("prev").disabled = i === 0; $("next").disabled = i === L.steps.length - 1; $("play").textContent = I("▶ Показать", "▶ Показати");
   $("endnav").hidden = i !== L.steps.length - 1; if ($("nextfab")) $("nextfab").hidden = i !== L.steps.length - 1; drawSteps(); $("stage").classList.toggle("pick", !!t && t.type === "f"); $("stage").classList.toggle("quiz", !!t && t.type === "q"); fitScreen();
   try { history.replaceState(null, "", "#" + L.id + "-" + (i + 1)); } catch (e) {}
@@ -2023,7 +2040,7 @@ async function cloudInit() { try { if (!(window.claude && window.claude.use)) re
   cloud = ref; cloudSave(); document.body.classList.add("cloud");
   if (changed) { if (L) drawSteps(); else homePage(); } } catch (e) {} }
 function savePassed() { try { localStorage.setItem(KEY + "-passed", JSON.stringify([...passed])); } catch (e) {} cloudSave(); }
-function markPassed(i) { errs.delete(L.id + "-" + i); saveErr(); passed.add(L.id + "-" + i); done.add(L.id + "-" + i); savePassed(); saveDone(); drawSteps(); }
+function markPassed(i) { if (!L.virt) { ptime[L.id + "-" + i] = Date.now(); savePt(); } errs.delete(L.id + "-" + i); saveErr(); passed.add(L.id + "-" + i); done.add(L.id + "-" + i); savePassed(); saveDone(); drawSteps(); }
 let errs = (() => { try { return new Set(JSON.parse(localStorage.getItem(KEY + "-err") || "[]")); } catch (e) { return new Set(); } })();
 function saveErr() { try { localStorage.setItem(KEY + "-err", JSON.stringify([...errs])); } catch (e) {} }
 const stOf = (l, i) => passed.has(l.id + "-" + i) ? "ok" : errs.has(l.id + "-" + i) ? "err" : done.has(l.id + "-" + i) ? "seen" : "";
@@ -2039,11 +2056,14 @@ function tryOf(st) {
   const ops = flatOps(st.run);
   const fs = ops.filter(o => o[0] === "formula"); const f = fs[fs.length - 1];
   let bad = false; if (f && book) { try { const sh = book.sheets[st.sheet] || book.sheets[cur]; bad = FX.isErr(FX.evaluate(book, sh, pickMode(f[2]), 0)); } catch (e) { bad = true; } }
-  if (f && !bad) { const ans = pickMode(f[2]); return { type: "f", auto: true, ref: f[1], ans, task: I(`Повторите сами: напишите эту формулу в ${f[1]}.`, `Повторіть самі: напишіть цю формулу в ${f[1]}.`) }; }
+  if (f && !bad) { const ans = pickMode(f[2]); return { type: "f", auto: true, ref: f[1], ans, task: autoTask(ans, f[1]) }; }
   const m = ops.find(o => o[0] === "menu"); if (m) { const p = pickMode(m[1]); return { type: "q", target: "menu:" + p[0], task: I(`Где меню «${p[0]}»? Кликните по нему прямо на экране.`, `Де меню «${p[0]}»? Клацніть по ньому просто на екрані.`) }; }
   const tl = ops.find(o => o[0] === "tool" || o[0] === "dpick" || (o[0] === "dfmt" && o[3])); if (tl) { const id = tl[0] === "dfmt" ? tl[3] : tl[1]; return qTool(id); }
   const u = ops.find(o => o[0] === "ui" && !["menubar", "toolbar"].includes(o[1])); if (u) return qUi(u[1]);
   return null; }
+function autoTask(ans, ref) { const fn = (String(ans).match(/^=([A-Z][A-Z0-9.]*)\(/) || [])[1]; const rs = (String(ans).toUpperCase().replace(/"[^"]*"/g, "").match(/\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?/g) || []);
+  const d = fn && typeof FN_DESC !== "undefined" && FN_DESC[fn]; const what = d ? I(d[0], d[1]) : I("то же вычисление, что в показе", "те саме обчислення, що в показі");
+  return I(`Повторите сами формулой. В ${ref} должно получиться: <b>${what}</b>${rs.length ? ` (ячейки ${rs.join(", ")})` : ""}. Не помните формулу — нажмите «💡 Подсказка».`, `Повторіть самі формулою. У ${ref} має вийти: <b>${what}</b>${rs.length ? ` (клітинки ${rs.join(", ")})` : ""}. Не пам’ятаєте формулу — натисніть «💡 Підказка».`); }
 function qTool(id) { const n = WORDM && id === "font" ? I("шрифт", "шрифт") : WORDM && id === "size" ? I("размер шрифта", "розмір шрифту") : "«" + (TOOLN[id] || id) + "»";
   return { type: "q", target: "tool:" + id, task: I(`Найдите на панели кнопку ${n} и кликните по ней.`, `Знайдіть на панелі кнопку ${n} і клацніть по ній.`) }; }
 function qUi(w) {
@@ -2065,9 +2085,15 @@ function nameOf(el) { const m = el.closest("[data-menu]"); if (m) return I("ме
 function onStageClick(e) { const st = L && L.steps[stepIx]; const t = st && tryOf(st); if (!t || t.type !== "q" || playing) return;
   const msg = $("try-msg"); const r = $("stage").getBoundingClientRect(); const x = (e.clientX - r.left) / S, y = (e.clientY - r.top) / S;
   const rp = h("div", "ripple"); rp.style.left = x + "px"; rp.style.top = y + "px"; $("ov").appendChild(rp); setTimeout(() => rp.remove(), 600);
+  if (t.multi) { const r0 = refAt(e.target); if (!r0 || !r0.ref) return; const hit = t.multi.find(m => m.ref === r0.ref); const ov = $("ov");
+    if (hit) { if (!huntFound.has(hit.ref)) { huntFound.add(hit.ref); const e2 = tdEl(hit.ref); if (e2) { const rc = rectOf(e2); const pn = h("div", "pin good", `<b>✓</b><span class="tip">${esc(hit.why)}</span>`); pn.style.left = (rc.x + rc.w - 11) + "px"; pn.style.top = (rc.y - 10) + "px"; ov.appendChild(pn); } }
+      msg.className = "msg ok"; msg.innerHTML = "✓ " + esc(hit.why); $("try-text").textContent = I(`Кликните по ячейке с ошибкой. Найдено: ${huntFound.size} из ${t.multi.length}.`, `Клацніть по клітинці з помилкою. Знайдено: ${huntFound.size} з ${t.multi.length}.`);
+      if (huntFound.size === t.multi.length) { msg.innerHTML += "<br><b>" + esc(I("Все ошибки найдены! Отличная внимательность.", "Усі помилки знайдено! Чудова уважність.")) + "</b>" + nextBtn(); markPassed(stepIx); wireNext(); } }
+    else { msg.className = "msg bad"; msg.textContent = I(`${r0.ref} — здесь всё в порядке. Ищите дальше.`, `${r0.ref} — тут усе гаразд. Шукайте далі.`); }
+    return; }
   if (refAt(e.target) && refAt(e.target).ref && !String(t.target).startsWith("cell:")) return;
   if (t.target === "status" && qHit(t.target, e.target) && !$("status").textContent.trim()) { msg.className = "msg bad"; msg.textContent = I("Место верное! Но сначала выделите мышкой числа (например, все оплаты B2:B8) — тогда здесь появится их сумма.", "Місце правильне! Але спершу виділіть мишкою числа (наприклад, усі оплати B2:B8) — тоді тут з’явиться їхня сума."); return; }
-  if (qHit(t.target, e.target)) { msg.className = "msg ok"; msg.textContent = I("Верно! Запомнили, где это.", "Правильно! Запам’ятали, де це."); markPassed(stepIx); }
+  if (qHit(t.target, e.target)) { msg.className = "msg ok"; msg.innerHTML = esc(I("Верно! Запомнили, где это.", "Правильно! Запам’ятали, де це.")) + nextBtn(); markPassed(stepIx); wireNext(); }
   else { const qk = L.id + "-" + stepIx; if (!passed.has(qk)) { errs.add(qk); saveErr(); drawSteps(); } msg.className = "msg bad"; msg.textContent = I(`Это ${nameOf(e.target)}. Попробуйте ещё раз — или нажмите «Показать».`, `Це ${nameOf(e.target)}. Спробуйте ще раз — або натисніть «Показати».`); } }
 
 /* выбор ячеек мышкой прямо на таблице, пока пишем формулу */
@@ -2118,7 +2144,7 @@ function tryCheck() {
   let got = DISP[t.ref]; if (got === undefined) got = book.value(s, t.ref); if (FX.isArr(got)) got = got[0][0]; sel = [t.ref, t.ref]; paintSel(); const e = tdEl(t.ref); if (e) e.classList.add("newv");
   const eq = (a, b) => (typeof a === "number" && typeof b === "number") ? Math.abs(a - b) < 1e-9 : JSON.stringify(a) === JSON.stringify(b);
   const tk = L.id + "-" + stepIx; const inpEl = $("try-in");
-  if (eq(got, expect)) { inpEl.className = "ok"; tries[tk] = 0; errSet = new Set(); okSet = new Set(); render(); sel = [t.ref, t.ref]; paintSel(); msg.className = "msg ok"; msg.innerHTML = esc(I(`Верно! В ${t.ref} получилось ${show(got, s.fmt[t.ref], s.cells[t.ref])}.`, `Правильно! У ${t.ref} вийшло ${show(got, s.fmt[t.ref], s.cells[t.ref])}.`)) + nextBtn(); hint.textContent = ""; markPassed(stepIx); wireNext(); }
+  if (eq(got, expect)) { inpEl.className = "ok"; if (L.exam && (tries[tk] || 0) <= 1) { clean.add(tk); saveClean(); } tries[tk] = 0; errSet = new Set(); okSet = new Set(); render(); sel = [t.ref, t.ref]; paintSel(); msg.className = "msg ok"; msg.innerHTML = esc(I(`Верно! В ${t.ref} получилось ${show(got, s.fmt[t.ref], s.cells[t.ref])}.`, `Правильно! У ${t.ref} вийшло ${show(got, s.fmt[t.ref], s.cells[t.ref])}.`)) + nextBtn(); hint.textContent = ""; markPassed(stepIx); wireNext(); }
   else { msg.className = "msg bad"; msg.textContent = I(`Получилось ${show(got, s.fmt[t.ref], s.cells[t.ref])}, а нужно ${show(expect, s.fmt[t.ref], t.ans)}.`, `Вийшло ${show(got, s.fmt[t.ref], s.cells[t.ref])}, а треба ${show(expect, s.fmt[t.ref], t.ans)}.`) + " " + errHint(raw, got, t); inpEl.className = "bad"; tries[tk] = (tries[tk] || 0) + 1; if (!passed.has(tk)) { errs.add(tk); saveErr(); drawSteps(); }
     const ansTxt = FX.show(t.ans, FL()); const d = fdiff(raw, ansTxt);
     const showOk = tries[tk] >= 3; const rgs = x => (x.toUpperCase().replace(/"[^"]*"/g, "").match(/\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?/g) || []); const uc = refCells(rgs(raw)), ac = refCells(rgs(t.ans));
@@ -2165,18 +2191,18 @@ function setMode(m) { mode = m; document.body.classList.remove("mode-g", "mode-x
 function applyTheme(th) { if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme; document.querySelectorAll(".theme").forEach(b => b.textContent = curTheme() === "dark" ? "☀" : "☾"); }
 function curTheme() { return document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); }
 function toggleTheme() { const nx = curTheme() === "dark" ? "light" : "dark"; applyTheme(nx); try { localStorage.setItem(KEY + "-theme", nx); } catch (e) {} }
-const modeSw = () => `<div class="modewrap"><span class="ml" title="${I("Меню, кнопки и названия функций в уроках будут как в выбранной программе", "Меню, кнопки й назви функцій в уроках будуть як у вибраній програмі")}">${I("Показывать как в:", "Показувати як у:")}</span><div class="mode" role="group" aria-label="${I("Где вы работаете", "Де ви працюєте")}"><button data-m="g">${CFG.mg || I("Google Таблицы", "Google Таблиці")}</button><button data-m="x">${CFG.mx || I("Excel на русском", "Excel")}</button></div>${UAL ? `<button class="fnru" title="Назви функцій у вашому Excel: англійські (SUM) чи російські (СУММ)">ƒ: <span>SUM</span></button>` : ""}</div>`;
+const modeSw = () => `<div class="modewrap"><span class="ml" title="${I("Меню, кнопки и названия функций в уроках будут как в выбранной программе", "Меню, кнопки й назви функцій в уроках будуть як у вибраній програмі")}">${I("Показывать как в:", "Показувати як у:")}</span><div class="mode" role="group" aria-label="${I("Где вы работаете", "Де ви працюєте")}"><button data-m="g">${CFG.mg || I("Google Таблицы", "Google Таблиці")}</button><button data-m="x">${CFG.mx || I("Excel на русском", "Excel")}</button></div>${UAL ? `<div class="fnsw" role="group" title="Як називаються функції у вашій програмі. Перевірка приймає обидва варіанти."><span class="ml">Функції:</span><button data-fn="0">SUM</button><button data-fn="1">СУММ</button></div>` : ""}</div>`;
 const themeBtn = () => `<button class="theme" title="${I("Светлая / тёмная тема", "Світла / темна тема")}" aria-label="${I("Сменить тему", "Змінити тему")}">☾</button>`;
-function fnruUi() { document.querySelectorAll(".fnru").forEach(b => { b.hidden = mode !== "x"; b.querySelector("span").textContent = FNRU ? "СУММ" : "SUM"; b.classList.toggle("on", FNRU); }); }
-function wireTop(app) { app.querySelectorAll(".fnru").forEach(b => b.onclick = () => { FNRU = !FNRU; try { localStorage.setItem(KEY + "-fnru", FNRU ? "1" : "0"); } catch (e) {} fnruUi(); refreshCodes(); if (L && book && !playing) { render(); const t = tryOf(L.steps[stepIx]); if (t) $("try-text").innerHTML = rich(t.task); } }); app.querySelectorAll(".mode button").forEach(b => b.onclick = () => setMode(b.dataset.m)); app.querySelectorAll(".theme").forEach(b => b.onclick = toggleTheme); setMode(mode); applyTheme(document.documentElement.dataset.theme); }
+function fnruUi() { document.querySelectorAll(".fnsw button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.fn === "1") === FNRU))); }
+function wireTop(app) { app.querySelectorAll(".fnsw button").forEach(b => b.onclick = () => { FNRU = b.dataset.fn === "1"; try { localStorage.setItem(KEY + "-fnru", FNRU ? "1" : "0"); } catch (e) {} fnruUi(); refreshCodes(); if (L && book && !playing) { render(); const t = tryOf(L.steps[stepIx]); if (t) $("try-text").innerHTML = rich(t.task); } }); app.querySelectorAll(".mode button").forEach(b => b.onclick = () => setMode(b.dataset.m)); app.querySelectorAll(".theme").forEach(b => b.onclick = toggleTheme); setMode(mode); applyTheme(document.documentElement.dataset.theme); }
 function lessonPage(id, step) {
-  L = LESSONS.find(x => x.id === id); if (!L) return homePage(); book = null; runId++;
-  const app = $("app"); const ix = LESSONS.indexOf(L), nxt = LESSONS[ix + 1];
+  buildVirt(); L = LESSONS.find(x => x.id === id) || VIRT.find(x => x.id === id); if (!L) return homePage(); book = null; runId++; document.body.classList.toggle("exam", !!L.exam); document.body.classList.toggle("virt", !!L.virt);
+  const app = $("app"); const ix = LESSONS.indexOf(L), nxt = ix >= 0 ? LESSONS[ix + 1] : null;
   app.innerHTML = `
   <div class="lhead v6"><a class="back" href="#home">${I("← Все уроки", "← Усі уроки")}</a><div class="lt"><span class="eyebrow">${L.stage === 1 ? (CFG.st1 ? CFG.st1[0] : I("Этап 1 · для новичка", "Етап 1 · для новачка")) : I("Этап 2 · продвинутый", "Етап 2 · просунутий")}</span><h1>${esc(L.title)}</h1></div>
     <div class="tops">${modeSw()}${themeBtn()}</div></div>
   <div class="lstrip"><div class="srow">${L.goal ? `<p class="goal"><b>🎯 ${I("Цель", "Мета")}:</b> ${I("вы ", "ви ")}${rich(L.goal)}</p>` : ""}
-    <div class="legend"><span><i class="lg ok">✓</i>${I("выполнено", "виконано")}</span><span><i class="lg seen">•</i>${I("в процессе", "у процесі")}</span><span><i class="lg err">!</i>${I("была ошибка", "була помилка")}</span><span><i class="lg">·</i>${I("не начат", "не розпочато")}</span></div></div>
+    <div class="legend"><span><i class="lg ok">✓</i>${I("выполнено", "виконано")}</span><span><i class="lg seen">•</i>${I("в процессе", "у процесі")}</span><span><i class="lg err">!</i>${I("была ошибка", "була помилка")}</span><span><i class="lg">·</i>${I("не начат", "не розпочато")}</span>${!WORDM && !L.virt ? `<button class="btn sm2" id="xl-btn" title="${I("Скачать таблицу этого урока и потренироваться в настоящем Excel или Google Таблицах", "Завантажити таблицю цього уроку й потренуватися в справжньому Excel або Google Таблицях")}">⬇ ${I("Тренажёр .xlsx", "Тренажер .xlsx")}</button>` : ""}</div><span id="xl-msg" class="xlmsg"></span></div>
     <nav class="steps strip" aria-label="${I("Шаги урока", "Кроки уроку")}"><ol id="steps"></ol></nav></div>
   <div class="grid one">
   <main class="player">
@@ -2207,7 +2233,7 @@ function lessonPage(id, step) {
   const vb = $("viewb"); const vbT = () => { vb.textContent = VIEW === "full" ? I("🔍 Крупнее", "🔍 Більше") : I("⊞ Весь экран", "⊞ Увесь екран"); }; vbT(); if (WORDM) vb.hidden = true;
   vb.onclick = () => { VIEW = VIEW === "full" ? "zoom" : "full"; try { localStorage.setItem(KEY + "-view", VIEW); } catch (e) {} vbT(); render(); };
   $("play").onclick = play; $("prev").onclick = () => { stepIx = Math.max(0, stepIx - 1); setupStep(stepIx); }; $("next").onclick = () => { stepIx = Math.min(L.steps.length - 1, stepIx + 1); setupStep(stepIx); };
-  $("try-go").onclick = tryCheck; $("try-ans").onclick = hintStep; $("selfb").onclick = trySelf; $("q-hint").onclick = () => { const k = L.id + "-" + stepIx; hintStep(); $("q-hint").textContent = $("try-ans").textContent; }; wireSplit(); const inp = $("try-in");
+  if ($("xl-btn")) $("xl-btn").onclick = downloadXlsx; wireErrTips(); $("try-go").onclick = tryCheck; $("try-ans").onclick = hintStep; $("selfb").onclick = trySelf; $("q-hint").onclick = () => { const k = L.id + "-" + stepIx; hintStep(); $("q-hint").textContent = $("try-ans").textContent; }; wireSplit(); const inp = $("try-in");
   inp.addEventListener("focus", () => { if (playing) stopDemo().then(() => inp.focus()); }); inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); tryCheck(); } else if (e.key === "F4") { e.preventDefault(); f4(inp); } });
   inp.addEventListener("input", () => { clearPins(); clearHov(); if (errSet.size || okSet.size) { errSet = new Set(); okSet = new Set(); render(); } livePreview(); saveDraft(); inp.className = ""; }); inp.addEventListener("click", livePreview); inp.addEventListener("keyup", e => { if (e.key.startsWith("Arrow")) livePreview(); });
   const stg = $("stage"); stg.addEventListener("mousedown", onStageDown); stg.addEventListener("mouseover", onStageMove); addEventListener("mouseup", onStageUp); stg.addEventListener("click", onStageClick);
@@ -2252,6 +2278,7 @@ function wireHover(root) { if (!root) return; root.querySelectorAll("b,code,kbd"
     el.onmouseenter = () => { clearHov(); if (rng) refsBox(el.textContent.trim()); findUi(el.textContent).concat(...el.textContent.split(/,|→/).map(s => findUi(s.trim()))).forEach(x => x.classList.add("hov-on")); };
     el.onmouseleave = clearHov; }); }
 function hintStep() { const st = L.steps[stepIx]; const t = tryOf(st); if (!t) return; const k = L.id + "-" + stepIx; const lv = (hints[k] || 0) + 1; hints[k] = lv; const box = $("try-hint"); const b = $("try-ans");
+  if (t.multi) { const nx = t.multi.find(m => !huntFound.has(m.ref)); if (nx) { box.innerHTML = `💡 ${I("Посмотрите на ячейку, обведённую жёлтым, и в строку формул.", "Подивіться на клітинку, обведену жовтим, і в рядок формул.")}`; ringTarget("cell:" + nx.ref); } return; }
   if (t.type === "q") { if (lv === 1) box.innerHTML = `💡 ${I("Подсказка 1: ищите", "Підказка 1: шукайте")} ${esc(qWhere(t.target))}.`; else if (lv === 2) { box.innerHTML = `💡 ${I("Подсказка 2: обвёл место на экране.", "Підказка 2: обвів місце на екрані.")}`; ringTarget(t.target); } else { box.innerHTML = `💡 ${I("Смотрите — курсор покажет.", "Дивіться — курсор покаже.")}`; play(); }
     b.textContent = lv >= 2 ? I("▶ Показать", "▶ Показати") : I("💡 Ещё подсказка", "💡 Ще підказка"); return; }
   const ans = FX.show(t.ans, FL()); const fns = [...new Set((ans.match(/[A-ZА-ЯЁ][A-ZА-ЯЁ0-9.]*(?=\()/g) || []))]; const rs = (t.ans.toUpperCase().replace(/"[^"]*"/g, "").match(/\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?/g) || []);
@@ -2274,10 +2301,116 @@ function wireSplit() { const sp = $("split"), mp = document.querySelector("main.
     addEventListener("mousemove", mv); addEventListener("mouseup", up); };
   sp.ondblclick = () => { mp.style.removeProperty("--sidew"); try { localStorage.removeItem(KEY + "-sidew"); } catch (e) {} render(); }; }
 
+/* ---------- v9: словарик, ошибки, тренажёр xlsx, повторение, «найди ошибку», экзамен ---------- */
+const CYR = "А-Яа-яЁёІіЇїЄєҐґ";
+const GLOSS = [
+  ["клітинк|ячейк", "Ячейка", "Клітинка", "Один прямоугольник таблицы. Имя = буква столбца + номер строки: B3.", "Один прямокутник таблиці. Назва = літера стовпця + номер рядка: B3."],
+  ["діапазон|диапазон", "Диапазон", "Діапазон", "Несколько ячеек подряд. B2:B8 — от B2 до B8 включительно.", "Кілька клітинок підряд. B2:B8 — від B2 до B8 включно."],
+  ["функці|функци", "Функция", "Функція", "Готовая команда для расчёта: SUM — сумма, AVERAGE — среднее. Пишется после «=» со скобками.", "Готова команда для розрахунку: SUM — сума, AVERAGE — середнє. Пишеться після «=» з дужками."],
+  ["аргумент", "Аргумент", "Аргумент", "То, что стоит в скобках функции: ячейки, числа, условия. Разделяются точкой с запятой или запятой.", "Те, що стоїть у дужках функції: клітинки, числа, умови. Розділяються крапкою з комою або комою."],
+  ["рядок формул|рядку формул|строк[аеиу] формул", "Строка формул", "Рядок формул", "Полоса над таблицей с «fx». Показывает, что на самом деле записано в ячейке — формулу, а не результат.", "Смуга над таблицею з «fx». Показує, що насправді записано в клітинці — формулу, а не результат."],
+  ["рядок стану|рядку стану|строк[аеиу] состояния", "Строка состояния", "Рядок стану", "Полоса в самом низу. Сама считает сумму (и среднее) выделенных чисел.", "Смуга в самому низу. Сама рахує суму (і середнє) виділених чисел."],
+  ["аркуш|лист(?:а|е|ы|ов|ам|ах)?(?![" + "А-Яа-яЁёІіЇїЄєҐґ" + "])", "Лист", "Аркуш", "Отдельная таблица внутри файла. Вкладки листов — внизу.", "Окрема таблиця всередині файлу. Вкладки аркушів — унизу."],
+  ["адрес", "Адрес ячейки", "Адреса клітинки", "Имя ячейки: B3. Виден слева над таблицей.", "Назва клітинки: B3. Видно ліворуч над таблицею."],
+  ["абсолютн", "Абсолютная ссылка", "Абсолютне посилання", "Ссылка со знаком $: $B$1. При копировании формулы не сдвигается. Ставится клавишей F4.", "Посилання зі знаком $: $B$1. Під час копіювання формули не зсувається. Ставиться клавішею F4."],
+  ["квадратик|маркер", "Маркер заполнения", "Маркер заповнення", "Маленький квадратик в правом нижнем углу выделенной ячейки. Потяните его — формула скопируется вниз.", "Маленький квадратик у правому нижньому куті виділеної клітинки. Потягніть його — формула скопіюється вниз."],
+  ["фільтр|фильтр", "Фильтр", "Фільтр", "Временно прячет строки, которые не подходят под условие. Данные не удаляются.", "Тимчасово ховає рядки, які не підходять під умову. Дані не видаляються."],
+  ["сортув|сортир", "Сортировка", "Сортування", "Переставляет строки по порядку: от А до Я, от меньшего к большему.", "Переставляє рядки по порядку: від А до Я, від меншого до більшого."],
+  ["зведен|сводн", "Сводная таблица", "Зведена таблиця", "Таблица-итог: сама группирует и считает, например, сумму оплат по каждому менеджеру.", "Таблиця-підсумок: сама групує й рахує, наприклад, суму оплат по кожному менеджеру."],
+  ["умовн\\S* формат|условн\\S* формат", "Условное форматирование", "Умовне форматування", "Ячейка сама меняет цвет, если выполнено условие (например, число больше 10 000).", "Клітинка сама змінює колір, якщо виконано умову (наприклад, число більше 10 000)."],
+];
+const ERRS = () => ({ "#NAME?": I("Таблица не знает это слово. Чаще всего — опечатка в названии функции (SUMM вместо SUM) или текст без кавычек.", "Таблиця не знає цього слова. Найчастіше — помилка в назві функції (SUMM замість SUM) або текст без лапок."),
+  "#DIV/0!": I("Деление на ноль или на пустую ячейку. Проверьте, на что делите.", "Ділення на нуль або на порожню клітинку. Перевірте, на що ділите."),
+  "#N/A": I("Искомое не нашлось: например, VLOOKUP ищет фамилию, которой нет в списке, или с лишним пробелом.", "Шукане не знайшлося: наприклад, VLOOKUP шукає прізвище, якого немає в списку, або з зайвим пробілом."),
+  "#VALUE!": I("В расчёт попал текст вместо числа. Например, «6300 грн» — это текст, его нельзя сложить.", "У розрахунок потрапив текст замість числа. Наприклад, «6300 грн» — це текст, його не можна додати."),
+  "#REF!": I("Ссылка на ячейку, которой нет (её удалили), или формула ссылается сама на себя.", "Посилання на клітинку, якої немає (її видалили), або формула посилається сама на себе."),
+  "#NUM!": I("Невозможное число: например, корень из отрицательного.", "Неможливе число: наприклад, корінь із від’ємного."), "#ERROR!": I("Формула записана с ошибкой: проверьте скобки и разделители.", "Формулу записано з помилкою: перевірте дужки й роздільники.") });
+function wrapGloss(root) { if (!root) return; const used = new Set(); const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest("code,kbd,.gl,button,a") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }); const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
+  for (const n of nodes) { for (let gi = 0; gi < GLOSS.length; gi++) { if (used.has(gi)) continue; const g = GLOSS[gi]; const re = new RegExp("(?<![" + CYR + "])(" + g[0] + ")[" + CYR + "]*", "i"); const m = re.exec(n.nodeValue); if (!m) continue;
+      used.add(gi); const after = n.splitText(m.index); after.splitText(m[0].length); const sp = h("span", "gl", esc(after.nodeValue)); sp.dataset.g = gi; after.replaceWith(sp); sp.onmouseenter = () => showTip(sp, `<b class="fx-t">📖 ${esc(I(g[1], g[2]))}</b>${esc(I(g[3], g[4]))}`); sp.onmouseleave = hideTip; break; } } }
+function glossPage() { L = null; runId++; const app = $("app"); const E = ERRS();
+  app.innerHTML = `<div class="lhead v6"><a class="back" href="#home">${I("← Все уроки", "← Усі уроки")}</a><div class="lt"><h1>📖 ${I("Словарик", "Словник")}</h1></div><div class="tops">${themeBtn()}</div></div>
+  <section class="card gpage"><h2>${I("Слова из уроков", "Слова з уроків")}</h2><dl>${GLOSS.map(g => `<dt>${esc(I(g[1], g[2]))}</dt><dd>${esc(I(g[3], g[4]))}</dd>`).join("")}</dl>
+  <h2>${I("Ошибки в ячейках: что значат и что делать", "Помилки в клітинках: що означають і що робити")}</h2><dl>${Object.keys(E).map(k => `<dt><code>${k}</code></dt><dd>${esc(E[k])}</dd>`).join("")}</dl></section>`; wireTop(app); window.scrollTo(0, 0); }
+function wireErrTips() { const gw = $("gridwrap"); if (!gw || gw.dataset.et) return; gw.dataset.et = "1"; const E = ERRS();
+  gw.addEventListener("mouseover", e => { const td = e.target.closest && e.target.closest("td.err"); if (!td) return; const code = td.textContent.trim(); const txt = E[code] || E["#ERROR!"]; showTip(td, `<b class="fx-t">${esc(code)}</b>${esc(txt)}`); });
+  gw.addEventListener("mouseout", e => { if (e.target.closest && e.target.closest("td.err")) hideTip(); }); }
+/* --- тренажёр .xlsx --- */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC_T[(c ^ u[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files) { const enc = new TextEncoder(); const parts = [], cen = []; let off = 0;
+  for (const [name, data] of files) { const nb = enc.encode(name), db = typeof data === "string" ? enc.encode(data) : data, crc = crc32(db);
+    const lh = new DataView(new ArrayBuffer(30)); lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint32(14, crc, true); lh.setUint32(18, db.length, true); lh.setUint32(22, db.length, true); lh.setUint16(26, nb.length, true);
+    parts.push(new Uint8Array(lh.buffer), nb, db);
+    const ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint32(16, crc, true); ch.setUint32(20, db.length, true); ch.setUint32(24, db.length, true); ch.setUint16(28, nb.length, true); ch.setUint32(42, off, true);
+    cen.push(new Uint8Array(ch.buffer), nb); off += 30 + nb.length + db.length; }
+  const csz = cen.reduce((a, b) => a + b.length, 0); const end = new DataView(new ArrayBuffer(22)); end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, csz, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(end.buffer)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }); }
+function xlsxOf(lesson) { const b = makeBook(lesson.sheets); const shs = b.order.map(k => b.sheets[k]).filter(s => s.kind === "grid" && !s.hide); const x = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const names = []; shs.forEach((s, i) => { let n = String(pickMode(s.name) || ("Sheet" + (i + 1))).replace(/[\\/?*\[\]:]/g, " ").slice(0, 31); while (names.includes(n)) n = n.slice(0, 28) + "_" + i; names.push(n); });
+  const sheetXml = s => { const rows = {}; for (const ref in s.cells) { const p = parseRef(ref); (rows[p.r] = rows[p.r] || []).push([p.c, ref, pickMode(s.cells[ref])]); }
+    const cols = Object.keys(s.widths || {}).map(c => `<col min="${FX.colN(c)}" max="${FX.colN(c)}" width="${Math.max(6, Math.round((s.widths[c] || 90) / 7))}" customWidth="1"/>`).join("");
+    const body = Object.keys(rows).map(Number).sort((a, b) => a - b).map(r => `<row r="${r}">${rows[r].sort((a, b) => a[0] - b[0]).map(([c, ref, v]) => {
+      const bold = s.fmt[ref] && s.fmt[ref].b ? ' s="1"' : "";
+      if (typeof v === "string" && v.startsWith("=")) return `<c r="${ref}"${bold}><f>${x(FX.canon(v).slice(1))}</f></c>`;
+      const lv = FX.literal(v); if (typeof lv === "number") return `<c r="${ref}"${bold}><v>${lv}</v></c>`; if (typeof lv === "boolean") return `<c r="${ref}" t="b"${bold}><v>${lv ? 1 : 0}</v></c>`;
+      return `<c r="${ref}" t="inlineStr"${bold}><is><t xml:space="preserve">${x(v)}</t></is></c>`; }).join("")}</row>`).join("");
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${cols ? `<cols>${cols}</cols>` : ""}<sheetData>${body}</sheetData></worksheet>`; };
+  const files = [["[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${shs.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+    ["_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${shs.map((s, i) => `<sheet name="${x(names[i])}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets><calcPr fullCalcOnLoad="1"/></workbook>`],
+    ["xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${shs.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${shs.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/styles.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf fontId="0"/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>`],
+    ...shs.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s)])];
+  return zipStore(files); }
+function downloadXlsx() { if (!L || !L.sheets) return; const blob = xlsxOf(L); const name = (I("Тренажёр - ", "Тренажер - ") + String(L.title).replace(/[\\/:*?"<>|]/g, " ")).slice(0, 80) + ".xlsx";
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  const m = $("xl-msg"); if (m) m.textContent = I("Файл сохранён в «Загрузки». Откройте его в Excel или загрузите в Google Таблицы (Файл → Импорт).", "Файл збережено в «Завантаження». Відкрийте його в Excel або завантажте в Google Таблиці (Файл → Імпорт)."); }
+/* --- повторение --- */
+let ptime = (() => { try { return JSON.parse(localStorage.getItem(KEY + "-pt") || "{}") || {}; } catch (e) { return {}; } })();
+function savePt() { try { localStorage.setItem(KEY + "-pt", JSON.stringify(ptime)); } catch (e) {} try { cloudSave(); } catch (e) {} }
+let REVIEW = null;
+function reviewList() { const now = Date.now(), out = []; for (const l of LESSONS) l.steps.forEach((s, i) => { const k = l.id + "-" + i; if (!passed.has(k) || s.recap) return; const t = tryOf(s); if (!t) return; const pt = ptime[k] || 0; out.push({ l, i, k, pt, t }); });
+  const old = out.filter(x => now - x.pt > 20 * 3600e3).sort((a, b) => a.pt - b.pt); return { due: old.slice(0, 3), total: out.length }; }
+function reviewHtml() { if (WORDM) return ""; const r = reviewList(); if (!r.total) return "";
+  return `<section class="card review"><h2>🔁 ${I("Повторение", "Повторення")}</h2>${r.due.length ? `<p>${I("Чтобы не забылось — решите ещё раз задания, которые вы прошли раньше:", "Щоб не забулося — розв’яжіть ще раз завдання, які ви пройшли раніше:")}</p><ol>${r.due.map(x => `<li><a href="#${x.l.id}-${x.i + 1}" data-rv="${x.k}">${esc(x.l.title)} · ${I("шаг", "крок")} ${x.i + 1}: ${esc(x.l.steps[x.i].t)}</a></li>`).join("")}</ol>` : `<p>${I("Сегодня всё свежее. Завтра здесь появятся 3 задания из пройденных уроков — повторение помогает не забыть.", "Сьогодні все свіже. Завтра тут з’являться 3 завдання з пройдених уроків — повторення допомагає не забути.")}</p>`}</section>`; }
+/* --- виртуальные уроки: «найди ошибку» и экзамены --- */
+const VIRT = [];
+function buildVirt() { if (WORDM || VIRT.length) return;
+  VIRT.push({ id: "h1", stage: 1, virt: true, title: I("Найди ошибку: чужой отчёт", "Знайди помилку: чужий звіт"), goal: I("найдёте три ошибки в готовом отчёте — как это бывает на работе", "знайдете три помилки в готовому звіті — як це буває на роботі"),
+    sheets: { r: { name: I("Отчёт", "Звіт"), widths: { A: 130, B: 110, C: 110, D: 130 }, rows: [[I("Менеджер", "Менеджер"), I("Оплаты", "Оплати"), I("Заказов", "Замовлень"), I("Средний чек", "Середній чек")],
+      ["Коваленко", 12400, 32, "=B2/C2"], [I("Шевченко", "Шевченко"), 8150, 18, "=B3/C3"], ["Бондаренко", 15900, 41, "=B4/C3"], [I("Ткаченко", "Ткаченко"), I("6300 грн", "6300 грн"), 25, "=IFERROR(B5/C5,0)"], ["Кравченко", 9750, 30, "=B6/C6"], ["Мельник", 11200, 28, "=B7/C7"], ["Олійник", 4800, 15, "=B8/C8"], [I("ИТОГО", "РАЗОМ"), "=SUM(B2:B7)", "=SUM(C2:C8)", ""]], fmt: { "D2:D8": { n: "thou" } } } },
+    steps: [{ t: I("Найдите 3 ошибки", "Знайдіть 3 помилки"), sheet: "r", run: [], text: I("<p>Этот отчёт прислал коллега. В нём <b>три ошибки</b>, из-за которых итоги неверные. Кликайте по ячейкам, где, по-вашему, ошибка.</p><p>Подсказка: смотрите в строку формул — кликните по ячейке с результатом, и увидите формулу.</p>", "<p>Цей звіт надіслав колега. У ньому <b>три помилки</b>, через які підсумки неправильні. Клацайте по клітинках, де, на вашу думку, помилка.</p><p>Підказка: дивіться в рядок формул — клацніть по клітинці з результатом, і побачите формулу.</p>"),
+      quiz: { task: I("Кликните по ячейке с ошибкой. Найдено: 0 из 3.", "Клацніть по клітинці з помилкою. Знайдено: 0 з 3."), multi: [
+        { ref: "B5", why: I("«6300 грн» — это текст, а не число: он прижат влево и не попадает в сумму. Нужно оставить только 6300.", "«6300 грн» — це текст, а не число: він притиснутий уліво й не потрапляє в суму. Треба залишити лише 6300.") },
+        { ref: "D4", why: I("Формула делит на C3 — это заказы Шевченко. Нужно =B4/C4: строка должна совпадать.", "Формула ділить на C3 — це замовлення Шевченка. Треба =B4/C4: рядок має збігатися.") },
+        { ref: "B9", why: I("=SUM(B2:B7) не захватывает последнюю строку B8. Нужно =SUM(B2:B8).", "=SUM(B2:B7) не захоплює останній рядок B8. Треба =SUM(B2:B8).") }] } },
+      { recap: true, t: I("Итог", "Підсумок"), sheet: "r", text: "", run: [] }] });
+  [1, 2].forEach(stg => { const pool = []; LESSONS.filter(l => l.stage === stg).forEach(l => l.steps.forEach((s, i) => { if (s.recap) return; const t = tryOf(s); if (t && t.type === "f") pool.push({ l, i, t }); }));
+    if (pool.length < 4) return; const n = Math.min(8, pool.length), pick = []; for (let k = 0; k < n; k++) pick.push(pool[Math.floor(k * pool.length / n + pool.length / n / 2)]);
+    VIRT.push({ id: "x" + stg, stage: stg, virt: true, exam: true, title: I(`Экзамен этапа ${stg}`, `Іспит етапу ${stg}`), goal: I(`решите ${n} задач без подсказок и получите сертификат`, `розв’яжете ${n} задач без підказок і отримаєте сертифікат`),
+      sheets: pick[0].l.sheets, steps: pick.map((p, k) => ({ t: I(`Задача ${k + 1}`, `Задача ${k + 1}`), sheet: p.l.steps[p.i].sheet, src: { L: p.l, i: p.i }, run: [], text: I(`<p>Из урока «${esc(p.l.title)}».</p><p>Подсказок и показа нет — как на настоящей работе. Можно пробовать несколько раз, но в зачёт идут задачи, решённые с первой или второй попытки.</p>`, `<p>З уроку «${esc(p.l.title)}».</p><p>Підказок і показу немає — як на справжній роботі. Можна пробувати кілька разів, але в залік ідуть задачі, розв’язані з першої або другої спроби.</p>`),
+        tryit: { ref: p.t.ref, sheet: p.t.sheet, ans: p.t.ans, task: String(p.t.task).replace(/ Не (помните|пам’ятаєте)[^.]*\./, "").replace(/^Повтор\S+ сам\S* формул\S*\s*/, "") } })).concat([{ recap: true, t: I("Результат", "Результат"), run: [], text: "" }]) }); }); }
+let clean = (() => { try { return new Set(JSON.parse(localStorage.getItem(KEY + "-clean") || "[]")); } catch (e) { return new Set(); } })();
+function saveClean() { try { localStorage.setItem(KEY + "-clean", JSON.stringify([...clean])); } catch (e) {} }
+function examHtml() { const n = L.steps.length - 1; let ok = 0; for (let i = 0; i < n; i++) if (clean.has(L.id + "-" + i)) ok++; const need = Math.ceil(n * 0.75);
+  return `<p class="exres">${I("Зачтено", "Зараховано")}: <b>${ok} ${I("из", "з")} ${n}</b> ${I("(нужно", "(треба")} ${need}).</p>${ok >= need ? `<p>🎉 ${I("Экзамен сдан! Впишите имя — сделаю сертификат-картинку.", "Іспит складено! Впишіть ім’я — зроблю сертифікат-картинку.")}</p><div class="certrow"><input id="cert-name" placeholder="${I("Имя и фамилия", "Ім’я та прізвище")}"><button class="btn primary" id="cert-go">🎓 ${I("Получить сертификат", "Отримати сертифікат")}</button></div><div id="cert-out"></div>` : `<p>${I("Пока не хватает. Вернитесь к задачам без зелёной галочки или повторите уроки и попробуйте снова.", "Поки не вистачає. Поверніться до задач без зеленої позначки або повторіть уроки й спробуйте знову.")}</p>`}<p><button class="btn" id="exam-reset">↻ ${I("Пройти экзамен заново", "Скласти іспит заново")}</button></p>`; }
+function wireExam() { const r = $("exam-reset"); if (r) r.onclick = () => { for (let i = 0; i < L.steps.length; i++) { const k = L.id + "-" + i; passed.delete(k); done.delete(k); errs.delete(k); clean.delete(k); delete tries[k]; } savePassed(); saveDone(); saveErr(); saveClean(); stepIx = 0; setupStep(0); };
+  const g = $("cert-go"); if (g) g.onclick = () => { const nm = $("cert-name").value.trim() || I("Ученик", "Учень"); const c = document.createElement("canvas"); c.width = 1400; c.height = 990; const x = c.getContext("2d");
+    x.fillStyle = "#fbfaf5"; x.fillRect(0, 0, 1400, 990); x.strokeStyle = "#1f7a5a"; x.lineWidth = 14; x.strokeRect(40, 40, 1320, 910); x.lineWidth = 2; x.strokeRect(64, 64, 1272, 862);
+    x.fillStyle = "#1f7a5a"; x.textAlign = "center"; x.font = "600 34px sans-serif"; x.fillText(I("СЕРТИФИКАТ", "СЕРТИФІКАТ"), 700, 190); x.fillStyle = "#222"; x.font = "28px sans-serif"; x.fillText(I("подтверждает, что", "підтверджує, що"), 700, 270);
+    x.font = "700 64px serif"; x.fillText(nm, 700, 370); x.font = "28px sans-serif"; x.fillText(I("сдал(а) экзамен курса", "склав(ла) іспит курсу"), 700, 450); x.font = "600 40px sans-serif"; x.fillText(I("Google Таблицы и Excel", "Google Таблиці та Excel"), 700, 520);
+    const n = L.steps.length - 1; let ok = 0; for (let i = 0; i < n; i++) if (clean.has(L.id + "-" + i)) ok++; x.font = "30px sans-serif"; x.fillText(`${L.title} · ${ok} / ${n}`, 700, 590);
+    x.fillStyle = "#555"; x.font = "26px sans-serif"; x.fillText(new Date().toLocaleDateString(), 700, 760); x.fillText(I("Живой курс · Михайло Лижин", "Живий курс · Михайло Лижин"), 700, 810);
+    const url = c.toDataURL("image/png"); $("cert-out").innerHTML = `<img class="certimg" src="${url}" alt=""><p><a class="btn primary" download="${I("Сертификат", "Сертифікат")}.png" href="${url}">⬇ ${I("Скачать картинку", "Завантажити картинку")}</a></p>`; }; }
+let huntFound = new Set();
+
 function plw(n, f) { const m10 = n % 10, m100 = n % 100; return f[m10 === 1 && m100 !== 11 ? 0 : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 1 : 2]; }
 const stepsW = n => plw(n, I(["шаг", "шага", "шагов"], ["крок", "кроки", "кроків"]));
+function checkHtml() { if (WORDM) return ""; buildVirt(); if (!VIRT.length) return ""; const pct = l => { const n = l.steps.length - 1; let p = 0; for (let i = 0; i < n; i++) if (passed.has(l.id + "-" + i)) p++; return [p, n]; };
+  return `<div class="stage-h"><h2>🎯 ${I("Проверь себя", "Перевір себе")}</h2><span>${I("задачи без подсказок, как на работе", "задачі без підказок, як на роботі")}</span></div><div class="cards">${VIRT.map(l => { const [p, n] = pct(l); return `<article class="lcard chk ${p === n ? "full" : ""}"><div class="top"><span class="n">${l.exam ? "🎓" : "🔎"}</span><div><h3><a href="#${l.id}-1">${esc(l.title)}</a></h3><div class="lgoal">${esc(l.goal)}</div></div></div><div class="dots"><span class="pct">${p} / ${n}</span></div></article>`; }).join("")}</div>`; }
 function homePage() {
-  L = null; runId++; const app = $("app");
+  L = null; runId++; const app = $("app"); document.body.classList.remove("exam", "virt");
   const cnt = l => { const n = l.steps.length; let p = 0, s = 0; l.steps.forEach((x, i) => { const k = stOf(l, i); if (k === "ok") p++; else if (k === "seen") s++; }); return { n, p, s }; };
   const card = l => { const c = cnt(l); const pct = Math.round(100 * c.p / c.n);
     return `<article class="lcard ${l.stage === 2 ? "s2" : ""} ${c.p === c.n ? "full" : ""}" data-q="${esc((l.title + " " + String(l.goal).replace(/<[^>]+>/g, "")).toLowerCase())}"><div class="top"><span class="n">${c.p === c.n ? "✓" : l.num}</span><div><h3><a href="#${l.id}-1">${esc(l.title)}</a></h3>${l.goal ? `<div class="lgoal">${rich(l.goal)}</div>` : ""}</div></div>
@@ -2289,13 +2422,14 @@ function homePage() {
     <p>${CFG.intro || I("Нажмите «Показать» — курсор сам покажет, куда кликнуть и что напечатать. Потом повторите сами, страница проверит.", "Натисніть «Показати» — курсор сам покаже, куди клацнути й що надрукувати. Потім повторіть самі, сторінка перевірить.")} ${I("Всего", "Усього")} ${LESSONS.length} ${plw(LESSONS.length, I(["урок", "урока", "уроков"], ["урок", "уроки", "уроків"]))} ${I("и", "і")} ${total} ${stepsW(total)}.</p></div>
     </div>
     <div class="homebar">${(() => { for (const l of LESSONS) for (let i = 0; i < l.steps.length; i++) if (stOf(l, i) !== "ok") return tp ? `<a class="btn primary contbtn" href="#${l.id}-${i + 1}">▶ ${I("Продолжить", "Продовжити")}: ${esc(l.title)} · ${I("шаг", "крок")} ${i + 1}</a>` : `<a class="btn primary contbtn" href="#${l.id}-1">▶ ${I("Начать с первого урока", "Почати з першого уроку")}</a>`; return ""; })()}<div class="tops">${modeSw()}${themeBtn()}</div></div>
-    <div class="hsearch"><input id="hs" type="search" placeholder="${I("🔍 Поиск по урокам и шагам: SUM, ВПР, фильтр, процент…", "🔍 Пошук по уроках і кроках: SUM, VLOOKUP, фільтр, відсоток…")}" aria-label="${I("Поиск", "Пошук")}"><span id="hs-n"></span></div><div class="myprog"><b>${I("Мой прогресс", "Мій прогрес")}: ${tp} ${I("из", "з")} ${total}</b><div class="bar big"><i style="width:${Math.round(100 * tp / total)}%"></i></div><span>${IN_APP() ? I("Шаг засчитан, когда вы сами выполнили задание или посмотрели шаг без задания. Прогресс сохраняется сам — в папке " + (window.kursApp.folder || "Документы\\Живой курс") + ".", "Крок зараховано, коли ви самі виконали завдання або переглянули крок без завдання. Прогрес зберігається сам — у папці " + (window.kursApp.folder || "Документи\\Живой курс") + ".") : I("Шаг засчитан, когда вы сами выполнили задание или посмотрели шаг без задания. Прогресс хранится в этом браузере.", "Крок зараховано, коли ви самі виконали завдання або переглянули крок без завдання. Прогрес зберігається в цьому браузері.")}</span></div>${fsBar()}${IN_APP() ? "" : `<details class="bk" id="bk"><summary>💾 ${I("Сохранить или перенести прогресс", "Зберегти або перенести прогрес")}</summary><p>${I("Прогресс хранится в этом браузере. Если почистить историю, он пропадёт. Сохраните его в файл или код — потом восстановите здесь или на другом компьютере.", "Прогрес зберігається в цьому браузері. Якщо почистити історію, він зникне. Збережіть його у файл або код — потім відновіть тут або на іншому комп’ютері.")}</p>
+    <div class="hsearch"><input id="hs" type="search" placeholder="${I("🔍 Поиск по урокам и шагам: SUM, ВПР, фильтр, процент…", "🔍 Пошук по уроках і кроках: SUM, VLOOKUP, фільтр, відсоток…")}" aria-label="${I("Поиск", "Пошук")}"><span id="hs-n"></span><a class="btn sm2" href="#gloss">📖 ${I("Словарик", "Словник")}</a></div><div class="myprog"><b>${I("Мой прогресс", "Мій прогрес")}: ${tp} ${I("из", "з")} ${total}</b><div class="bar big"><i style="width:${Math.round(100 * tp / total)}%"></i></div><span>${IN_APP() ? I("Шаг засчитан, когда вы сами выполнили задание или посмотрели шаг без задания. Прогресс сохраняется сам — в папке " + (window.kursApp.folder || "Документы\\Живой курс") + ".", "Крок зараховано, коли ви самі виконали завдання або переглянули крок без завдання. Прогрес зберігається сам — у папці " + (window.kursApp.folder || "Документи\\Живой курс") + ".") : I("Шаг засчитан, когда вы сами выполнили задание или посмотрели шаг без задания. Прогресс хранится в этом браузере.", "Крок зараховано, коли ви самі виконали завдання або переглянули крок без завдання. Прогрес зберігається в цьому браузері.")}</span></div>${reviewHtml()}${fsBar()}${IN_APP() ? "" : `<details class="bk" id="bk"><summary>💾 ${I("Сохранить или перенести прогресс", "Зберегти або перенести прогрес")}</summary><p>${I("Прогресс хранится в этом браузере. Если почистить историю, он пропадёт. Сохраните его в файл или код — потом восстановите здесь или на другом компьютере.", "Прогрес зберігається в цьому браузері. Якщо почистити історію, він зникне. Збережіть його у файл або код — потім відновіть тут або на іншому комп’ютері.")}</p>
     <div class="bk-row"><button class="btn primary" id="bk-save">${I("Сохранить в файл", "Зберегти у файл")}</button><button class="btn" id="bk-copy">${I("Скопировать код", "Скопіювати код")}</button><label class="btn">${I("Загрузить файл", "Завантажити файл")}<input type="file" id="bk-file" accept=".json,application/json" hidden></label><button class="btn" id="bk-apply">${I("Восстановить из кода", "Відновити з коду")}</button></div>
     <textarea id="bk-code" hidden rows="3" spellcheck="false"></textarea><div class="msg" id="bk-msg" role="status"></div></details>`}
     ${st1.length ? `<div class="stage-h"><h2>${(CFG.st1 || [])[0] || I("Этап 1. Для новичка", "Етап 1. Для новачка")}</h2><span>${(CFG.st1 || [])[1] || I("с нуля до ВПР и сводной", "з нуля до VLOOKUP і зведеної")}</span>${sp(st1)}</div><div class="cards">${st1.map(card).join("")}</div>` : ""}
     ${st2.length ? `<div class="stage-h"><h2>${(CFG.st2 || [])[0] || I("Этап 2. Продвинутый", "Етап 2. Просунутий")}</h2><span>${(CFG.st2 || [])[1] || I("ЕСЛИ, фильтры, даты, текст, диаграммы", "IF, фільтри, дати, текст, діаграми")}</span>${sp(st2)}</div><div class="cards">${st2.map(card).join("")}</div>` : ""}
-    <footer>${CFG.footer || I("Курс бесплатный. Можно делиться с указанием автора. Тренажёры и PDF лежат рядом с этим файлом.", "Курс безкоштовний. Можна ділитися із зазначенням автора. Тренажери й PDF лежать поруч із цим файлом. Працюєте в російському Excel? Відкрийте російську версію курсу — там назви функцій російською.")}</footer>`;
-  wireTop(app); wireBackup(); wireSearch(); if ($("fs-new")) $("fs-new").onclick = () => fileConnect(false); if ($("fs-open")) $("fs-open").onclick = () => fileConnect(true); if ($("fs-resume")) $("fs-resume").onclick = fileResume;
+    ${checkHtml()}
+    <footer>${CFG.footer || I("Курс бесплатный. Можно делиться с указанием автора. Тренажёры и PDF лежат рядом с этим файлом.", "Курс безкоштовний. Можна ділитися із зазначенням автора. Тренажери й PDF лежать поруч із цим файлом. Працюєте в російському Excel? Угорі натисніть «Функції: СУММ» — назви функцій стануть російськими.")}</footer>`;
+  wireTop(app); wireBackup(); wireSearch(); app.querySelectorAll("[data-rv]").forEach(a => a.onclick = () => { REVIEW = a.dataset.rv; }); if ($("fs-new")) $("fs-new").onclick = () => fileConnect(false); if ($("fs-open")) $("fs-open").onclick = () => fileConnect(true); if ($("fs-resume")) $("fs-resume").onclick = fileResume;
 }
 function wireSearch() { const q = $("hs"); if (!q) return; const go = () => { const v = q.value.trim().toLowerCase(); let n = 0;
   document.querySelectorAll(".lcard").forEach(c => { const lis = [...c.querySelectorAll(".ksteps li")]; let hit = !v || c.dataset.q.includes(v); let sh = 0;
@@ -2326,12 +2460,13 @@ LESSONS.forEach(l => { const m = (typeof META !== "undefined" && META[l.id]) || 
   if (!l.steps.some(s => s.recap)) { const last = [...l.steps].reverse().find(s => s.sheet); l.steps.push({ recap: true, t: I("Итог урока", "Підсумок уроку"), sheet: last && last.sheet, text: "", run: [["say", I("Вот что получилось за урок: на экране — результат всех шагов.", "Ось що вийшло за урок: на екрані — результат усіх кроків.")], ["wait", 1500]] }); } });
 try { const th = localStorage.getItem(KEY + "-theme"); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
 
-function route() { const m = (location.hash || "").match(/^#([a-z]\d+)(?:-(\d+))?$/); if (m) lessonPage(m[1], +m[2] || 1); else homePage(); }
+function route() { if (location.hash === "#gloss") return glossPage(); const m = (location.hash || "").match(/^#([a-z]\d+)(?:-(\d+))?$/); if (m) lessonPage(m[1], +m[2] || 1); else homePage(); }
 try { const m = localStorage.getItem(KEY + "-mode"); if (m === "x" || m === "g") mode = m; } catch (e) {}
 addEventListener("hashchange", () => { const m = (location.hash || "").match(/^#([a-z]\d+)(?:-(\d+))?$/); if (m && L && m[1] === L.id) { const s = (+m[2] || 1) - 1; if (s !== stepIx) { stepIx = s; setupStep(s); } } else route(); });
 addEventListener("resize", () => { if (L) { fitScreen(); paintSel(); if (edit) paintEdit(); } }); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => applyTheme(document.documentElement.dataset.theme));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (L) { fitScreen(); paintSel(); } });
 route(); cloudInit(); fileInit();
+window.__examAns = () => { const t = tryOf(L.steps[stepIx]); return t && FX.show(t.ans, FL()); };
 window.__kurs = { LESSONS, setupStep: i => setupStep(i), play, go: (id, s) => { location.hash = "#" + id + "-" + s; }, open: (id, s) => lessonPage(id, s), speed: v => speed = v, state: () => book, cur: () => cur, val: (sh, ref) => { const s = book.sheets[sh]; const d = computeSheet(s); return d[ref]; }, mode: setMode, voice: v => setVoice(v), playing: () => playing, tryOf: i => tryOf(L.steps[i]), passed: () => [...passed] };
 })();
 
