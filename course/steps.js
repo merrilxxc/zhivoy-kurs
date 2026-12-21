@@ -6,7 +6,7 @@
   const UA = /Живий|uk/.test(document.title + document.documentElement.lang);
   const T = (r, u) => (UA ? u : r);
   const KEY = "steps-mode"; let on = false; try { on = localStorage.getItem(KEY) === "1"; } catch (e) {}
-  let DATA = null, cards = [], k = 0, ui = null, sw = null;
+  let DATA = null, cards = [], k = 0, ui = null, sw = null, auto = null;
 
   const css = `
 .stbar{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:13px;color:var(--muted,#5b6861)}
@@ -23,7 +23,8 @@
 .stv .num{flex:none;font:700 14px inherit;font-family:inherit;background:#ff8a00;color:#fff;border-radius:8px;padding:3px 9px;margin-top:2px}
 .stv ol{margin:0;padding-left:18px;font-size:17px;line-height:1.4}
 .stv ol li::marker{color:#c06800;font-weight:700}
-.stv .dots{display:flex;gap:7px;justify-content:center;padding:0 0 12px;background:#fff7ee}
+.stv .dots{display:flex;gap:7px;justify-content:center;align-items:center;padding:0 0 12px;background:#fff7ee}
+.stv .dots .ap{margin-right:10px;border:1.5px solid #ff8a00;background:#fff;color:#c06800;border-radius:8px;padding:3px 10px;font:600 13px inherit;font-family:inherit;cursor:pointer}
 .stv .dots b{width:10px;height:10px;border-radius:50%;background:#e3cdb3;cursor:pointer}
 .stv .dots b.on{background:#ff8a00;transform:scale(1.25)}
 .stv .none{padding:40px 20px;text-align:center;color:#5b6861;font-size:17px}
@@ -45,12 +46,15 @@ body.dark .stv .cap,body.dark .stv .dots{background:#2a2219;color:#f3e6d6}`;
       <button class="nav l" ${k ? "" : "disabled"} aria-label="${T("Назад", "Назад")}">‹</button>
       <button class="nav r" ${last ? "disabled" : ""} aria-label="${T("Дальше", "Далі")}">›</button></div>
       <div class="cap"><span class="num">${k + 1} / ${cards.length}</span><ol>${(c.c || []).map(t => `<li>${t.replace(/</g, "&lt;")}</li>`).join("")}</ol></div>
-      <div class="dots">${cards.map((_, j) => `<b class="${j === k ? "on" : ""}" data-j="${j}"></b>`).join("")}</div>`;
-    ui.querySelector(".nav.l").onclick = () => go(-1); ui.querySelector(".nav.r").onclick = () => go(1);
+      <div class="dots"><button class="ap">${auto ? T("⏸ Стоп", "⏸ Стоп") : T("▶ Листать само", "▶ Гортати само")}</button>${cards.map((_, j) => `<b class="${j === k ? "on" : ""}" data-j="${j}"></b>`).join("")}</div>`;
+    ui.querySelector(".ap").onclick = () => (auto ? stopAuto() : startAuto());
+    ui.querySelector(".nav.l").onclick = () => { stopAuto(); go(-1); }; ui.querySelector(".nav.r").onclick = () => { stopAuto(); go(1); };
     ui.querySelectorAll(".dots b").forEach(b => (b.onclick = () => { k = +b.dataset.j; paint(); }));
     // подгрузить следующую картинку заранее
     if (!last) { const im = new Image(); im.src = base + CID + "/" + mode() + "/" + cards[k + 1].f; }
   }
+  function startAuto() { if (k >= cards.length - 1) k = 0; auto = setInterval(() => { if (!on || k >= cards.length - 1) { stopAuto(); return; } k++; paint(); }, 3500); paint(); }
+  function stopAuto() { if (auto) clearInterval(auto); auto = null; if (ui) paint(); }
   function go(d) { const n = k + d; if (n < 0 || n >= cards.length) return; k = n; paint(); }
 
   function has() { const st = state(); if (!st || !DATA) return false; const m = DATA[mode()] || {}; return Object.keys(m).some(x => x.startsWith(st.id + "-")); }
@@ -65,7 +69,7 @@ body.dark .stv .cap,body.dark .stv .dots{background:#2a2219;color:#f3e6d6}`;
       fit.style.display = "none"; ui.style.display = ""; load(paint);
     } else { fit.style.display = ""; if (ui) ui.style.display = "none"; }
   }
-  function set(v) { on = v; k = 0; try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} apply(); }
+  function set(v) { on = v; k = 0; if (auto) { clearInterval(auto); auto = null; } try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} apply(); }
 
   function mount() {
     const play = document.getElementById("play"); if (!play || (sw && sw.isConnected)) return;
@@ -82,7 +86,7 @@ body.dark .stv .cap,body.dark .stv .dots{background:#2a2219;color:#f3e6d6}`;
   }
 
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
-  addEventListener("hashchange", () => { k = 0; mount(); apply(); });
+  addEventListener("hashchange", () => { k = 0; if (auto) { clearInterval(auto); auto = null; } mount(); apply(); });
   addEventListener("keydown", e => { if (!on || !ui || ui.style.display === "none" || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName)) return;
     if (e.key === "ArrowLeft") { go(-1); e.preventDefault(); } else if (e.key === "ArrowRight") { go(1); e.preventDefault(); } });
   new MutationObserver(() => { mount(); if (on) paint(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
