@@ -32,6 +32,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await p.evaluate(() => { setInterval(() => { const e = document.getElementById('editbox'), st = document.getElementById('stage'); if (e && !e.hidden && st) { const r = e.getBoundingClientRect(), sr = st.getBoundingClientRect(); window.__lastEdit = { l: r.left - sr.left, t: r.top - sr.top, w: r.width, h: r.height }; } }, 60); });
   for (const L of LS) for (let i = 0; i < (process.env.N ? +process.env.N : L.steps.length); i++) { console.log("step", L.id, i);
     const S = L.steps[i]; if (S.recap || !S.run) continue;
+    try {
     await p.evaluate(([id, i]) => window.__kurs.open(id, i + 1), [L.id, i]); await p.waitForTimeout(150);
     await p.evaluate(s => { window.__kurs.speed(s); window.__ev = []; window.__snap = null; let lb = '';
       const chk = () => { const bb = document.getElementById('bubble'); const tb = bb ? bb.textContent.trim() : '';
@@ -75,6 +76,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await shot(lastC, true);
     index[MODE] = index[MODE] || {}; index[MODE][L.id + '-' + (i + 1)] = cards;
     console.log(MODE, L.id, i + 1, cards.length);
+    } catch (e) { console.log('ERRSTEP', L.id, i + 1, e.message.slice(0, 200)); try { await p.goto('file://' + FILE); await p.waitForTimeout(400); await p.evaluate(m => { window.__kurs.mode(m); window.__kurs.voice(false); }, MODE); } catch (e2) {} }
+    fs.writeFileSync(path.join(OUT, CID + '.json'), JSON.stringify(index));
   }
   fs.writeFileSync(path.join(OUT, CID + '.json'), JSON.stringify(index));
   await b.close();

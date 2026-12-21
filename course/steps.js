@@ -37,6 +37,7 @@
 .stv .lab ol{margin:0;padding-left:20px;font-size:16px}.stv .lab ol li::marker{color:#ffb35c}
 .stv .lab .fx{margin-top:5px;font:600 14px/1.3 Consolas,monospace;color:#ffcf96}
 .stv .lab.one ol{list-style:none;padding:0}
+.stv .lab{transition:opacity .2s;pointer-events:auto}.stv .lab:hover{opacity:.12}
 .stv .none{padding:40px 20px;text-align:center;color:#5b6861;font-size:17px}
 @media (max-width:760px){.stbar .hint{display:none}.stv .nav{width:34px;height:34px;font-size:18px}.stv ol{font-size:15px}.stv .im{max-width:none}.stv .lab{max-width:70%;font-size:13px;padding:5px 8px}.stv .lab ol{font-size:13px}.stv .tag{font-size:11px}}
 body.dark .stv .cap,body.dark .stv .dots{background:#2a2219;color:#f3e6d6}`;

@@ -11,9 +11,9 @@ for mode, steps in d.items():
             if j < len(cards) - 1 and c.get('c') and LEAD.search(c['c']): pend.append(c); continue
             groups.append(pend + [c]); pend = []
         if pend: groups[-1] += pend
-        if len(groups) > 4:
-            body, last = groups[:-1], groups[-1]; n = len(body); cuts = [round(j * n / 3) for j in range(4)]
-            groups = [sum(body[cuts[j]:cuts[j + 1]], []) for j in range(3)] + [last]
+        if len(groups) > 5:
+            body, last = groups[:-1], groups[-1]; n = len(body); cuts = [round(j * n / 4) for j in range(5)]
+            groups = [sum(body[cuts[j]:cuts[j + 1]], []) for j in range(4)] + [last]
         res = []
         for g in groups:
             if not g: continue
