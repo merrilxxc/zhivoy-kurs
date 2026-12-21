@@ -18,6 +18,9 @@ for (const f of ["icon-192.png", "icon-512.png", "icon-maskable.png"]) fs.copyFi
 fs.copyFileSync(path.join(C, "fonts.css"), path.join(OUT, "fonts.css"));
 for (const f of fs.readdirSync(path.join(C, "fonts"))) { fs.copyFileSync(path.join(C, "fonts", f), path.join(OUT, "fonts", f)); files.push("fonts/" + f); }
 for (const f of fs.readdirSync(C).filter((f) => /^voice-.*\.js$/.test(f))) { fs.copyFileSync(path.join(C, f), path.join(OUT, f)); files.push(f); }
+// режим «По шагам»: скрипт — в офлайн-кэш, картинки грузятся по мере просмотра
+fs.copyFileSync(path.join(C, "steps.js"), path.join(OUT, "steps.js")); files.push("steps.js");
+if (fs.existsSync(path.join(C, "steps"))) fs.cpSync(path.join(C, "steps"), path.join(OUT, "steps"), { recursive: true });
 // видео не кладём в офлайн-кэш: телефоны (особенно iPhone) хотят отдавать видео кусками, кэш это ломает
 for (const f of fs.readdirSync(C).filter((f) => /^intro-.*\.mp4$/.test(f))) fs.copyFileSync(path.join(C, f), path.join(OUT, f));
 

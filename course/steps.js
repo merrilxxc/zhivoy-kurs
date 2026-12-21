@@ -1,0 +1,93 @@
+// Режим «По шагам»: вместо показа курсором — 3–4 картинки на шаг с оранжевой рамкой и подписью.
+// Картинки и подписи снимаются из того же сценария, что и показ (tools/steps_capture.js).
+(function () {
+  const me = document.currentScript; const CID = me && me.dataset.cid; if (!CID) return;
+  const base = (me.getAttribute("src") || "").replace(/steps\.js.*$/, "") + "steps/";
+  const UA = /Живий|uk/.test(document.title + document.documentElement.lang);
+  const T = (r, u) => (UA ? u : r);
+  const KEY = "steps-mode"; let on = false; try { on = localStorage.getItem(KEY) === "1"; } catch (e) {}
+  let DATA = null, cards = [], k = 0, ui = null, sw = null;
+
+  const css = `
+.stbar{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:13px;color:var(--muted,#5b6861)}
+.stsw{display:inline-flex;border:1.5px solid var(--line,#cfd8d3);border-radius:9px;overflow:hidden;flex:none}
+.stsw button{border:0;background:transparent;padding:4px 11px;font:600 13px inherit;font-family:inherit;color:var(--ink,#18211c);cursor:pointer;white-space:nowrap}
+.stsw button[aria-pressed=true]{background:#ff8a00;color:#fff}
+.stv{position:relative;border:1px solid var(--line,#d5ddd8);border-radius:10px;overflow:hidden;background:var(--card,#fff)}
+.stv .im{position:relative;background:#f4f6f5}
+.stv img{display:block;width:100%;height:auto;max-height:calc(100vh - 440px);min-height:200px;object-fit:contain;margin:0 auto}
+.stv .nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:rgba(24,33,28,.72);color:#fff;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.stv .nav:disabled{opacity:.25;cursor:default}
+.stv .nav.l{left:10px}.stv .nav.r{right:10px}
+.stv .cap{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-top:3px solid #ff8a00;background:#fff7ee;color:#2b2116}
+.stv .num{flex:none;font:700 14px inherit;font-family:inherit;background:#ff8a00;color:#fff;border-radius:8px;padding:3px 9px;margin-top:2px}
+.stv ol{margin:0;padding-left:18px;font-size:17px;line-height:1.4}
+.stv ol li::marker{color:#c06800;font-weight:700}
+.stv .dots{display:flex;gap:7px;justify-content:center;padding:0 0 12px;background:#fff7ee}
+.stv .dots b{width:10px;height:10px;border-radius:50%;background:#e3cdb3;cursor:pointer}
+.stv .dots b.on{background:#ff8a00;transform:scale(1.25)}
+.stv .none{padding:40px 20px;text-align:center;color:#5b6861;font-size:17px}
+@media (max-width:760px){.stbar .hint{display:none}.stv .nav{width:34px;height:34px;font-size:18px}.stv ol{font-size:15px}.stv img{max-height:none;min-height:0}}
+body.dark .stv .cap,body.dark .stv .dots{background:#2a2219;color:#f3e6d6}`;
+
+  function state() { const m = /^#([a-z]+\d*)-(\d+)/.exec(location.hash); return m ? { id: m[1], s: +m[2] } : null; }
+  function mode() { return document.body.classList.contains("mode-x") ? "x" : "g"; }
+
+  function load(cb) { if (DATA) return cb(); const k = "__STEPS_" + CID; if (window[k]) { DATA = window[k]; return cb(); }
+    const s = document.createElement("script"); s.src = base + CID + ".js"; s.onload = () => { DATA = window[k] || {}; cb(); }; s.onerror = () => { DATA = {}; cb(); }; document.head.appendChild(s); }
+
+  function paint() {
+    if (!ui) return; const st = state(); cards = (st && DATA && DATA[mode()] && DATA[mode()][st.id + "-" + st.s]) || [];
+    if (k >= cards.length) k = 0;
+    if (!cards.length) { ui.innerHTML = `<div class="none">${T("Для этого шага картинок нет — нажмите «▶ Показ» вверху.", "Для цього кроку картинок немає — натисніть «▶ Показ» угорі.")}</div>`; return; }
+    const c = cards[k]; const last = k === cards.length - 1;
+    ui.innerHTML = `<div class="im"><img alt="" src="${base + CID + "/" + mode() + "/" + c.f}">
+      <button class="nav l" ${k ? "" : "disabled"} aria-label="${T("Назад", "Назад")}">‹</button>
+      <button class="nav r" ${last ? "disabled" : ""} aria-label="${T("Дальше", "Далі")}">›</button></div>
+      <div class="cap"><span class="num">${k + 1} / ${cards.length}</span><ol>${(c.c || []).map(t => `<li>${t.replace(/</g, "&lt;")}</li>`).join("")}</ol></div>
+      <div class="dots">${cards.map((_, j) => `<b class="${j === k ? "on" : ""}" data-j="${j}"></b>`).join("")}</div>`;
+    ui.querySelector(".nav.l").onclick = () => go(-1); ui.querySelector(".nav.r").onclick = () => go(1);
+    ui.querySelectorAll(".dots b").forEach(b => (b.onclick = () => { k = +b.dataset.j; paint(); }));
+    // подгрузить следующую картинку заранее
+    if (!last) { const im = new Image(); im.src = base + CID + "/" + mode() + "/" + cards[k + 1].f; }
+  }
+  function go(d) { const n = k + d; if (n < 0 || n >= cards.length) return; k = n; paint(); }
+
+  function has() { const st = state(); if (!st || !DATA) return false; const m = DATA[mode()] || {}; return Object.keys(m).some(x => x.startsWith(st.id + "-")); }
+  function apply() {
+    const fit = document.getElementById("fit"); if (!fit) return;
+    if (!DATA) return load(apply);
+    const bar = sw && sw.parentNode; const ok = has(); if (bar) bar.style.display = ok ? "" : "none";
+    if (!ok) { fit.style.display = ""; if (ui) ui.style.display = "none"; return; }
+    sw && sw.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.v === "1") === on)));
+    if (on) {
+      if (!ui || !ui.isConnected) { ui = document.createElement("div"); ui.className = "stv"; fit.parentNode.insertBefore(ui, fit); }
+      fit.style.display = "none"; ui.style.display = ""; load(paint);
+    } else { fit.style.display = ""; if (ui) ui.style.display = "none"; }
+  }
+  function set(v) { on = v; k = 0; try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} apply(); }
+
+  function mount() {
+    const play = document.getElementById("play"); if (!play || (sw && sw.isConnected)) return;
+    const fit = document.getElementById("fit"); if (!fit) return;
+    const bar = document.createElement("div"); bar.className = "stbar"; sw = document.createElement("span"); sw.className = "stsw"; bar.appendChild(sw);
+    const hint = document.createElement("span"); hint.className = "hint"; hint.textContent = T("Как смотреть урок: показ курсором или картинками по шагам", "Як дивитися урок: показ курсором або картинками по кроках"); bar.appendChild(hint);
+    sw.innerHTML = `<button data-v="0">${T("▶ Показ", "▶ Показ")}</button><button data-v="1">🖼 ${T("По шагам", "По кроках")}</button>`;
+    sw.querySelectorAll("button").forEach(b => (b.onclick = () => set(b.dataset.v === "1")));
+    fit.parentNode.insertBefore(bar, fit);
+    // «Показать» и «Попробую сам» возвращают обычный экран
+    play.addEventListener("click", () => { if (on) set(false); }, true);
+    const sb = document.getElementById("selfb"); if (sb) sb.addEventListener("click", () => { if (on) set(false); }, true);
+    apply();
+  }
+
+  const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+  addEventListener("hashchange", () => { k = 0; mount(); apply(); });
+  addEventListener("keydown", e => { if (!on || !ui || ui.style.display === "none" || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName)) return;
+    if (e.key === "ArrowLeft") { go(-1); e.preventDefault(); } else if (e.key === "ArrowRight") { go(1); e.preventDefault(); } });
+  new MutationObserver(() => { mount(); if (on) paint(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  setInterval(() => { if (document.getElementById("play")) mount(); if (on && ui && !ui.isConnected) apply(); }, 700);
+  // кнопка шага на панели меняет hash — перерисовываем
+  const sn = () => { const e = document.getElementById("stepn"); if (e && !e.__stw) { e.__stw = 1; new MutationObserver(() => { k = 0; if (on) { apply(); } }).observe(e, { childList: true, characterData: true, subtree: true }); } };
+  setInterval(sn, 1000);
+})();

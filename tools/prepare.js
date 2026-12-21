@@ -24,6 +24,9 @@ const get = (u, bin) => new Promise((ok, no) => https.get(u, { headers: { "User-
   for (const h of html) {
     let s = fs.readFileSync(h, "utf8");
     s = s.replace(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n?/g, "").replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/[^"]+">/g, '<link rel="stylesheet" href="fonts.css">');
+    // режим «По шагам» (картинки): course/steps.js + course/steps/<id>.js — их делает tools/steps_capture.js
+    const CID = { "Живой курс Таблиц.html": "ru", "Живий курс Таблиць.html": "ua", "Живой курс Word.html": "word", "Живий курс Word.html": "wordua" }[path.basename(h)];
+    if (CID && !s.includes('src="steps.js"')) s = s.replace("</body>", `<script src="steps.js" data-cid="${CID}"></script>\n</body>`);
     fs.writeFileSync(h, s);
   }
   console.log("готово:", html.length, "курса,", fs.readdirSync(path.join(OUT, "fonts")).length, "файлов шрифтов");
