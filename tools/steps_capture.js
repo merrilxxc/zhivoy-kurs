@@ -16,7 +16,7 @@ function fixCap(t) { if (!t) return t; let s = t;
   return s; }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1360, height: 900 }, colorScheme: 'light' });
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light' });
   await p.goto('file://' + FILE); await p.waitForTimeout(400);
   await p.evaluate(m => { window.__kurs.mode(m); window.__kurs.voice(false); }, MODE);
   let LS = await p.evaluate(() => window.__kurs.LESSONS.filter(l => !l.virt).map(l => ({ id: l.id, steps: l.steps.map(s => ({ t: s.t, recap: !!s.recap, run: !!(s.run && s.run.length) })) })));
@@ -41,31 +41,29 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const cards = [];
     const shot = async (cap, isLast) => { cap = fixCap(cap);
       const k = cards.length + 1; const f = `${L.id}-${i + 1}-${k}.webp`;
-      await p.evaluate(([cap, last]) => {
-        const st = document.getElementById('stage'), ov = document.getElementById('ov'), c = document.getElementById('cursor'); if (!st || !ov) return;
-        const sr = st.getBoundingClientRect(), z = st.offsetWidth / sr.width; const W = st.offsetWidth, H = st.offsetHeight;
-        const add = (cls, r, pad) => { const d = document.createElement('div'); d.className = cls; d.style.left = (r.l * z - pad) + 'px'; d.style.top = (r.t * z - pad) + 'px'; d.style.width = (r.w * z + pad * 2 - 6) + 'px'; d.style.height = (r.h * z + pad * 2 - 6) + 'px'; ov.appendChild(d); return d; };
+      const meta = await p.evaluate(([cap, last]) => {
+        const st = document.getElementById('stage'), c = document.getElementById('cursor'); if (!st) return {};
+        const sr = st.getBoundingClientRect(); const P = r => ({ l: +(100 * r.l / sr.width).toFixed(2), t: +(100 * r.t / sr.height).toFixed(2), w: +(100 * r.w / sr.width).toFixed(2), h: +(100 * r.h / sr.height).toFixed(2) });
         const rel = el => { const r = el.getBoundingClientRect(); return { l: r.left - sr.left, t: r.top - sr.top, w: r.width, h: r.height }; };
         const eb = document.getElementById('editbox'); const editing = eb && !eb.hidden;
         let tgt = null, ok = false;
         if (editing) { tgt = rel(eb); ok = true; }
         else if ((last || /Enter|Жм[её]м|Натиска|Tab/.test(cap || '')) && window.__lastEdit) { tgt = window.__lastEdit; ok = true; }
+        else if (cap && /(^|[^A-Za-z])([A-Z]{1,2}\d{1,3})(?::([A-Z]{1,2}\d{1,3}))?(?![\w])/.test(cap.replace(/(жм[её]м|нажм[её]м|натискаємо|тиснемо)\s+[A-Z]\d+/gi, '')) && (() => { const m = /(^|[^A-Za-z])([A-Z]{1,2}\d{1,3})(?::([A-Z]{1,2}\d{1,3}))?(?![\w])/.exec(cap.replace(/(жм[её]м|нажм[её]м|натискаємо|тиснемо)\s+[A-Z]\d+/gi, ''));
+            const a = document.querySelector(`#gridwrap td[data-ref="${m[2]}"]`), z = m[3] ? document.querySelector(`#gridwrap td[data-ref="${m[3]}"]`) : a; if (!a || !z) return false;
+            const ra = a.getBoundingClientRect(), rz = z.getBoundingClientRect(); const L = Math.min(ra.left, rz.left), T = Math.min(ra.top, rz.top), R = Math.max(ra.right, rz.right), B = Math.max(ra.bottom, rz.bottom);
+            tgt = { l: L - sr.left, t: T - sr.top, w: R - L, h: B - T }; return true; })()) {}
         else if (c) { const cr = c.getBoundingClientRect(); const els = document.elementsFromPoint(cr.left + 5, cr.top + 5).filter(e => !e.closest('.cursor,.bubble,.keys,.ripple') && st.contains(e));
           let el = null; for (const e of els) { el = e.closest('td,th,button,[data-tool],[data-menu],[data-it],[data-tab],.tab,.dropdown > div,.panel button,.panel label,.panel select,.panel input,#ftext,#addr,li,.chip'); if (el) break; }
           if (el) { const r = rel(el); if (r.w < sr.width * 0.6 && r.h < sr.height * 0.5) tgt = r; } }
-        if (tgt) add('stcard-frame' + (ok ? ' ok' : ''), tgt, 5);
-        // строка формул: подчеркнуть текст формулы и подписать
-        const ft = document.getElementById('ftext'); if (ft && ok && ft.textContent.trim().startsWith('=')) { const rg = document.createRange(); rg.selectNodeContents(ft); const rr = rg.getBoundingClientRect();
-          if (rr.width > 4) { const r = { l: rr.left - sr.left, t: rr.top - sr.top, w: rr.width, h: rr.height }; const u = document.createElement('div'); u.className = 'stcard-ul'; u.style.left = r.l * z + 'px'; u.style.top = (r.t + r.h) * z + 1 + 'px'; u.style.width = r.w * z + 'px'; ov.appendChild(u);
-            const tg = document.createElement('div'); tg.className = 'stcard-tag'; tg.textContent = document.documentElement.lang === 'uk' ? '← формула' : '← это формула'; tg.style.left = (r.l + r.w) * z + 10 + 'px'; tg.style.top = (r.t * z - 2) + 'px'; ov.appendChild(tg); } }
-        // подпись у места действия
-        if (cap && tgt) { const lb = document.createElement('div'); lb.className = 'stcard-lab'; lb.textContent = cap; ov.appendChild(lb); const bw = lb.offsetWidth, bh = lb.offsetHeight;
-          let x = tgt.l * z, y = (tgt.t + tgt.h) * z + 12; if (y + bh > H - 6) y = tgt.t * z - bh - 12; if (y < 4) { y = Math.max(4, tgt.t * z); x = (tgt.l + tgt.w) * z + 14; } if (x + bw > W - 6) x = Math.max(6, W - bw - 6); lb.style.left = x + 'px'; lb.style.top = y + 'px'; }
+        const out = {}; if (tgt) { out.b = P(tgt); if (ok) out.ok = 1; }
+        const ft = document.getElementById('ftext'); const fxt = ft ? ft.textContent.trim() : '';
+        if (ft && ok && fxt.startsWith('=')) { const rg = document.createRange(); rg.selectNodeContents(ft); const rr = rg.getBoundingClientRect(); if (rr.width > 4) { out.u = P({ l: rr.left - sr.left, t: rr.top - sr.top, w: rr.width, h: rr.height }); out.fx = fxt; } }
+        return out;
       }, [cap, !!isLast]);
       const png = await (await p.$('#stage')).screenshot({ type: 'png' });
-      await p.evaluate(() => document.querySelectorAll('.stcard-frame,.stcard-ul,.stcard-tag,.stcard-lab').forEach(e => e.remove()));
-      fs.writeFileSync(path.join(require('os').tmpdir(), 'steps_' + process.pid + '.png'), png); require('child_process').execFileSync('cwebp', ['-quiet', '-q', '62', '-resize', '1000', '0', path.join(require('os').tmpdir(), 'steps_' + process.pid + '.png'), '-o', path.join(dir, f)]);
-      cards.push({ f, c: cap });
+      fs.writeFileSync(path.join(require('os').tmpdir(), 'steps_' + process.pid + '.png'), png); require('child_process').execFileSync('cwebp', ['-quiet', '-q', '80', '-resize', '1600', '0', path.join(require('os').tmpdir(), 'steps_' + process.pid + '.png'), '-o', path.join(dir, f)]);
+      cards.push(Object.assign({ f, c: cap }, meta));
     };
     const t0 = Date.now();
     while (Date.now() - t0 < 90000) {

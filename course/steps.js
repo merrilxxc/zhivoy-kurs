@@ -12,23 +12,33 @@
 .stbar{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:13px;color:var(--muted,#5b6861)}
 .stsw{display:inline-flex;border:1.5px solid var(--line,#cfd8d3);border-radius:9px;overflow:hidden;flex:none}
 .stsw button{border:0;background:transparent;padding:4px 11px;font:600 13px inherit;font-family:inherit;color:var(--ink,#18211c);cursor:pointer;white-space:nowrap}
-.stsw button[aria-pressed=true]{background:#ff8a00;color:#fff}
+.stsw button[aria-pressed=true]{background:#ffe3c2;color:#6b3300;box-shadow:inset 0 0 0 1.5px #ff8a00}
 .stv{position:relative;border:1px solid var(--line,#d5ddd8);border-radius:10px;overflow:hidden;background:var(--card,#fff)}
 .stv .im{position:relative;background:#f4f6f5}
-.stv img{display:block;width:100%;height:auto;max-height:calc(100vh - 440px);min-height:200px;object-fit:contain;margin:0 auto}
+.stv img{display:block;width:100%;height:auto}
+.stv .im{max-width:calc((100vh - 300px) * 1.78);margin:0 auto}
 .stv .nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:rgba(24,33,28,.72);color:#fff;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .stv .nav:disabled{opacity:.25;cursor:default}
 .stv .nav.l{left:10px}.stv .nav.r{right:10px}
 .stv .cap{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-top:3px solid #ff8a00;background:#fff7ee;color:#2b2116}
-.stv .num{flex:none;font:700 14px inherit;font-family:inherit;background:#ff8a00;color:#fff;border-radius:8px;padding:3px 9px;margin-top:2px}
+.stv .num{flex:none;font:700 14px inherit;font-family:inherit;background:#ffe3c2;color:#6b3300;border:1.5px solid #ff8a00;border-radius:8px;padding:2px 9px}
 .stv ol{margin:0;padding-left:18px;font-size:17px;line-height:1.4}
 .stv ol li::marker{color:#c06800;font-weight:700}
-.stv .dots{display:flex;gap:7px;justify-content:center;align-items:center;padding:0 0 12px;background:#fff7ee}
-.stv .dots .ap{margin-right:10px;border:1.5px solid #ff8a00;background:#fff;color:#c06800;border-radius:8px;padding:3px 10px;font:600 13px inherit;font-family:inherit;cursor:pointer}
+.stv .dots{display:flex;gap:8px;justify-content:center;align-items:center;padding:10px 0;background:#fff7ee;border-top:3px solid #ff8a00}
+.stv .dots .ap{margin:0 10px;border:1.5px solid #ff8a00;background:#fff;color:#c06800;border-radius:8px;padding:3px 10px;font:600 13px inherit;font-family:inherit;cursor:pointer}
 .stv .dots b{width:10px;height:10px;border-radius:50%;background:#e3cdb3;cursor:pointer}
 .stv .dots b.on{background:#ff8a00;transform:scale(1.25)}
+.stv .fr{position:absolute;border:3px solid #ff8a00;border-radius:7px;box-shadow:0 0 0 3px rgba(255,138,0,.25);pointer-events:none;margin:-5px 0 0 -5px;box-sizing:content-box;padding:2px}
+.stv .fr.ok{border-color:#1e9e4a;box-shadow:0 0 0 3px rgba(30,158,74,.25)}
+.stv .ul{position:absolute;border-bottom:3px solid #ff8a00;pointer-events:none}
+.stv .tag,.stv .lab{position:absolute;background:#141c2e;color:#fff;border:2px solid #ff8a00;border-radius:9px;box-shadow:0 5px 14px rgba(0,0,0,.28);pointer-events:none}
+.stv .tag{font:700 14px/1.2 system-ui,sans-serif;padding:3px 9px;white-space:nowrap;transform:translateY(-15%)}
+.stv .lab{max-width:46%;font:600 16px/1.4 system-ui,sans-serif;padding:8px 13px}
+.stv .lab ol{margin:0;padding-left:20px;font-size:16px}.stv .lab ol li::marker{color:#ffb35c}
+.stv .lab .fx{margin-top:5px;font:600 14px/1.3 Consolas,monospace;color:#ffcf96}
+.stv .lab.one ol{list-style:none;padding:0}
 .stv .none{padding:40px 20px;text-align:center;color:#5b6861;font-size:17px}
-@media (max-width:760px){.stbar .hint{display:none}.stv .nav{width:34px;height:34px;font-size:18px}.stv ol{font-size:15px}.stv img{max-height:none;min-height:0}}
+@media (max-width:760px){.stbar .hint{display:none}.stv .nav{width:34px;height:34px;font-size:18px}.stv ol{font-size:15px}.stv .im{max-width:none}.stv .lab{max-width:70%;font-size:13px;padding:5px 8px}.stv .lab ol{font-size:13px}.stv .tag{font-size:11px}}
 body.dark .stv .cap,body.dark .stv .dots{background:#2a2219;color:#f3e6d6}`;
 
   function state() { const m = /^#([a-z]+\d*)-(\d+)/.exec(location.hash); return m ? { id: m[1], s: +m[2] } : null; }
@@ -42,11 +52,18 @@ body.dark .stv .cap,body.dark .stv .dots{background:#2a2219;color:#f3e6d6}`;
     if (k >= cards.length) k = 0;
     if (!cards.length) { ui.innerHTML = `<div class="none">${T("Для этого шага картинок нет — нажмите «▶ Показ» вверху.", "Для цього кроку картинок немає — натисніть «▶ Показ» угорі.")}</div>`; return; }
     const c = cards[k]; const last = k === cards.length - 1;
-    ui.innerHTML = `<div class="im"><img alt="" src="${base + CID + "/" + mode() + "/" + c.f}">
+    const P = (r) => `left:${r.l}%;top:${r.t}%;width:${r.w}%;height:${r.h}%`;
+    let ov = "";
+    if (c.b) ov += `<div class="fr${c.ok ? " ok" : ""}" style="${P(c.b)}"></div>`;
+    if (c.u) ov += `<div class="ul" style="left:${c.u.l}%;top:${c.u.t + c.u.h}%;width:${c.u.w}%"></div><div class="tag" style="left:calc(${c.u.l + c.u.w}% + 10px);top:${c.u.t}%">${T("← это формула", "← це формула")}</div>`;
+    const items = (c.c || []); const fxl = last && c.fx ? `<div class="fx">${T("Формула", "Формула")}: ${c.fx.replace(/</g, "&lt;")}</div>` : "";
+    if (items.length || fxl) { const b = c.b || { l: 4, t: 70, w: 0, h: 0 }; const below = b.t + b.h < 76; const right = b.l > 52;
+      const pos = (below ? `top:calc(${b.t + b.h}% + 14px);` : `bottom:calc(${100 - b.t}% + 14px);`) + (right ? `right:${Math.max(1, 100 - b.l - b.w)}%;` : `left:${Math.max(1, b.l)}%;`);
+      ov += `<div class="lab${items.length < 2 ? " one" : ""}" style="${pos}"><ol>${items.map(t => `<li>${t.replace(/</g, "&lt;")}</li>`).join("")}</ol>${fxl}</div>`; }
+    ui.innerHTML = `<div class="im"><img alt="" src="${base + CID + "/" + mode() + "/" + c.f}">${ov}
       <button class="nav l" ${k ? "" : "disabled"} aria-label="${T("Назад", "Назад")}">‹</button>
       <button class="nav r" ${last ? "disabled" : ""} aria-label="${T("Дальше", "Далі")}">›</button></div>
-      <div class="cap"><span class="num">${k + 1} / ${cards.length}</span><ol>${(c.c || []).map(t => `<li>${t.replace(/</g, "&lt;")}</li>`).join("")}</ol></div>
-      <div class="dots"><button class="ap">${auto ? T("⏸ Стоп", "⏸ Стоп") : T("▶ Листать само", "▶ Гортати само")}</button>${cards.map((_, j) => `<b class="${j === k ? "on" : ""}" data-j="${j}"></b>`).join("")}</div>`;
+      <div class="dots"><span class="num">${k + 1} / ${cards.length}</span><button class="ap">${auto ? T("⏸ Стоп", "⏸ Стоп") : T("▶ Листать само", "▶ Гортати само")}</button>${cards.map((_, j) => `<b class="${j === k ? "on" : ""}" data-j="${j}"></b>`).join("")}</div>`;
     ui.querySelector(".ap").onclick = () => (auto ? stopAuto() : startAuto());
     ui.querySelector(".nav.l").onclick = () => { stopAuto(); go(-1); }; ui.querySelector(".nav.r").onclick = () => { stopAuto(); go(1); };
     ui.querySelectorAll(".dots b").forEach(b => (b.onclick = () => { k = +b.dataset.j; paint(); }));
