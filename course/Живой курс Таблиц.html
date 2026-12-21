@@ -641,6 +641,13 @@ html[data-theme=dark] .wordm .wpb span{background:#fff}
   .stage-h{padding:8px 12px!important}.stage-h h2{font-size:18px!important}.stage-h>span:not(.sprog){display:none}
   .chip{min-width:38px;min-height:38px;font-size:15px;padding:4px 8px}.chips{gap:5px}.chiph{font-size:12.5px}
 }
+/* задания: выбор ответа и сочетания клавиш */
+.crow{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.crow .copt{text-align:left;justify-content:flex-start;white-space:normal;line-height:1.35;min-height:44px}
+.crow .copt.good{background:var(--st-ok,#1f9d57);color:#fff;border-color:transparent}
+.crow .copt.bad{border-color:var(--bad);color:var(--bad)}
+.crow .kpress{font:600 17px var(--f-mono);padding:10px 12px;border:2px dashed var(--accent);border-radius:12px;background:var(--surface)}
+.crow #k-hint{align-self:flex-start}
 
 </style>
 <div class="wrap" id="app"></div>
@@ -1567,6 +1574,50 @@ LESSONS.push({ id: "a10", stage: 2, num: 10, title: "Урок 10. Диаграм
         ["panel", { title: "Редактор диаграмм", rows: [{ label: "Тип диаграммы", value: "Круговая", choose: true }], ok: "Готово" }], ["chart", { range: "A1:B4", type: "pie", title: "Доля филиалов в продажах" }, "Север — почти половина продаж"], ["wait", 1300]] },
   ] });
 
+/* Задания для шагов, где показ не даёт задания автоматически. [ru, ua] */
+const TASKS = {
+ "b1-7": { type: "f", ref: "B9", ans: "=SUM(B2:B8)", task: ["Исправьте формулу в B9: сумма должна идти до B8, а не до B6.", "Виправте формулу в B9: сума має йти до B8, а не до B6."] },
+ "b1-8": { type: "f", ref: "C9", ans: "=SUM(C2:C8)", task: ["Исправьте формулу в C9 так, чтобы она считала все строки до C8.", "Виправте формулу в C9 так, щоб вона рахувала всі рядки до C8."] },
+ "b2-2": { type: "f", ref: "D5", ans: "=B5/C5", task: ["Какая формула окажется в D5 после протягивания? Напишите её в D5.", "Яка формула опиниться в D5 після протягування? Напишіть її в D5."] },
+ "b2-5": { type: "k", keys: ["Ctrl+D"], task: ["Нажмите сочетание «заполнить вниз».", "Натисніть поєднання «заповнити вниз»."], why: ["Ctrl+D копирует верхнюю ячейку во все выделенные ниже.", "Ctrl+D копіює верхню клітинку в усі виділені нижче."] },
+ "b4-1": { type: "q", target: "cell:F3", task: ["В выгрузке справа найдите логин m101 и кликните по нему.", "У вивантаженні праворуч знайдіть логін m101 і клацніть по ньому."] },
+ "b4-3": { type: "q", target: "cell:C5", task: ["Где появится #N/A? Кликните по ячейке сотрудника, которого нет в выгрузке.", "Де з’явиться #N/A? Клацніть по клітинці працівника, якого немає у вивантаженні."] },
+ "b5-1": { type: "k", keys: ["Ctrl+A"], task: ["Нажмите сочетание, которое выделит всю таблицу.", "Натисніть поєднання, яке виділить усю таблицю."] },
+ "b5-3": { type: "c", q: ["Куда добавить поле «Менеджер», чтобы каждый сотрудник стал отдельной строкой?", "Куди додати поле «Менеджер», щоб кожен працівник став окремим рядком?"], opts: [["Строки", "Рядки"], ["Столбцы", "Стовпці"], ["Значения", "Значення"], ["Фильтры", "Фільтри"]] },
+ "b5-4": { type: "c", q: ["Что выбрать в «Значениях», чтобы увидеть, на какую сумму у каждого оплат?", "Що вибрати в «Значеннях», щоб побачити, на яку суму в кожного оплат?"], opts: [["SUM — сумма", "SUM — сума"], ["COUNTA — количество", "COUNTA — кількість"], ["AVERAGE — среднее", "AVERAGE — середнє"], ["MAX — максимум", "MAX — максимум"]] },
+ "b5-5": { type: "c", q: ["Нужно разложить суммы по статусам — каждый статус отдельной колонкой. Куда поле «Статус»?", "Треба розкласти суми за статусами — кожен статус окремою колонкою. Куди поле «Статус»?"], opts: [["Столбцы", "Стовпці"], ["Строки", "Рядки"], ["Значения", "Значення"]] },
+ "b5-6": { type: "c", q: ["Нужны только люди отдела Б. Что для этого используем?", "Потрібні лише люди відділу Б. Що для цього використовуємо?"], opts: [["Фильтры → Отдел → Отдел Б", "Фільтри → Відділ → Відділ Б"], ["Строки → Отдел", "Рядки → Відділ"], ["Сортировку по отделу", "Сортування за відділом"]] },
+ "b5-7": { type: "c", q: ["Лидер должен быть первым. Что настроить в «Строках»?", "Лідер має бути першим. Що налаштувати в «Рядках»?"], opts: [["Сортировать по SUM, по убыванию", "Сортувати за SUM, за спаданням"], ["Сортировать по алфавиту", "Сортувати за абеткою"], ["Добавить фильтр", "Додати фільтр"]] },
+ "b5-8": { type: "c", q: ["Нужно «сколько заказов», а не «на какую сумму». Что меняем в значениях?", "Треба «скільки замовлень», а не «на яку суму». Що змінюємо в значеннях?"], opts: [["SUM → COUNTA", "SUM → COUNTA"], ["SUM → AVERAGE", "SUM → AVERAGE"], ["SUM → MAX", "SUM → MAX"]] },
+ "b6-1": { type: "k", keys: ["Ctrl+C"], task: ["Нажмите сочетание «копировать».", "Натисніть поєднання «копіювати»."] },
+ "b6-2": { g: { type: "k", keys: ["Ctrl+Shift+V"], task: ["Нажмите сочетание «вставить только значения» в Google Таблицах.", "Натисніть поєднання «вставити лише значення» в Google Таблицях."] },
+           x: { type: "k", keys: ["Ctrl+Alt+V", "Ctrl+Shift+V"], task: ["Нажмите сочетание, которое открывает «Специальную вставку» в Excel.", "Натисніть поєднання, яке відкриває «Спеціальну вставку» в Excel."], why: ["В новом Excel 365 работает и Ctrl+Shift+V — сразу значения.", "У новому Excel 365 працює й Ctrl+Shift+V — одразу значення."] } },
+ "b7-1": { type: "c", q: ["Что выделить перед Ctrl+C, чтобы перенести таблицу в документ?", "Що виділити перед Ctrl+C, щоб перенести таблицю в документ?"], opts: [["Только таблицу, без пустых строк и столбцов", "Лише таблицю, без порожніх рядків і стовпців"], ["Весь лист целиком", "Увесь аркуш цілком"], ["Только шапку", "Лише шапку"]] },
+ "b7-2": { type: "c", q: ["Цифры в таблице будут меняться каждую неделю. Как вставить таблицу в документ?", "Цифри в таблиці змінюватимуться щотижня. Як вставити таблицю в документ?"], opts: [["Связать с таблицей", "Зв’язати з таблицею"], ["Вставить без связи", "Вставити без зв’язку"]] },
+ "b7-3": { type: "c", q: ["Число в таблице поменялось. Как обновить связанную таблицу в документе?", "Число в таблиці змінилося. Як оновити пов’язану таблицю в документі?"], opts: [["Нажать «Обновить» над таблицей в документе", "Натиснути «Оновити» над таблицею в документі"], ["Скопировать и вставить всё заново", "Скопіювати й вставити все заново"], ["Подождать — обновится само", "Почекати — оновиться саме"]] },
+ "b7-4": { type: "c", q: ["Таблица в документе шире страницы. Что сделать?", "Таблиця в документі ширша за сторінку. Що зробити?"], opts: [["Сузить столбцы или сделать страницу альбомной", "Звузити стовпці або зробити сторінку альбомною"], ["Удалить лишние столбцы из таблицы-источника", "Видалити зайві стовпці з таблиці-джерела"], ["Уменьшить шрифт до 6", "Зменшити шрифт до 6"]] },
+ "b7-5": { type: "c", q: ["Как в Word обновить связанную таблицу из Excel?", "Як у Word оновити пов’язану таблицю з Excel?"], opts: [["Правый клик по таблице → «Обновить связь»", "Правий клік по таблиці → «Оновити зв’язок»"], ["Ctrl+Z", "Ctrl+Z"], ["Закрыть и открыть Word", "Закрити й відкрити Word"]] },
+ "b8-1": { type: "c", q: ["Что значит буква «В» в графике смен?", "Що означає літера «В» у графіку змін?"], opts: [["Выходной", "Вихідний"], ["Вечерняя смена", "Вечірня зміна"], ["8 часов", "8 годин"]] },
+ "b8-5": { type: "f", ref: "I4", ans: "=SUM(B4:H4)", task: ["Какая формула окажется в I4 после протягивания? Напишите её в I4.", "Яка формула опиниться в I4 після протягування? Напишіть її в I4."] },
+ "b9-2": { type: "f", ref: "B5", ans: "=SUM(B2:B4)", task: ["Исправьте опечатку: в B5 должна быть сумма B2:B4.", "Виправте одруківку: у B5 має бути сума B2:B4."] },
+ "b9-3": { type: "k", keys: ["Ctrl+Z"], task: ["Нажмите сочетание «отменить последнее действие».", "Натисніть поєднання «скасувати останню дію»."] },
+ "a1-2": { type: "f", ref: "D7", ans: ['=IF(C2>=B2;"Да";"Нет")', '=IF(C2>=B2;"Так";"Ні")'], task: ["Напишите в D7 ту же формулу, но правильно — со словами в кавычках.", "Напишіть у D7 ту саму формулу, але правильно — зі словами в лапках."] },
+ "a2-2": { type: "c", q: ["Зачем в правиле $C2, а не просто C2?", "Навіщо в правилі $C2, а не просто C2?"], opts: [["Столбец не сдвигается, а строка меняется — каждая строка сравнивает своё", "Стовпець не зсувається, а рядок змінюється — кожен рядок порівнює своє"], ["Правило будет работать только в строке 2", "Правило працюватиме лише в рядку 2"], ["Без разницы, это для красоты", "Без різниці, це для краси"]] },
+ "a2-6": { type: "c", q: ["Факт поменялся. Что нужно сделать с цветом?", "Факт змінився. Що треба зробити з кольором?"], opts: [["Ничего — правило перекрасит само", "Нічого — правило перефарбує саме"], ["Перекрасить вручную", "Перефарбувати вручну"], ["Создать правило заново", "Створити правило заново"]] },
+ "a3-1": { type: "c", q: ["Что выделить перед сортировкой?", "Що виділити перед сортуванням?"], opts: [["Любую ячейку таблицы или всю таблицу с заголовком", "Будь-яку клітинку таблиці або всю таблицю із заголовком"], ["Только столбец, по которому сортируем", "Лише стовпець, за яким сортуємо"], ["Только строку заголовков", "Лише рядок заголовків"]] },
+ "a4-4": { type: "c", q: ["Нужен такой же отчёт за декабрь. Что меняем?", "Потрібен такий самий звіт за грудень. Що змінюємо?"], opts: [["Только даты периода в H1 и H2", "Лише дати періоду в H1 і H2"], ["Переписываем формулу", "Переписуємо формулу"], ["Делаем новый лист", "Робимо новий аркуш"]] },
+ "a6-1": { type: "c", q: ["Вместо «19 дней» в ячейке видно 19.01.1900. Что сделать?", "Замість «19 днів» у клітинці видно 19.01.1900. Що зробити?"], opts: [["Поставить ячейке формат «Число»", "Поставити клітинці формат «Число»"], ["Переписать формулу", "Переписати формулу"], ["Удалить ячейку", "Видалити клітинку"]] },
+ "a8-1": { type: "c", q: ["Зачем делать выпадающий список?", "Навіщо робити випадний список?"], opts: [["Чтобы все писали одинаково и формулы всё считали", "Щоб усі писали однаково й формули все рахували"], ["Для красоты", "Для краси"], ["Чтобы поставить пароль на файл", "Щоб поставити пароль на файл"]] },
+ "a8-3": { type: "c", q: ["Как правильно записать статус в ячейку со списком?", "Як правильно записати статус у клітинку зі списком?"], opts: [["Клик по ▼ и выбрать вариант", "Клік по ▼ і вибрати варіант"], ["Напечатать вручную", "Надрукувати вручну"], ["Скопировать из соседнего файла", "Скопіювати із сусіднього файлу"]] },
+ "a8-4": { type: "c", q: ["Что будет, если напечатать «вработе» в ячейке со списком?", "Що буде, якщо надрукувати «вроботі» у клітинці зі списком?"], opts: [["Таблица не пропустит и покажет предупреждение", "Таблиця не пропустить і покаже попередження"], ["Значение сохранится как есть", "Значення збережеться як є"], ["Оно исправится само", "Воно виправиться саме"]] },
+ "a9-7": { type: "c", q: ["IMPORTRANGE в первый раз показал #REF!. Что сделать?", "IMPORTRANGE уперше показав #REF!. Що зробити?"], opts: [["Нажать «Открыть доступ»", "Натиснути «Відкрити доступ»"], ["Удалить формулу", "Видалити формулу"], ["Обновить страницу", "Оновити сторінку"]] },
+ "a10-1": { type: "c", q: ["Что выделить перед созданием диаграммы?", "Що виділити перед створенням діаграми?"], opts: [["Таблицу вместе с заголовками", "Таблицю разом із заголовками"], ["Только числа", "Лише числа"], ["Только имена", "Лише імена"]] },
+ "a10-3": { g: { type: "c", q: ["Нужно показать продажи по месяцам за год. Какой тип выбрать?", "Треба показати продажі по місяцях за рік. Який тип вибрати?"], opts: [["Линейный график", "Лінійний графік"], ["Круговая", "Кругова"], ["Таблица", "Таблиця"]] },
+             x: { type: "c", q: ["Нужно показать продажи по месяцам за год. Какой тип выбрать?", "Треба показати продажі по місяцях за рік. Який тип вибрати?"], opts: [["График", "Графік"], ["Круговая", "Кругова"], ["Таблица", "Таблиця"]] } },
+ "a10-4": { type: "c", q: ["Какое название диаграммы лучше?", "Яка назва діаграми краща?"], opts: [["План и факт за октябрь, тыс.", "План і факт за жовтень, тис."], ["Диаграмма 1", "Діаграма 1"], ["Данные", "Дані"]] },
+ "a10-5": { type: "c", q: ["Поменяли число в таблице. Что будет с диаграммой?", "Змінили число в таблиці. Що буде з діаграмою?"], opts: [["Обновится сама", "Оновиться сама"], ["Нужно построить заново", "Треба побудувати заново"], ["Нужно нажать «Обновить»", "Треба натиснути «Оновити»"]] },
+};
+
 /* ===== Движок живых уроков: проигрывает шаги из описания LESSONS ===== */
 (() => {
 const $ = id => document.getElementById(id);
@@ -2185,7 +2236,7 @@ async function setupStep(i) {
   $("try").hidden = !t; $("try").className = "try" + (t ? " t-" + t.type : ""); document.body.classList.toggle("has-try", !!t);
   if (t) { $("try-h").textContent = t.type === "q" ? I("📝 Задание: проверьте себя", "📝 Завдання: перевірте себе") : I("📝 Задание: теперь сами", "📝 Завдання: тепер самі"); $("try-text").innerHTML = rich(t.task);
     $("try-row").hidden = t.type !== "f"; $("q-row").hidden = t.type !== "q"; $("try-ans").textContent = I("💡 Подсказка", "💡 Підказка"); $("q-hint").textContent = I("💡 Подсказка", "💡 Підказка"); $("selfb").hidden = !t; $("try-in").value = drafts[L.id + "-" + i] || ""; $("try-in").className = ""; $("try-msg").textContent = passed.has(L.id + "-" + i) ? I("✓ Уже выполнено", "✓ Уже виконано") : ""; $("try-msg").className = "msg" + (passed.has(L.id + "-" + i) ? " ok" : ""); $("try-hint").textContent = ""; }
-  if (!t) $("selfb").hidden = true; hints[L.id + "-" + i] = 0; setupChips(t);
+  if (!t) $("selfb").hidden = true; hints[L.id + "-" + i] = 0; setupChips(t); setupX(t);
   if (t && REVIEW === L.id + "-" + i) { $("try-in").value = ""; $("try-msg").className = "msg"; $("try-msg").textContent = I("🔁 Повторение: решите это задание ещё раз, не подглядывая.", "🔁 Повторення: розв’яжіть це завдання ще раз, не підглядаючи."); } REVIEW = null; clearHov(); wireHover($("s-text")); wireHover($("try-text"));
   $("prev").disabled = i === 0; $("next").disabled = i === L.steps.length - 1; $("play").textContent = I("▶ Показать", "▶ Показати");
   $("endnav").hidden = i !== L.steps.length - 1; if ($("nextfab")) $("nextfab").hidden = i !== L.steps.length - 1; drawSteps(); $("stage").classList.toggle("pick", !!t && t.type === "f"); $("stage").classList.toggle("quiz", !!t && t.type === "q"); if (WORDM) await wStepInit(t); fitScreen();
@@ -2238,6 +2289,7 @@ function tryOf(st) {
   if (st.recap) return null;
   if (st.tryit) return Object.assign({ type: "f" }, st.tryit);
   if (st.doit) return Object.assign({ type: "w" }, st.doit);
+  if (st.xtask) return xTask(st.xtask);
   if (st.quiz === false) return null; if (st.quiz) return Object.assign({ type: "q" }, st.quiz);
   const ops = flatOps(st.run);
   const fs = ops.filter(o => o[0] === "formula"); const f = fs[fs.length - 1];
@@ -2413,7 +2465,7 @@ function lessonPage(id, step) {
     <section class="card stepcard" aria-live="polite"><h2 id="s-title"></h2><div id="s-text"></div>${L.trainer ? `<div class="hintline">${I("В тренажёре: лист", "У тренажері: аркуш")} «${esc(L.trainer)}».</div>` : ""}</section>
       <div class="try" id="try" hidden><div class="tq"><b id="try-h"></b> <span id="try-text"></span></div>
         <div class="row" id="try-row"><input id="try-in" autocomplete="off" spellcheck="false" aria-label="${I("Ваша формула", "Ваша формула")}" placeholder="${I("=… можно кликать и выделять ячейки на таблице", "=… можна клацати й виділяти клітинки в таблиці")}"><button class="btn primary sm2" id="try-go">${I("Проверить", "Перевірити")}</button><button class="btn sm2" id="try-ans">${I("💡 Подсказка", "💡 Підказка")}</button></div>
-        <div class="chips" id="chips" hidden></div><div class="msg" id="try-msg" role="status"></div><div class="hintline" id="try-hint"></div><div class="qrow" id="q-row"><button class="btn sm2" id="q-hint">${I("💡 Подсказка", "💡 Підказка")}</button></div><div class="qrow" id="w-row" hidden><button class="btn primary sm2" id="w-go">${I("Проверить", "Перевірити")}</button><button class="btn sm2" id="w-hint">${I("💡 Подсказка", "💡 Підказка")}</button><button class="btn sm2" id="w-reset" title="${I("Вернуть документ к началу задания", "Повернути документ до початку завдання")}">↺ ${I("Заново", "Заново")}</button></div></div>
+        <div class="chips" id="chips" hidden></div><div class="crow" id="c-row" hidden></div><div class="msg" id="try-msg" role="status"></div><div class="hintline" id="try-hint"></div><div class="qrow" id="q-row"><button class="btn sm2" id="q-hint">${I("💡 Подсказка", "💡 Підказка")}</button></div><div class="qrow" id="w-row" hidden><button class="btn primary sm2" id="w-go">${I("Проверить", "Перевірити")}</button><button class="btn sm2" id="w-hint">${I("💡 Подсказка", "💡 Підказка")}</button><button class="btn sm2" id="w-reset" title="${I("Вернуть документ к началу задания", "Повернути документ до початку завдання")}">↺ ${I("Заново", "Заново")}</button></div></div>
     </aside>
     <div class="endnav" id="endnav" hidden>${nxt ? `<a class="btn primary" href="#${nxt.id}-1">${I("Следующий урок", "Наступний урок")}: ${esc(nxt.title)} →</a>` : ""}<a class="btn" href="#home">${I("Все уроки", "Усі уроки")}</a></div>
   </main></div>${nxt ? `<a class="nextfab" id="nextfab" hidden href="#${nxt.id}-1"><b>${I("Следующий урок", "Наступний урок")} →</b><small>${esc(nxt.title)}</small></a>` : ""}`;
@@ -3105,6 +3157,32 @@ function setupChips(t) { const box = $("chips"); if (!box) return; const on = TO
     if (k === "kb") { kbOn = !kbOn; if (kbOn) inp.removeAttribute("inputmode"); else inp.setAttribute("inputmode", "none"); inp.blur(); setTimeout(() => inp.focus(), 50); b.classList.toggle("on", kbOn); return; }
     if (b.dataset.t === "$") { inp.focus({ preventScroll: true }); f4(inp); return; }
     insText(b.dataset.t); })); }
+
+/* задания из TASKS (tasks.js): f — формула, q — клик, k — сочетание клавиш, c — выбор ответа */
+const L2 = a => Array.isArray(a) ? I(a[0], a[1]) : a;
+const KDISTR = ["Ctrl+C", "Ctrl+V", "Ctrl+X", "Ctrl+Z", "Ctrl+Y", "Ctrl+A", "Ctrl+D", "Ctrl+B", "Ctrl+F", "Ctrl+Shift+V", "Ctrl+Alt+V"];
+function xTask(x0) { const x = x0[mode] || x0[x0.g ? "g" : "x"] || x0;
+  if (x.type === "f") return { type: "f", ref: x.ref, ans: L2(x.ans), task: L2(x.task) };
+  if (x.type === "q") return { type: "q", target: x.target, task: L2(x.task) };
+  if (x.type === "k") { if (TOUCH) { const d = KDISTR.filter(k => !x.keys.includes(k)).sort(() => Math.random() - .5).slice(0, 2); return { type: "c", task: L2(x.task) + I(" Какое это сочетание?", " Яке це поєднання?"), opts: [x.keys[0], ...d], ok: 0, why: L2(x.why) }; }
+    return { type: "k", keys: x.keys, task: L2(x.task), why: L2(x.why) }; }
+  if (x.type === "c") return { type: "c", task: L2(x.q), opts: x.opts.map(L2), ok: x.ok || 0, why: L2(x.why) };
+  return null; }
+if (typeof TASKS !== "undefined") LESSONS.forEach(l => l.steps.forEach((s, i) => { const x = TASKS[l.id + "-" + (i + 1)]; if (x && !s.tryit && !s.quiz && !s.doit) s.xtask = x; }));
+let kOff = null;
+function xOk(t) { const k = L.id + "-" + stepIx; statTry(k, true); const m = $("try-msg"); m.className = "msg ok"; m.innerHTML = esc(I("Верно! ", "Правильно! ")) + (t.why ? esc(t.why) : "") + nextBtn(); markPassed(stepIx); wireNext(); }
+function xBad(t, txt) { const k = L.id + "-" + stepIx; statTry(k, false); if (!passed.has(k)) { errs.add(k); saveErr(); drawSteps(); } const m = $("try-msg"); m.className = "msg bad"; m.textContent = txt; }
+function setupX(t) { const cr = $("c-row"); if (!cr) return; cr.hidden = true; cr.innerHTML = ""; if (kOff) { kOff(); kOff = null; } if (!t) return;
+  if (t.type === "c") { cr.hidden = false; const order = t.opts.map((o, i) => i).sort(() => Math.random() - .5);
+    cr.innerHTML = order.map(i => `<button type="button" class="btn copt" data-c="${i === t.ok ? 1 : 0}">${esc(t.opts[i])}</button>`).join("");
+    cr.querySelectorAll(".copt").forEach(b => b.onclick = () => { if (b.dataset.c === "1") { cr.querySelectorAll(".copt").forEach(x => x.classList.remove("bad")); b.classList.add("good"); xOk(t); } else { b.classList.add("bad"); xBad(t, I("Не совсем. Перечитайте текст шага и попробуйте ещё раз.", "Не зовсім. Перечитайте текст кроку й спробуйте ще раз.")); } }); }
+  if (t.type === "k") { cr.hidden = false; cr.innerHTML = `<div class="kpress" id="k-press">⌨ ${I("Нажмите сочетание на клавиатуре…", "Натисніть поєднання на клавіатурі…")}</div><button type="button" class="btn sm2" id="k-hint">💡 ${I("Подсказка", "Підказка")}</button>`;
+    $("k-hint").onclick = () => { const m = $("try-msg"); m.className = "msg"; m.innerHTML = I("Нажмите: ", "Натисніть: ") + t.keys.map(k => `<kbd>${esc(k)}</kbd>`).join(I(" или ", " або ")); };
+    const on = e => { if (playing || !$("k-press")) return; if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return; if (["Control", "Shift", "Alt", "Meta"].includes(e.key)) return; const c = comboOf(e); if (!c) return;
+      const ctrl = e.ctrlKey || e.metaKey; if (!ctrl && !e.altKey && !/^F\d+$/.test(c[0])) return; const name = (ctrl ? "Ctrl+" : "") + (e.altKey ? "Alt+" : "") + (e.shiftKey ? "Shift+" : "") + c[0]; e.preventDefault(); e.stopPropagation();
+      $("k-press").textContent = I("Вы нажали: ", "Ви натиснули: ") + name; const nz = s => s.replace(/\s/g, "").toUpperCase();
+      if (t.keys.some(k => nz(k) === nz(name))) xOk(t); else xBad(t, I("Не то сочетание. Попробуйте ещё раз или нажмите «Подсказка».", "Не те поєднання. Спробуйте ще раз або натисніть «Підказка»."));
+    }; addEventListener("keydown", on, true); kOff = () => removeEventListener("keydown", on, true); } }
 
 function plw(n, f) { const m10 = n % 10, m100 = n % 100; return f[m10 === 1 && m100 !== 11 ? 0 : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 1 : 2]; }
 const stepsW = n => plw(n, I(["шаг", "шага", "шагов"], ["крок", "кроки", "кроків"]));

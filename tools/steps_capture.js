@@ -34,10 +34,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const S = L.steps[i]; if (S.recap || !S.run) continue;
     try {
     await p.evaluate(([id, i]) => window.__kurs.open(id, i + 1), [L.id, i]); await p.waitForTimeout(150);
-    await p.evaluate(s => { window.__kurs.speed(s); window.__ev = []; window.__snap = null; let lb = '';
+    await p.evaluate(s => { window.__kurs.speed(s); window.__ev = []; window.__snap = null; let lb = ''; const capAt = [], done = {};
+      const snap = (ix, t) => { if (ix < 0 || done[ix] || window.__snap || !window.__kurs.playing()) return; done[ix] = 1; window.__snap = { c: window.__ev[ix], t }; document.getElementById('play').click(); };
+      const CU = () => document.getElementById('cursor'); let lastT = CU() ? CU().style.transform : '', restAt = performance.now();
       const chk = () => { const bb = document.getElementById('bubble'); const tb = bb ? bb.textContent.trim() : '';
-        if (tb && tb !== lb) { const prev = lb; lb = tb; window.__ev.push(tb); if (prev && !window.__snap && window.__kurs.playing()) { window.__snap = { c: prev }; document.getElementById('play').click(); } } };
-      if (window.__mo) window.__mo.disconnect(); window.__mo = new MutationObserver(chk); window.__mo.observe(document.getElementById('ov'), { subtree: true, childList: true, characterData: true }); }, SPEED);
+        if (tb && tb !== lb) { lb = tb; const k = window.__ev.length; if (k > 0) snap(k - 1, lastT); window.__ev.push(tb); capAt.push(performance.now()); } };
+      if (window.__mo) window.__mo.disconnect(); window.__mo = new MutationObserver(chk); window.__mo.observe(document.getElementById('ov'), { subtree: true, childList: true, characterData: true });
+      // где курсор стоял до начала следующего движения: на снимке возвращаем его туда (после паузы движок успевает сдвинуть курсор)
+      if (window.__ci) clearInterval(window.__ci);
+      window.__ci = setInterval(() => { const cur = CU(); if (!cur) return; const t = cur.style.transform; if (t === lastT) return; const now = performance.now(); const k = window.__ev.length - 1;
+        lastT = t; restAt = now; }, 15); }, SPEED);
     await p.evaluate(() => { window.__kurs.play(); });
     const cards = [];
     const shot = async (cap, isLast) => { cap = fixCap(cap);
@@ -49,15 +55,27 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         const eb = document.getElementById('editbox'); const editing = eb && !eb.hidden;
         let tgt = null, ok = false;
         if (editing) { tgt = rel(eb); ok = true; }
-        else if ((last || /Enter|Жм[её]м|Натиска|Tab/.test(cap || '')) && window.__lastEdit) { tgt = window.__lastEdit; ok = true; }
-        else if (cap && /(^|[^A-Za-z])([A-Z]{1,2}\d{1,3})(?::([A-Z]{1,2}\d{1,3}))?(?![\w])/.test(cap.replace(/(жм[её]м|нажм[её]м|натискаємо|тиснемо)\s+[A-Z]\d+/gi, '')) && (() => { const m = /(^|[^A-Za-z])([A-Z]{1,2}\d{1,3})(?::([A-Z]{1,2}\d{1,3}))?(?![\w])/.exec(cap.replace(/(жм[её]м|нажм[её]м|натискаємо|тиснемо)\s+[A-Z]\d+/gi, ''));
-            const a = document.querySelector(`#gridwrap td[data-ref="${m[2]}"]`), z = m[3] ? document.querySelector(`#gridwrap td[data-ref="${m[3]}"]`) : a; if (!a || !z) return false;
-            const ra = a.getBoundingClientRect(), rz = z.getBoundingClientRect(); const L = Math.min(ra.left, rz.left), T = Math.min(ra.top, rz.top), R = Math.max(ra.right, rz.right), B = Math.max(ra.bottom, rz.bottom);
-            tgt = { l: L - sr.left, t: T - sr.top, w: R - L, h: B - T }; return true; })()) {}
-        else if (c) { const cr = c.getBoundingClientRect(); const els = document.elementsFromPoint(cr.left + 5, cr.top + 5).filter(e => !e.closest('.cursor,.bubble,.keys,.ripple') && st.contains(e));
-          let el = null; for (const e of els) { el = e.closest('td,th,button,[data-tool],[data-menu],[data-it],[data-tab],.tab,.dropdown > div,.panel button,.panel label,.panel select,.panel input,#ftext,#addr,li,.chip'); if (el) break; }
-          if (el) { const r = rel(el); if (r.w < sr.width * 0.6 && r.h < sr.height * 0.5) tgt = r; } }
-        const out = {}; if (tgt) { out.b = P(tgt); if (ok) out.ok = 1; }
+        else if ((last || /Enter|Жм[её]м|Натиска|Tab/.test(cap || '')) && window.__lastEdit && !/рядк[уіо]? формул|строк[еау]? формул/i.test(cap || '')) { tgt = window.__lastEdit; ok = true; }
+        else {
+          // 1) элемент интерфейса под курсором (кнопка, меню, поле адреса, строка формул); 2) ячейка из подписи; 3) ячейка под курсором
+          let ui = null, cell = null;
+          if (c) { const cr = c.getBoundingClientRect(); const els = document.elementsFromPoint(cr.left + 5, cr.top + 5).filter(e => !e.closest('.cursor,.bubble,.keys,.ripple') && st.contains(e));
+            for (const e of els) { const u = e.closest('button,[data-tool],[data-menu],[data-it],[data-tab],.tab,.dropdown > div,.panel button,.panel label,.panel select,.panel input,#ftext,#addr,.addr,li,.chip,th'); if (u) { ui = u; break; } const td = e.closest('td'); if (td) { cell = td; break; } } }
+          const okSize = el => { const r = rel(el); return r.h < sr.height * 0.5 && (r.w < sr.width * 0.6 || el.id === 'ftext') ? r : null; };
+          const refm = cap ? /(^|[^A-Za-z])([A-Z]{1,2}\d{1,3})(?::([A-Z]{1,2}\d{1,3}))?(?![\w])/.exec(cap.replace(/(жм[её]м|нажм[её]м|натискаємо|тиснемо)\s+[A-Z]\d+/gi, '')) : null;
+          const kw = cap || ''; const byId = id => { const e = document.getElementById(id); return e ? rel(e) : null; };
+          if (/рядк[уіо]? формул|строк[еау]? формул/i.test(kw)) { const fb = st.querySelector('.fbar'); if (fb) tgt = rel(fb); }
+          else if (/^(Это|Це) меню|^(Это|Це) кнопки|кнопки для частых|кнопки для частих/i.test(kw)) tgt = byId(/меню/i.test(kw) ? 'menubar' : 'toolbar');
+          else if (/вкладк/i.test(kw) && !ui) tgt = byId('tabs');
+          if (!tgt && ui) tgt = okSize(ui);
+          if (!tgt && refm) { const a = document.querySelector(`#gridwrap td[data-ref="${refm[2]}"]`), z = refm[3] ? document.querySelector(`#gridwrap td[data-ref="${refm[3]}"]`) : a;
+            if (a && z) { const ra = a.getBoundingClientRect(), rz = z.getBoundingClientRect(); const L = Math.min(ra.left, rz.left), T = Math.min(ra.top, rz.top), R = Math.max(ra.right, rz.right), B = Math.max(ra.bottom, rz.bottom); tgt = { l: L - sr.left, t: T - sr.top, w: R - L, h: B - T }; } }
+          if (!tgt && cell) tgt = okSize(cell);
+        }
+        const out = {}; if (tgt) { out.b = P(tgt); if (ok) out.ok = 1;
+          // для самопроверки: какая ячейка под рамкой и какая в поле адреса
+          const cx = sr.left + tgt.l + tgt.w / 2, cy = sr.top + tgt.t + tgt.h / 2; const td = document.elementsFromPoint(cx, cy).map(e => e.closest && e.closest('td[data-ref]')).find(Boolean); if (td) out.bc = td.dataset.ref;
+          const ad = document.getElementById('addr'); if (ad) out.ad = ad.textContent.trim(); }
         const ft = document.getElementById('ftext'); const fxt = ft ? ft.textContent.trim() : '';
         if (ft && ok && fxt.startsWith('=')) { const rg = document.createRange(); rg.selectNodeContents(ft); const rr = rg.getBoundingClientRect(); if (rr.width > 4) { out.u = P({ l: rr.left - sr.left, t: rr.top - sr.top, w: rr.width, h: rr.height }); out.fx = fxt; } }
         return out;
@@ -69,7 +87,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const t0 = Date.now();
     while (Date.now() - t0 < 90000) {
       const sn = await p.evaluate(() => window.__snap);
-      if (sn) { await sleep(500); await shot(sn.c); await p.evaluate(() => { window.__snap = null; document.getElementById('play').click(); }); continue; }
+      if (sn) { await sleep(500); const keep = await p.evaluate(t => { const c = document.getElementById('cursor'); const now = c.style.transform; if (t) { c.style.transitionDuration = '0ms'; c.style.transform = t; } return now; }, sn.t); await sleep(60); await shot(sn.c); await p.evaluate(t => { const c = document.getElementById('cursor'); c.style.transitionDuration = '0ms'; c.style.transform = t; }, keep); await p.evaluate(() => { window.__snap = null; document.getElementById('play').click(); }); continue; }
       if (!(await p.evaluate(() => window.__kurs.playing()))) break; await sleep(50);
     }
     await sleep(400); const lastC = await p.evaluate(() => window.__ev[window.__ev.length - 1] || null);
