@@ -27,6 +27,7 @@ const get = (u, bin) => new Promise((ok, no) => https.get(u, { headers: { "User-
     // режим «По шагам» (картинки): course/steps.js + course/steps/<id>.js — их делает tools/steps_capture.js
     const CID = { "Живой курс Таблиц.html": "ru", "Живий курс Таблиць.html": "ua", "Живой курс Word.html": "word", "Живий курс Word.html": "wordua" }[path.basename(h)];
     if (CID && !s.includes('src="steps.js"')) s = s.replace("</body>", `<script src="steps.js" data-cid="${CID}"></script>\n</body>`);
+    if (!s.includes('src="layout.js"')) s = s.replace("</body>", `<script src="layout.js"></script>\n</body>`);
     fs.writeFileSync(h, s);
   }
   console.log("готово:", html.length, "курса,", fs.readdirSync(path.join(OUT, "fonts")).length, "файлов шрифтов");
